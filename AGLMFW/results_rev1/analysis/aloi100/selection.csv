@@ -1,0 +1,2 @@
+dataset,AGLMF,AGLMF_SD,Uniform_lam1,stability_ACC,stability_choice,ncut_ACC,ncut_choice,ncut_alpha_ACC,ncut_alpha_choice,oracle_ACC,oracle_choice
+ALOI100,,,0.6373982,0.6339445,Entropy lam=10,0.6374351,InverseResidual lam=1,0.6417686,Quadratic lam=10,0.6417686,Quadratic lam=10

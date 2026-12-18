@@ -1,0 +1,2 @@
+dataset,method,rule,lambda,seed,noiseView,hyper,ACC,NMI,Purity,Fscore,Precision,Recall,ARI,iters,time_s,alpha
+ALOI100,AGLMFW,Uniform,1,1,0,target=rownorm;smoothing=shifted;viewScale=energy,0.649352,0.828945,0.703981,0.525930,0.427156,0.684123,0.520075,100,53.326,0.2500;0.2500;0.2500;0.2500

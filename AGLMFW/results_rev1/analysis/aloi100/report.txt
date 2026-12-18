@@ -1,0 +1,21 @@
+runs: 210 AGLMFW + 90 AGLMF; datasets: 1
+AGLMFW runs per dataset: ALOI100 210
+AGLMF runs per dataset:  3sources 10, BRCA 10, CESC 10, COIL20 10, NGs 10, NUS 10, ORL 10, Scene 10, Yale 10
+primary criterion: ncut
+
+Mean ACC: original AGLMF, uniform weights at lambda=1, each criterion's choice, oracle
+dataset  AGLMF  AGLMF_SD  Uniform_lam1  stability_ACC  ncut_ACC  ncut_alpha_ACC  oracle_ACC
+ALOI100    NaN       NaN        0.6374         0.6339    0.6374          0.6418      0.6418
+
+Configurations chosen
+dataset stability_choice           ncut_choice ncut_alpha_choice    oracle_choice
+ALOI100   Entropy lam=10 InverseResidual lam=1  Quadratic lam=10 Quadratic lam=10
+
+Spearman correlation between each criterion and mean ACC across configurations (positive = the criterion prefers more accurate configurations)
+dataset  stability   ncut  ncut_alpha
+ALOI100    -0.2766 0.6442      0.8987
+mean over datasets: stability -0.277, ncut 0.644, ncut_alpha 0.899
+
+A. Rules at lambda = 1: not enough complete columns
+
+B. Rules with lambda chosen by ncut: not enough complete columns

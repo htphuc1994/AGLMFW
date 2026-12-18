@@ -1,0 +1,5 @@
+dataset,method,rule,lambda,seed,noiseView,hyper,ACC,NMI,Purity,Fscore,Precision,Recall,ARI,iters,time_s,alpha
+ALOI100,AGLMFW,Uniform,1,1,0,target=rownorm;smoothing=shifted;viewScale=energy,0.649352,0.828945,0.703981,0.525930,0.427156,0.684123,0.520075,100,53.034,0.2500;0.2500;0.2500;0.2500
+ALOI100,AGLMFW,Uniform,10,1,0,target=rownorm;smoothing=shifted;viewScale=energy,0.632500,0.820761,0.697130,0.492717,0.386030,0.680897,0.486219,100,71.360,0.2500;0.2500;0.2500;0.2500
+ALOI100,AGLMFW,Entropy,1,1,0,target=rownorm;smoothing=shifted;viewScale=energy,0.647778,0.827935,0.702963,0.524900,0.426497,0.682330,0.519035,100,54.101,0.2517;0.2505;0.2499;0.2479
+ALOI100,AGLMFW,Entropy,10,1,0,target=rownorm;smoothing=shifted;viewScale=energy,0.641204,0.827696,0.705741,0.496150,0.386138,0.693821,0.489653,100,68.086,0.2202;0.2160;0.2732;0.2906
