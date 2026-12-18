@@ -1,0 +1,3 @@
+dataset,method,rule,lambda,seed,noiseView,hyper,ACC,NMI,Purity,Fscore,Precision,Recall,ARI,iters,time_s,alpha
+Scene,AGLMF,AGLMF,0.0001,9,1,default,0.636533,0.523127,0.652530,0.513000,0.481067,0.549473,0.436747,60,2320.123,NaN;NaN;NaN;NaN;NaN
+Scene,AGLMF,AGLMF,0.0001,10,1,default,0.628720,0.540436,0.646205,0.528751,0.473916,0.597935,0.450988,60,2308.332,NaN;NaN;NaN;NaN;NaN

@@ -1,0 +1,155 @@
+====================================================================================================
+ROBUSTNESS, corrected (v3): a 100-dimensional pure-noise view appended last
+
+Noise-view weight / uniform share, lambda = 1
+dataset          3sources  BRCA  CESC  COIL20  NGs  NUS  ORL  Scene  Yale  mean
+rule                                                                           
+Uniform              1.00  1.00  1.00    1.00 1.00 1.00 1.00   1.00  1.00  1.00
+InverseResidual      0.97  0.99  0.97    0.97 0.99 0.99 0.85   1.00  0.82  0.95
+Entropy              0.38  0.73  0.49    0.48 0.87 0.89 0.00   0.91  0.01  0.53
+EntropyAdaptive      0.00  0.08  0.05    0.00 1.10 0.16 0.00   0.03  0.00  0.16
+Tempered             0.97  0.99  0.97    0.97 0.99 0.99 0.85   1.00  0.82  0.95
+Power                0.00  0.00  0.00    0.00 0.00 0.00 0.00   0.00  0.00  0.00
+Dirichlet            0.40  0.74  0.51    0.49 0.88 0.89 0.07   0.91  0.04  0.55
+Hedge                0.00  0.17  0.01    0.01 0.45 0.56 0.00   0.62  0.00  0.20
+EntropyAdam          0.38  0.73  0.49    0.48 0.87 0.89 0.00   0.91  0.01  0.53
+UCB                  0.95  0.98  0.95    0.95 0.99 0.99 0.79   0.99  0.75  0.93
+Sparsemax            0.70  0.85  0.69    0.75 0.95 0.92 0.00   0.96  0.00  0.65
+Entmax15             0.87  0.94  0.87    0.88 0.98 0.97 0.39   0.98  0.38  0.81
+Quadratic            0.00  0.00  0.00    0.00 0.22 0.17 0.00   0.52  0.00  0.10
+
+Noise-view weight / uniform share, lambda = 10
+dataset          3sources  BRCA  CESC  COIL20  NGs  NUS  ORL  Scene  Yale  mean
+rule                                                                           
+Uniform              1.00  1.00  1.00    1.00 1.00 1.00 1.00   1.00  1.00  1.00
+InverseResidual      0.82  1.00  0.96    0.96 0.87 1.01 0.75   1.01  0.75  0.90
+Entropy              0.08  0.80  0.47    0.57 0.20 1.00 0.00   0.98  0.01  0.46
+EntropyAdaptive      0.00  0.01  0.03    0.00 0.00 0.09 0.00   0.30  0.00  0.05
+Tempered             0.89  0.99  0.96    0.97 0.92 1.00 0.80   1.00  0.79  0.92
+Power                0.00  0.36  0.00    0.00 0.00 1.05 0.00   1.03  0.00  0.27
+Dirichlet            0.11  0.80  0.49    0.58 0.23 1.00 0.07   0.98  0.04  0.48
+Hedge                0.00  0.19  0.01    0.03 0.00 0.82 0.00   0.56  0.00  0.18
+EntropyAdam          0.09  0.80  0.47    0.57 0.20 1.00 0.00   0.98  0.01  0.46
+UCB                  0.86  0.98  0.95    0.96 0.90 1.00 0.77   1.00  0.74  0.91
+Sparsemax            0.20  0.90  0.67    0.81 0.46 1.01 0.00   1.01  0.00  0.56
+Entmax15             0.66  0.96  0.86    0.91 0.75 1.00 0.34   1.00  0.35  0.76
+Quadratic            0.00  0.00  0.00    0.00 0.00 0.70 0.00   0.71  0.00  0.16
+
+ACC lost to the noise view (clean minus noisy), lambda = 1
+dataset          3sources   BRCA   CESC  COIL20    NGs   NUS    ORL  Scene   Yale   mean
+rule                                                                                    
+Uniform             0.025 -0.012  0.029   0.053  0.021 0.008  0.003  0.023 -0.006  0.016
+InverseResidual     0.024 -0.011  0.031   0.052  0.021 0.008  0.000  0.023 -0.006  0.016
+Entropy             0.009 -0.001  0.015   0.032  0.018 0.009 -0.005  0.020  0.001  0.011
+EntropyAdaptive    -0.011  0.001  0.016   0.025  0.068 0.007 -0.013  0.001 -0.030  0.007
+Tempered            0.024 -0.011  0.031   0.052  0.021 0.008  0.000  0.023 -0.006  0.016
+Power              -0.026 -0.066 -0.034   0.018 -0.061 0.010  0.007  0.000 -0.065 -0.024
+Dirichlet           0.009 -0.006  0.016   0.031  0.018 0.009 -0.000  0.020  0.001  0.011
+Hedge               0.001  0.001 -0.002   0.024 -0.003 0.005 -0.003  0.015 -0.007  0.003
+EntropyAdam         0.008 -0.009  0.022   0.024  0.018 0.008 -0.003  0.019  0.001  0.010
+UCB                 0.024 -0.012  0.028   0.052  0.020 0.008  0.001  0.023 -0.006  0.015
+Sparsemax           0.018 -0.007  0.018   0.040  0.021 0.009 -0.010  0.020  0.001  0.012
+Entmax15            0.017 -0.013  0.025   0.047  0.021 0.007 -0.002  0.022  0.000  0.014
+Quadratic           0.014 -0.010  0.002   0.023  0.003 0.000  0.012  0.009  0.003  0.006
+
+ACC lost to the noise view (clean minus noisy), lambda = 10
+dataset          3sources   BRCA   CESC  COIL20    NGs    NUS    ORL  Scene   Yale   mean
+rule                                                                                     
+Uniform             0.038 -0.007  0.028   0.052  0.011  0.006  0.000  0.008 -0.007  0.014
+InverseResidual     0.016 -0.007  0.027   0.050  0.012  0.003  0.005  0.012 -0.007  0.012
+Entropy             0.005 -0.017 -0.006   0.042  0.003 -0.002 -0.002  0.023 -0.003  0.005
+EntropyAdaptive    -0.020 -0.002  0.015   0.031  0.000  0.010  0.006  0.020  0.010  0.008
+Tempered            0.018 -0.007  0.028   0.051  0.012  0.004  0.004  0.013 -0.007  0.013
+Power              -0.063 -0.033 -0.053   0.034 -0.280  0.002 -0.010  0.014 -0.085 -0.053
+Dirichlet           0.005 -0.018 -0.010   0.042  0.000 -0.001 -0.001  0.023 -0.004  0.004
+Hedge               0.005 -0.013  0.002   0.026  0.008 -0.000  0.010  0.021  0.000  0.007
+EntropyAdam         0.005 -0.016 -0.004   0.036  0.006 -0.002  0.006  0.023 -0.004  0.006
+UCB                 0.019 -0.007  0.031   0.050  0.011  0.005  0.004  0.012 -0.007  0.013
+Sparsemax           0.005 -0.011  0.011   0.044  0.006  0.001  0.002  0.020 -0.001  0.009
+Entmax15            0.007 -0.006  0.032   0.045  0.012 -0.001 -0.007  0.019 -0.007  0.011
+Quadratic          -0.002 -0.005  0.001   0.020  0.002 -0.000  0.001  0.020 -0.000  0.004
+
+Model versions with the noise view, lambda = 1: mean noise-view weight / uniform share (each rule over the datasets every version has for it)
+                 symmetric (submitted)  row-normalised  corrected (v3)  datasets
+Uniform                           1.00            1.00            1.00         9
+InverseResidual                   0.91            0.93            0.95         9
+Entropy                           1.37            0.65            0.53         9
+EntropyAdaptive                   1.44            0.71            0.16         9
+Tempered                          1.01            0.93            0.95         9
+Power                             1.32            0.53            0.00         9
+Dirichlet                         1.35            0.66            0.55         9
+Hedge                             1.33            0.89            0.20         9
+EntropyAdam                       1.37            0.65            0.53         9
+UCB                               1.02            0.89            0.93         9
+Sparsemax                         1.11            0.42            0.65         9
+Entmax15                          1.06            0.70            0.81         9
+Quadratic                         1.47            0.89            0.10         9
+
+Model versions with the noise view, lambda = 1: mean ACC (same datasets)
+                 symmetric (submitted)  row-normalised  corrected (v3)  datasets
+Uniform                          0.698           0.694           0.698         9
+InverseResidual                  0.699           0.694           0.699         9
+Entropy                          0.485           0.603           0.706         9
+EntropyAdaptive                  0.448           0.528           0.609         9
+Tempered                         0.695           0.694           0.699         9
+Power                            0.549           0.643           0.695         9
+Dirichlet                        0.500           0.607           0.706         9
+Hedge                            0.452           0.518           0.703         9
+EntropyAdam                      0.493           0.619           0.707         9
+UCB                              0.693           0.698           0.699         9
+Sparsemax                        0.638           0.688           0.703         9
+Entmax15                         0.677           0.699           0.703         9
+Quadratic                        0.436           0.473           0.694         9
+
+Mean ACC on clean data and with the noise view (AGLMFW selected by Ncut, no labels); mean over all datasets
+dataset                       3sources   BRCA   CESC  COIL20    NGs    NUS    ORL  Scene   Yale   mean
+AGLMFW Ncut-selected (clean)     0.724  0.694  0.768   0.793  0.976  0.255  0.834  0.676  0.704  0.714
+oracle (clean)                   0.763  0.723  0.778   0.797  0.976  0.311  0.860  0.680  0.710  0.733
+AGLMFW Ncut-selected (noise)     0.724  0.714  0.740   0.767  0.965  0.255  0.853  0.667  0.704  0.710
+oracle (noise)                   0.769  0.724  0.769   0.768  0.974  0.306  0.856  0.670  0.716  0.728
+Uniform lambda=1 (clean)         0.721  0.691  0.756   0.791  0.968  0.311  0.804  0.673  0.709  0.714
+Uniform lambda=1 (noise)         0.696  0.703  0.727   0.739  0.947  0.304  0.801  0.651  0.715  0.698
+AGLMF original (clean)           0.700  0.700  0.759   0.763  0.979  0.297  0.816  0.633  0.703  0.706
+AGLMF original (noise)           0.695  0.682  0.680   0.704  0.955  0.295  0.806  0.635  0.721  0.686
+AGLMF seeds with noise          10.000 10.000 10.000  10.000 10.000 10.000 10.000 10.000 10.000 10.000
+
+====================================================================================================
+ABLATION, corrected (v3): graph update on vs off (off was run at lambda = 10)
+
+Mean ACC over datasets: graph update off, and on at each lambda
+                  off  on, lambda=1  on, lambda=3  on, lambda=10  on, lambda=30  on, lambda=100
+rule                                                                                           
+Uniform         0.714         0.714         0.714          0.716          0.699           0.674
+InverseResidual 0.714         0.714         0.714          0.718          0.702           0.674
+Entropy         0.716         0.716         0.714          0.714          0.699           0.663
+EntropyAdaptive 0.616         0.616         0.604          0.590          0.544           0.502
+Tempered        0.714         0.714         0.714          0.718          0.702           0.674
+Power           0.667         0.671         0.667          0.657          0.624           0.598
+Dirichlet       0.717         0.717         0.714          0.714          0.699           0.665
+Hedge           0.707         0.707         0.699          0.653          0.630           0.623
+EntropyAdam     0.717         0.717         0.714          0.716          0.698           0.670
+UCB             0.715         0.715         0.714          0.718          0.701           0.675
+Sparsemax       0.716         0.716         0.716          0.719          0.702           0.677
+Entmax15        0.716         0.716         0.714          0.720          0.702           0.674
+Quadratic       0.701         0.701         0.692          0.621          0.572           0.535
+
+Rule x dataset cells where the update changes ACC significantly (paired Wilcoxon over seeds, p < 0.05):
+  on, lambda=1: 0 better, 0 worse of 117
+  on, lambda=3: 15 better, 23 worse of 117
+  on, lambda=10: 26 better, 41 worse of 117
+  on, lambda=30: 7 better, 61 worse of 117
+  on, lambda=100: 5 better, 96 worse of 117
+
+Ablation table (ACC): the original AGLMF, and weighting rules with the graph update off or on (on: lambda chosen per dataset by Ncut, no labels)
+dataset                                   3sources  BRCA  CESC  COIL20   NGs   NUS    ORL  Scene  Yale  mean
+AGLMF original                               0.700 0.700 0.759   0.763 0.979 0.297  0.816  0.633 0.703 0.706
+Uniform, update off                          0.721 0.691 0.756   0.791 0.968 0.311  0.804  0.673 0.709 0.714
+Uniform, update on (Ncut lambda)             0.721 0.691 0.768   0.793 0.976 0.311  0.819  0.673 0.709 0.718
+Uniform, Ncut lambda                         1.000 1.000 3.000   3.000 3.000 1.000 10.000  1.000 1.000   NaN
+InverseResidual, update off                  0.721 0.693 0.757   0.791 0.968 0.311  0.805  0.674 0.709 0.714
+InverseResidual, update on (Ncut lambda)     0.721 0.693 0.766   0.793 0.976 0.311  0.837  0.674 0.709 0.720
+InverseResidual, Ncut lambda                 1.000 1.000 3.000   3.000 3.000 1.000 10.000  1.000 1.000   NaN
+Entmax15, update off                         0.721 0.692 0.755   0.791 0.971 0.311  0.820  0.678 0.709 0.716
+Entmax15, update on (Ncut lambda)            0.721 0.692 0.756   0.793 0.976 0.311  0.838  0.678 0.709 0.719
+Entmax15, Ncut lambda                        1.000 1.000 3.000   3.000 3.000 1.000 10.000  1.000 1.000   NaN
+
