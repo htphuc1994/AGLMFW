@@ -14,7 +14,12 @@ non-negative consensus embedding H (one-step: no k-means).
 - MATLAB R2016b or later, **or** GNU Octave 8 or later (tested with Octave 11.3.0 on macOS,
   Apple M4 Pro, 48 GB RAM). No toolboxes are needed.
 - Install Octave on macOS with `brew install octave`.
-- For the statistics and figures in `analysis/`: Python 3 with numpy, scipy, pandas and matplotlib.
+- For the statistics, tables and figures in `analysis/`: Python 3 with numpy, scipy, pandas,
+  matplotlib and scikit-learn.
+- For the compared methods (`run_baselines.m`): the Octave statistics package
+  (`octave-cli --eval "pkg install -forge datatypes; pkg install -forge statistics"`) and, for
+  MFLVC, Python 3.12 with PyTorch in `.venv-mflvc` at the repository root
+  (`python3.12 -m venv .venv-mflvc && .venv-mflvc/bin/pip install torch scikit-learn scipy numpy`).
 
 ## Data
 
@@ -48,8 +53,8 @@ cd ../.. && python3 -I AGLMFW/large_data/make_aloi100.py datasets_large/aloi_elk
 ```
 
 Run it with `prep = 'sparse'` (sparse graphs, `prepare_views_large.m`): building the graphs and
-warm starts takes about 40 s, and one AGLMFW run one to one and a half minutes on one core with
-1.6 GB of memory.
+warm starts takes about 40 s. One AGLMFW run takes 53 to 71 s on one core when run alone (a
+median of 94 s with seven runs in parallel) and needs 1.6 GB of memory.
 
 ## Quick start
 
@@ -113,9 +118,23 @@ dataset with one BLAS thread, writes logs to `results_rev1/logs/`, and is best w
 | `run_aloi100.sh` | revised model on ALOI-100 with sparse graphs: the seven main-text rules, lambda in {1, 3, 10}, 10 seeds (`aloi100_<rule>`) |
 | `run_aglmf_noise.sh`, `run_aglmf_noise_large.sh` | original AGLMF with the noise view (`aglmfnoise_`) |
 | `run_temperature_sweep.sh` | revised model at lambda = 1, temperature of Entropy, Quadratic, Entmax15 and Hedge over {0.01, ..., 3}, clean and with the noise view (`tsens_v3_`, `tsens_noise_v3_`) |
+| `run_baselines_all.sh` | the compared methods that run in Octave: AMGL, AWP, co-regularised and co-training spectral clustering and AASC with seeds 1-10; GMC, MVGL and LMVSC once, as they are deterministic (`base_<method>`) |
+| `run_mflvc_all.sh`, `run_mflvc_large.sh` | MFLVC in Python on the CPU, then scored by `baselines/score_labels.m` with the same metrics code (`base_MFLVC_<part>`) |
 
 The dense original AGLMF needs about 1 GB per process on NUS and Scene and 30 to 45 minutes per
 run, so `run_aglmf_noise_large.sh` runs at most four such processes at a time.
+
+**Compared methods.** Their code is not redistributed here, because most of it carries no
+licence. `bash baselines/fetch_baselines.sh` downloads it from the authors' repositories into
+`baselines_src/` at the repository root. Each method has an adapter, `baselines/adapt_<name>.m`,
+that applies the preprocessing of its authors' demo code, and `baselines/shims/` supplies four
+MATLAB functions that Octave lacks. `run_baselines.m` writes the same CSV format as
+`run_experiments.m`, so the analysis scripts read both:
+
+```matlab
+run_baselines(struct('datasets', {{'CESC'}}, 'methods', {{'AMGL', 'GMC'}}, 'seeds', 1:10, ...
+                     'tag', 'base_demo'))
+```
 
 **Analysis** (Python, from the code folder; outputs in `results_rev1/analysis/`):
 
@@ -126,6 +145,9 @@ python3 analysis/noise_and_ablation.py --prefix v3              # noise-view wei
 python3 analysis/compare_versions.py                            # model versions side by side
 python3 analysis/temperature_sensitivity.py                     # temperature sweep
 python3 analysis/convergence.py --prefix v3                     # monotone descent, iterations
+python3 analysis/stability.py                                   # stability of the partitions
+python3 analysis/select_and_test.py --prefix aloi100            # ALOI-100
+python3 analysis/make_tables.py --out <manuscript>/tables --figures <manuscript>/figures/rev1
 ```
 
 `select_and_test.py` chooses each dataset's configuration without labels, by the normalised cut
@@ -135,6 +157,10 @@ original AGLMF over seeds and Friedman tests with Nemenyi and Holm post-hoc proc
 each rule's temperature, and the accuracy when the temperature is also chosen by the normalised cut.
 `convergence.py` checks from the saved traces that the objective never rises for the variational
 rules, reports iteration counts, and plots objective decreases and weight trajectories.
+`stability.py` measures how much the partitions change between seeds and when the noise view is
+appended, and how evenly the weights are spread (it reads the `labels_*.csv` files, which are
+not in the repository; its output is). `make_tables.py` writes every results table of the
+manuscript as a LaTeX fragment from the per-run CSVs and the outputs above.
 
 **Tests**
 
@@ -232,9 +258,13 @@ AGLMFW/            code (entry points: run_experiments.m, AGLMFW.m, AGLMF_main.m
   utils/           data loading and normalisation
   ClusteringMeasure/  ACC, NMI, purity, F-score, precision, recall, ARI
   tests/           unit and pipeline tests
-  analysis/        Python: label-free selection, statistical tests, robustness, ablation, temperature and convergence
+  analysis/        Python: label-free selection, statistical tests, robustness, ablation, temperature,
+                   convergence, stability and the manuscript's tables
+  baselines/       adapters for the compared methods, Octave shims, fetch and MFLVC scripts
+  large_data/      builds ALOI-100 from the ELKI feature files
   *.sh             experiment batches (see Quick start)
   results_rev1/    revision results (CSV per experiment, logs, traces, cache, analysis outputs)
   Res/, maxRes/    results of the submitted version
 datasets/          the nine benchmark datasets
+baselines_src/     code of the compared methods (fetched by baselines/fetch_baselines.sh; not in the repository)
 ```
