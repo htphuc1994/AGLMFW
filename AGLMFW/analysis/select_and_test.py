@@ -99,7 +99,10 @@ def criteria_table(lab: pd.DataFrame, runs: pd.DataFrame, results: Path, k_of: d
     for ds, g in lab.groupby("dataset"):
         r = runs[runs["dataset"] == ds]
         noise = int(r["noiseView"].iloc[0])
-        cache = loadmat(str(results / "cache" / f"{ds}_noise{noise}.mat"))
+        cfile = results / "cache" / f"{ds}_noise{noise}.mat"
+        if not cfile.exists():                               # large data: sparse-path cache
+            cfile = results / "cache" / f"{ds}_noise{noise}_sparse.mat"
+        cache = loadmat(str(cfile))
         graphs = [sp.csr_matrix(x) for x in cache["SsSparse"].ravel()]
         w_uni = sum(graphs) / len(graphs)
         k = k_of[ds]

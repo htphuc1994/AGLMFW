@@ -33,6 +33,23 @@ non-negative consensus embedding H (one-step: no k-means).
 | Scene    |    2688 |     4 |        8 | 512, 432, 256, 48 |
 | Yale     |     165 |     3 |       15 | 4096, 3304, 6750 |
 
+**Large-scale test set (ALOI-100).** 10,800 samples (100 objects of the Amsterdam Library of
+Object Images, 108 images each), four views: similarity to 77 reference colours, 13 Haralick
+texture features, a 4x4x4 HSB histogram and a 5x5x5 RGB histogram, each feature min-max scaled.
+It is built from the ELKI feature files on Zenodo (doi:10.5281/zenodo.6355684, CC BY 4.0) and is
+not stored in the repository:
+
+```bash
+mkdir -p datasets_large/aloi_elki && cd datasets_large/aloi_elki
+for f in aloi-125d.csv.gz aloi-hsb-4x4x4.csv.gz aloi-haralick-1.csv.gz aloi-colorsim77.arff.gz; do
+  curl -L -o "$f" "https://zenodo.org/api/records/6355684/files/$f/content"
+done
+cd ../.. && python3 -I AGLMFW/large_data/make_aloi100.py datasets_large/aloi_elki datasets/ALOI100.mat
+```
+
+Run it with `prep = 'sparse'` (sparse graphs, `prepare_views_large.m`): building the graphs and
+warm starts takes about 40 s, and one AGLMFW run about a minute on one core with 1.6 GB of memory.
+
 ## Quick start
 
 Run everything from `AGLMFW/` (the code folder).
@@ -92,6 +109,7 @@ dataset with one BLAS thread, writes logs to `results_rev1/logs/`, and is best w
 | `run_rownorm_experiments.sh` | row-normalised target only (set explicitly): grid, ablation, noise view (`rn_`, `abl_rn_`, `noise_rn_`) |
 | `run_v3_experiments.sh` | revised model (the default): grid, ablation, noise view (`v3_`, `abl_v3_`, `noise_v3_`) |
 | `run_symmetric_noise.sh` | symmetric target with the noise view (`noise_sym_`) |
+| `run_aloi100.sh` | revised model on ALOI-100 with sparse graphs: the seven main-text rules, lambda in {1, 3, 10}, 10 seeds (`aloi100_<rule>`) |
 | `run_aglmf_noise.sh`, `run_aglmf_noise_large.sh` | original AGLMF with the noise view (`aglmfnoise_`) |
 | `run_temperature_sweep.sh` | revised model at lambda = 1, temperature of Entropy, Quadratic, Entmax15 and Hedge over {0.01, ..., 3}, clean and with the noise view (`tsens_v3_`, `tsens_noise_v3_`) |
 
