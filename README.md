@@ -57,10 +57,28 @@ run_experiments(struct('hyper', struct('updateGraph', false), 'tag', 'ablation_n
 % robustness: a 100-dimensional pure-noise view appended as the last view
 run_experiments(struct('noiseView', true, 'tag', 'noise'))
 
-% options of the revised model (see Method options)
-run_experiments(struct('hyper', struct('target', 'rownorm', 'smoothing', 'shifted', ...
-                                      'viewScale', 'energy'), 'lambdas', [1 3 10 30 100], 'tag', 'v3'))
+% the revised model is the default; the lambda grid of the revision
+run_experiments(struct('lambdas', [1 3 10 30 100], 'tag', 'v3'))
 ```
+
+**Reproduce earlier versions.** The revised model (row-normalised target, shifted smoothing,
+per-view energy scaling) is the default. The earlier models are one option away:
+
+```matlab
+% first corrected model (symmetric target), as in the grid_ and noise_sym_ experiments
+sym = struct('target', 'symmetric', 'smoothing', 'standard', 'viewScale', 'none');
+run_experiments(struct('hyper', sym, 'lambdas', [0.01 0.1 1 10 100], 'tag', 'grid_demo'))
+
+% row-normalised target only, as in the rn_ experiments
+run_experiments(struct('hyper', struct('target', 'rownorm', 'smoothing', 'standard', ...
+                                       'viewScale', 'none'), 'tag', 'rn_demo'))
+
+% the code as submitted (regression checks; see tests/test_pipeline.m)
+run_experiments(struct('hyper', struct('legacy', true), 'tag', 'legacy_demo'))
+```
+
+The `hyper` column of every results CSV records the model used (`target`, `smoothing`,
+`viewScale`), followed by any other overrides.
 
 From a shell: `octave-cli -q --eval "run_experiments(struct('tag','main'))"`.
 
@@ -70,9 +88,9 @@ dataset with one BLAS thread, writes logs to `results_rev1/logs/`, and is best w
 
 | Script | Experiments (tags) |
 |--------|--------------------|
-| `run_all_parallel.sh` | symmetric target, lambda grid (`grid_<ds>`), original AGLMF (`aglmf_<ds>`) |
-| `run_rownorm_experiments.sh` | row-normalised target: grid, ablation, noise view (`rn_`, `abl_rn_`, `noise_rn_`) |
-| `run_v3_experiments.sh` | revised model: grid, ablation, noise view (`v3_`, `abl_v3_`, `noise_v3_`) |
+| `run_all_parallel.sh` | first corrected model (symmetric target, set explicitly), lambda grid (`grid_<ds>`), original AGLMF (`aglmf_<ds>`) |
+| `run_rownorm_experiments.sh` | row-normalised target only (set explicitly): grid, ablation, noise view (`rn_`, `abl_rn_`, `noise_rn_`) |
+| `run_v3_experiments.sh` | revised model (the default): grid, ablation, noise view (`v3_`, `abl_v3_`, `noise_v3_`) |
 | `run_symmetric_noise.sh` | symmetric target with the noise view (`noise_sym_`) |
 | `run_aglmf_noise.sh`, `run_aglmf_noise_large.sh` | original AGLMF with the noise view (`aglmfnoise_`) |
 | `run_temperature_sweep.sh` | revised model at lambda = 1, temperature of Entropy, Quadratic, Entmax15 and Hedge over {0.01, ..., 3}, clean and with the noise view (`tsens_v3_`, `tsens_noise_v3_`) |
@@ -138,15 +156,17 @@ Other options:
 |--------|---------|---------|
 | `sparseGraph` | true | learn each graph on the edges of its kNN input graph (linear in n); false gives the dense reference implementation |
 | `updateGraph` | true | false keeps the input graphs fixed (ablation) |
-| `target` | `'symmetric'` | l1 fidelity target: the symmetrically normalised graph, or `'rownorm'`, its row-normalised version, whose rows lie on the simplex like those of the learned graph |
-| `smoothing` | `'standard'` | smoothed l1, sqrt(x^2 + eps^2); `'shifted'` subtracts eps so that unchanged entries cost nothing |
-| `viewScale` | `'none'` | `'energy'` divides each view's loss by the squared Frobenius norm of its target graph, so the weights compare how well the shared embedding explains each view |
+| `target` | `'rownorm'` | l1 fidelity target: the row-normalised kNN graph, whose rows lie on the simplex like those of the learned graph; `'symmetric'` uses the symmetrically normalised graph as given (earlier model) |
+| `smoothing` | `'shifted'` | smoothed l1, sqrt(x^2 + eps^2) - eps, so that unchanged entries cost nothing; `'standard'` omits the shift (earlier model) |
+| `viewScale` | `'energy'` | each view's loss is divided by the squared Frobenius norm of its target graph, so the weights compare how well the shared embedding explains each view; `'none'` compares raw losses (earlier model) |
 | `maxIter`, `tol`, `epsIRLS` | 100, 1e-6, 1e-6 | stopping rule and l1 smoothing |
 | `legacy` | false | the originally submitted implementation |
 
 For the variational rules the joint objective `info.obj` is non-increasing with every combination
-of these options. With `target = 'rownorm'`, the graph update leaves the input graph unchanged
-until lambda exceeds a data-dependent threshold (about 1 to 2.6 on the nine datasets).
+of these options. With the default (row-normalised) target, the graph update leaves the input
+graph unchanged until lambda exceeds a data-dependent threshold (about 1 to 2.6 on the nine
+datasets), so every lambda <= 1 gives the same result. `info.model` reports the target, smoothing
+and view scaling used.
 
 ## Determinism and seeds
 
@@ -179,10 +199,11 @@ The corrected implementation (default) fixes these issues of the submitted code,
    makes each iteration linear in the number of samples (40 to 85 times faster than the dense
    model on these datasets).
 
-Three further corrections are available as options (`target`, `smoothing`, `viewScale`; see
-Method options). With the defaults, each view's loss is dominated by properties of its graph (the
-row sums of the symmetrically normalised graph, and the graph's energy) rather than by how well
-the shared embedding explains the view, which can give a pure-noise view the largest weight.
+7. Revised model (the default since the revision): the row-normalised target, the shifted
+   smoothing and per-view energy scaling (`target`, `smoothing`, `viewScale`; see Method options).
+   Without them each view's loss is dominated by properties of its graph (the row sums of the
+   symmetrically normalised graph, and the graph's energy) rather than by how well the shared
+   embedding explains the view, which can give a pure-noise view the largest weight.
 
 ## Folder structure
 

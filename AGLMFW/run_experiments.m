@@ -5,7 +5,9 @@ function run_experiments(cfg)
 %     rules      cell of weighting rules [all 13], or {'AGLMF'} for the original AGLMF code
 %     lambdas    lambda values [1]
 %     seeds      seeds of the warm-start rotation [1:10]
-%     hyper      struct of AGLMFW option overrides, e.g. struct('tau', 0.05, 'updateGraph', false)
+%     hyper      struct of AGLMFW option overrides, e.g. struct('tau', 0.05, 'updateGraph', false);
+%                the hyper column of the CSV records the model used (target, smoothing, viewScale)
+%                followed by these overrides
 %     tag        experiment label; results go to results_rev1/runs_<tag>.csv ['main']
 %     outDir     output folder [<this folder>/results_rev1]
 %     noiseView  append a pure-noise view (robustness experiment) [false]
@@ -65,17 +67,19 @@ for di = 1:numel(cfg.datasets)
           [lab, info] = AGLMFW(Ss, Fs, opts, lam);
         end
         elapsed = toc(t0);
+        rowHyper = hyperStr;
+        if isfield(info, 'model'), rowHyper = run_hyper_str(cfg.hyper, info.model); end
         m = Clustering8Measure(gt, lab);       % [F P R NMI ARI Entropy ACC Purity]
         a = info.alpha(end, :);
         fid = fopen(csvFile, 'a');
         fprintf(fid, '%s,%s,%s,%g,%d,%d,%s,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%.3f,%s\n', ...
-                name, method, rule, lam, seed, cfg.noiseView, hyperStr, m(7), m(4), m(8), m(1), ...
+                name, method, rule, lam, seed, cfg.noiseView, rowHyper, m(7), m(4), m(8), m(1), ...
                 m(2), m(3), m(5), info.iters, elapsed, ...
                 strjoin(arrayfun(@(x) sprintf('%.4f', x), a, 'UniformOutput', false), ';'));
         fclose(fid);
         fid = fopen(labelFile, 'a');                % partitions, for the stability measure
         fprintf(fid, '%s,%s,%s,%g,%d,%d,%s,%s\n', name, method, rule, lam, seed, ...
-                cfg.noiseView, hyperStr, sprintf('%d;', lab(:)'));
+                cfg.noiseView, rowHyper, sprintf('%d;', lab(:)'));
         fclose(fid);
         if seed == cfg.seeds(1) && isfield(info, 'obj')
           trace = info; if isfield(trace, 'H'), trace = rmfield(trace, 'H'); end
@@ -129,6 +133,22 @@ function ensure_dir(p)
 if exist(p, 'dir'), return; end
 [ok, msg] = mkdir(p);
 if ~ok && ~exist(p, 'dir'), error('run_experiments:mkdir', 'Cannot create %s: %s', p, msg); end
+end
+
+function s = run_hyper_str(hyper, model)
+% Options recorded with each AGLMFW run: the model actually used (target, smoothing, viewScale)
+% first, then any other overrides, so that every row says which model produced it even when the
+% defaults were used.
+h = struct();
+f = fieldnames(model);
+for i = 1:numel(f)
+  if isfield(hyper, f{i}), h.(f{i}) = hyper.(f{i}); else, h.(f{i}) = model.(f{i}); end
+end
+f = fieldnames(hyper);
+for i = 1:numel(f)
+  if ~isfield(h, f{i}), h.(f{i}) = hyper.(f{i}); end
+end
+s = struct_to_str(h);
 end
 
 function s = struct_to_str(h)

@@ -2,11 +2,15 @@ function [y_idx, info] = AGLMFW(Ss, Fs, opts, lambda)
 %AGLMFW One-step multi-view spectral clustering with automatic view weighting.
 %   [labels, info] = AGLMFW(Ss, Fs, opts, lambda)
 %
-%   Model (weighted AGLMF):
-%     min  sum_v alpha_v * L_v + gamma * R(alpha),
-%     L_v = ||M_v - A_v||_1 + lambda * ||M_v - H F_v'||_F^2,
-%     s.t. H >= 0,  F_v' F_v = I,  each row of M_v on the simplex with a zero diagonal,
+%   Model (weighted AGLMF, corrected version used in the revision):
+%     min  sum_v alpha_v * L_v / c_v + gamma * s * R(alpha),
+%     L_v = sum_ij phi(M_v - A_v) + lambda * ||M_v - H F_v'||_F^2,  phi(x) = sqrt(x^2+eps^2) - eps,
+%     A_v = row-normalised kNN graph of view v,  c_v = ||A_v||_F^2,  s = fixed loss scale,
+%     s.t. H >= 0,  F_v' F_v = I,  each row of M_v on the simplex over the edges of A_v,
 %          alpha on the simplex.
+%   The options target, smoothing and viewScale below select this model (the defaults);
+%   'symmetric', 'standard' and 'none' reproduce the earlier corrected implementation, and
+%   legacy = true the code as submitted.
 %
 %   Inputs
 %     Ss{v}   n-by-n normalised similarity graph of view v (A_v = Ss{v} with zero diagonal)
@@ -21,19 +25,20 @@ function [y_idx, info] = AGLMFW(Ss, Fs, opts, lambda)
 %       epsIRLS    smoothing of the l1 term, sqrt(x^2 + eps^2) (1e-6)
 %       tau (0.1), beta (0.02), eta (0.5), p (1), T (2), c (1), gamma (0.05),
 %       tauEnt (1), admBeta (0.9), Htarget (0.5*log(V)), adaptIters (10)
-%       target     fidelity target in the l1 term: 'symmetric' uses A_v as given; 'rownorm'
-%                  uses diag(A_v 1)^-1 A_v, whose rows lie on the simplex like those of M_v
-%                  ('symmetric'; see the note in corrected_sparse)
-%       smoothing  'standard' sqrt(x^2 + eps^2), or 'shifted' sqrt(x^2 + eps^2) - eps, which is
-%                  zero at x = 0 and so adds no constant n^2*eps to every view's loss ('standard')
-%       viewScale  'none', or 'energy': each view's loss is divided by ||A_v||_F^2, so that the
-%                  weights compare how well the shared embedding explains each view rather than
-%                  how much edge energy each graph has ('none')
+%       target     fidelity target in the l1 term: 'rownorm' uses diag(A_v 1)^-1 A_v, whose rows
+%                  lie on the simplex like those of M_v; 'symmetric' uses A_v as given
+%                  ('rownorm'; see the note in corrected_sparse)
+%       smoothing  'shifted' sqrt(x^2 + eps^2) - eps, which is zero at x = 0 and so adds no
+%                  constant n^2*eps to every view's loss, or 'standard' sqrt(x^2 + eps^2)
+%                  ('shifted')
+%       viewScale  'energy': each view's loss is divided by ||A_v||_F^2, so that the weights
+%                  compare how well the shared embedding explains each view rather than how much
+%                  edge energy each graph has; or 'none' ('energy')
 %
 %   Outputs
 %     labels  n-by-1 cluster labels, arg-max of each row of H (one-step: no k-means)
 %     info    .obj (joint objective per iteration), .loss (iter-by-V), .alpha (iter-by-V),
-%             .iters, .time, .H
+%             .iters, .time, .H, .model (the target, smoothing and viewScale used)
 
 t0 = tic;
 V = numel(Ss);
@@ -43,9 +48,11 @@ if opts.legacy
   info.time = toc(t0);
   return;
 end
+model = struct('target', opts.target, 'smoothing', opts.smoothing, 'viewScale', opts.viewScale);
 if opts.sparseGraph
   [y_idx, info] = corrected_sparse(Ss, Fs, opts, lambda);
   info.time = toc(t0);
+  info.model = model;
   return;
 end
 
@@ -119,7 +126,7 @@ end
 
 [~, y_idx] = max(Y, [], 2);
 info = struct('obj', obj(1:it), 'loss', lossHist(1:it, :), 'alpha', alphaHist(1:it, :), ...
-              'iters', it, 'time', toc(t0), 'H', Y, 'scale', scale);
+              'iters', it, 'time', toc(t0), 'H', Y, 'scale', scale, 'model', model);
 end
 
 % =============================================================================================
@@ -206,8 +213,8 @@ function opts = set_defaults(opts, V)
 d = struct('weight', 'Dirichlet', 'legacy', false, 'maxIter', 100, 'tol', 1e-6, ...
            'epsIRLS', 1e-6, 'tau', 0.1, 'beta', 0.02, 'eta', 0.5, 'p', 1, 'T', 2, 'c', 1, ...
            'gamma', 0.05, 'tauEnt', 1, 'admBeta', 0.9, 'Htarget', 0.5 * log(V), 'adaptIters', 10, ...
-           'updateGraph', true, 'sparseGraph', true, 'target', 'symmetric', ...
-           'smoothing', 'standard', 'viewScale', 'none');
+           'updateGraph', true, 'sparseGraph', true, 'target', 'rownorm', ...
+           'smoothing', 'shifted', 'viewScale', 'energy');
 if opts_has(opts, 'legacy') && opts.legacy
   d.maxIter = 60;
   d.tol = 1e-8;

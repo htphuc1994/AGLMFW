@@ -20,8 +20,8 @@ cd "$(dirname "$0")"
 mkdir -p results_rev1/logs
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # one core per process
 LAMS='[0.0001 0.001 0.01 0.1 1 10 100]'
-H="struct('target', 'rownorm')"
-HA="struct('target', 'rownorm', 'updateGraph', false)"
+H="struct('target', 'rownorm', 'smoothing', 'standard', 'viewScale', 'none')"   # explicit: v3 is now the default
+HA="struct('target', 'rownorm', 'smoothing', 'standard', 'viewScale', 'none', 'updateGraph', false)"
 
 job() {  # job <dataset> <tag> <further run_experiments fields>
   echo "try, run_experiments(struct('datasets', {{'$1'}}, 'seeds', 1:10, 'tag', '$2', $3)); catch err, fprintf(2, 'FAILED $2: %s\n', err.message); end;"
