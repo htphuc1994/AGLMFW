@@ -11,6 +11,8 @@ function run_experiments(cfg)
 %     tag        experiment label; results go to results_rev1/runs_<tag>.csv ['main']
 %     outDir     output folder [<this folder>/results_rev1]
 %     noiseView  append a pure-noise view (robustness experiment) [false]
+%     prep       graph construction: 'dense' (prepare_views.m) or 'sparse' (prepare_views_large.m,
+%                same graphs without n-by-n matrices, for large data such as ALOI100) ['dense']
 %
 %   Never writes to Res/ or maxRes/ (results of the submitted version).
 %   Example (Octave or MATLAB, from this folder):
@@ -29,6 +31,7 @@ d.hyper = struct();
 d.tag = 'main';
 d.outDir = fullfile(root, 'results_rev1');
 d.noiseView = false;
+d.prep = 'dense';
 f = fieldnames(d);
 for i = 1:numel(f)
   if ~isfield(cfg, f{i}) || isempty(cfg.(f{i})), cfg.(f{i}) = d.(f{i}); end
@@ -100,11 +103,15 @@ function [Ss, F0, gt] = cached_views(root, cfg, name)
 % they are computed once per dataset and reused by every rule, lambda and seed.
 % Parallel jobs may share the cache: it is written to a temporary file and renamed into place,
 % so a reader never sees a half-written file, and an unreadable cache is rebuilt.
-cacheFile = fullfile(cfg.outDir, 'cache', sprintf('%s_noise%d.mat', name, cfg.noiseView));
+% With prep = 'sparse' the graphs stay sparse throughout (large data sets).
+sparsePrep = strcmpi(cfg.prep, 'sparse');
+suffix = ''; if sparsePrep, suffix = '_sparse'; end
+cacheFile = fullfile(cfg.outDir, 'cache', sprintf('%s_noise%d%s.mat', name, cfg.noiseView, suffix));
 if exist(cacheFile, 'file')
   try
     C = load(cacheFile);
-    Ss = cellfun(@full, C.SsSparse, 'UniformOutput', false);
+    Ss = C.SsSparse;
+    if ~sparsePrep, Ss = cellfun(@full, Ss, 'UniformOutput', false); end
     F0 = C.F0; gt = C.gt;
     return;
   catch err
@@ -117,7 +124,13 @@ if cfg.noiseView
   fea{end + 1} = randn(size(fea{1}, 1), 100);          % uninformative view
 end
 k = numel(unique(gt));
-[Ss, F0] = prepare_views(NormalizeData(fea), k, struct('eigSolver', 'eig', 'signFix', true));
+tPrep = tic;
+if sparsePrep
+  [Ss, F0] = prepare_views_large(NormalizeData(fea), k, struct('signFix', true));
+else
+  [Ss, F0] = prepare_views(NormalizeData(fea), k, struct('eigSolver', 'eig', 'signFix', true));
+end
+fprintf('%s: graphs and warm starts built in %.1fs (%s)\n', name, toc(tPrep), cfg.prep);
 SsSparse = cellfun(@sparse, Ss, 'UniformOutput', false);
 tmpFile = [tempname(fileparts(cacheFile)) '.mat'];
 save(tmpFile, 'SsSparse', 'F0', 'gt', '-v7');
