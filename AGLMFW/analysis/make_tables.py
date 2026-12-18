@@ -372,6 +372,7 @@ def table_ranks(A: Path, out: Path) -> None:
 
 
 BASE = ["CoTraining", "CoReg", "AMGL", "AASC", "MVGL", "AWP", "LMVSC", "GMC", "MFLVC"]
+DETERMINISTIC = {"GMC", "MVGL", "LMVSC"}   # no randomness (LMVSC fixes its own seed)
 BASE_NAME = {"CoTraining": "Co-training", "CoReg": "Co-reg.", "AMGL": "AMGL", "AASC": "AASC",
              "MVGL": "MVGL", "AWP": "AWP", "LMVSC": "LMVSC", "GMC": "GMC", "MFLVC": "MFLVC",
              "AGLMF": "AGLMF", "AGLMFW": "AGLMFW"}
@@ -397,10 +398,10 @@ def method_runs(R: Path, A: Path) -> dict:
         out[m] = {}
         for ds in DATASETS:
             g = d[d.dataset == ds].drop_duplicates(subset=["seed"]).set_index("seed")[["ACC", "NMI"]].sort_index()
-            if len(g) == 1:                                  # deterministic: one run for every seed
+            if m in DETERMINISTIC and len(g) == 1:          # deterministic: one run for every seed
                 g = pd.concat([g] * 10, ignore_index=True)
                 g.index = range(1, 11)
-            if len(g):
+            if len(g) == 10:                                 # a stochastic method needs all 10 seeds
                 out[m][ds] = g
     return out
 

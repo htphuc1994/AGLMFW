@@ -1,0 +1,2 @@
+dataset,method,rule,lambda,seed,noiseView,hyper,ACC,NMI,Purity,Fscore,Precision,Recall,ARI,iters,time_s,alpha
+NUS,MFLVC,-,0,1,0,epochs=200/50/50;batch=256;lr=0.0003;dims=512/128,0.251250,0.132962,0.260000,0.173659,0.144300,0.218015,0.082019,NaN,434.882,
