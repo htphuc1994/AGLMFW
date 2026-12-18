@@ -1,0 +1,12 @@
+# Octave crash dumps, Python caches, macOS metadata
+octave-workspace
+__pycache__/
+.DS_Store
+
+# Revision outputs that the scripts regenerate (the per-run CSVs and analysis reports are kept)
+AGLMFW/results_rev1/trace/
+AGLMFW/results_rev1/trace_dense_partial/
+AGLMFW/results_rev1/cache/
+AGLMFW/results_rev1/logs/
+AGLMFW/results_rev1/log_*.txt
+AGLMFW/results_rev1/labels_*.csv

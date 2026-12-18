@@ -1,1 +1,200 @@
-# AGLMFW
+# AGLMFW: one-step multi-view spectral clustering with automatic view weighting
+
+Code and data for the manuscript *AGLMFW: One-Step Multi-View Spectral Clustering with Automatic
+View Weighting* (P. T. Huynh and T. N. Le; under review at the International Journal of
+Information Technology & Decision Making, manuscript IJITDM-D-25-00745).
+
+AGLMFW extends AGLMF (Yang et al., 2023) by learning a weight for every view. The weights are
+updated in closed form from the per-view losses by one of several rules (soft-min, sparsemax,
+entmax, quadratic projection, Hedge, UCB and others). Cluster labels are read directly from the
+non-negative consensus embedding H (one-step: no k-means).
+
+## Requirements
+
+- MATLAB R2016b or later, **or** GNU Octave 8 or later (tested with Octave 11.3.0 on macOS,
+  Apple M4 Pro, 48 GB RAM). No toolboxes are needed.
+- Install Octave on macOS with `brew install octave`.
+- For the statistics and figures in `analysis/`: Python 3 with numpy, scipy, pandas and matplotlib.
+
+## Data
+
+`datasets/` holds the nine benchmark datasets, each as a `.mat` file with a cell array of views
+(`fea` or `X`) and labels (`gt` or `Y`). Labels are used for evaluation only.
+
+| Dataset  | Samples | Views | Clusters | View dimensions |
+|----------|--------:|------:|---------:|-----------------|
+| 3Sources |     169 |     3 |        6 | 3560, 3631, 3068 |
+| BRCA     |     398 |     4 |        4 | 2000, 2000, 278, 212 |
+| CESC     |     124 |     4 |        3 | 2000, 2000, 311, 219 |
+| COIL20   |    1440 |     3 |       20 | 1024, 3304, 6750 |
+| NGs      |     500 |     3 |        5 | 2000, 2000, 2000 |
+| NUS      |    2400 |     6 |       12 | 64, 144, 73, 128, 225, 500 |
+| ORL      |     400 |     4 |       40 | 512, 59, 864, 254 |
+| Scene    |    2688 |     4 |        8 | 512, 432, 256, 48 |
+| Yale     |     165 |     3 |       15 | 4096, 3304, 6750 |
+
+## Quick start
+
+Run everything from `AGLMFW/` (the code folder).
+
+**Revision experiments** (corrected implementation, repeated runs). Results go to
+`results_rev1/runs_<tag>.csv`, one row per run:
+
+```matlab
+% all nine datasets, all 13 rules, lambda = 1, seeds 1..10
+run_experiments(struct('tag', 'main'))
+
+% a smaller job
+run_experiments(struct('datasets', {{'CESC', 'Yale'}}, 'rules', {{'Entropy', 'Entmax15'}}, ...
+                       'lambdas', [0.1 1 10], 'seeds', 1:3, 'tag', 'demo'))
+
+% original AGLMF code (Yang et al., 2023) under the same protocol
+run_experiments(struct('rules', {{'AGLMF'}}, 'lambdas', 1e-4, 'tag', 'aglmf'))
+
+% ablation: graph update switched off
+run_experiments(struct('hyper', struct('updateGraph', false), 'tag', 'ablation_nograph'))
+
+% robustness: a 100-dimensional pure-noise view appended as the last view
+run_experiments(struct('noiseView', true, 'tag', 'noise'))
+
+% options of the revised model (see Method options)
+run_experiments(struct('hyper', struct('target', 'rownorm', 'smoothing', 'shifted', ...
+                                      'viewScale', 'energy'), 'lambdas', [1 3 10 30 100], 'tag', 'v3'))
+```
+
+From a shell: `octave-cli -q --eval "run_experiments(struct('tag','main'))"`.
+
+**Full experiment batches** (shell scripts in the code folder; each runs one Octave process per
+dataset with one BLAS thread, writes logs to `results_rev1/logs/`, and is best wrapped in
+`caffeinate -ims` on macOS so the machine does not sleep):
+
+| Script | Experiments (tags) |
+|--------|--------------------|
+| `run_all_parallel.sh` | symmetric target, lambda grid (`grid_<ds>`), original AGLMF (`aglmf_<ds>`) |
+| `run_rownorm_experiments.sh` | row-normalised target: grid, ablation, noise view (`rn_`, `abl_rn_`, `noise_rn_`) |
+| `run_v3_experiments.sh` | revised model: grid, ablation, noise view (`v3_`, `abl_v3_`, `noise_v3_`) |
+| `run_symmetric_noise.sh` | symmetric target with the noise view (`noise_sym_`) |
+| `run_aglmf_noise.sh`, `run_aglmf_noise_large.sh` | original AGLMF with the noise view (`aglmfnoise_`) |
+| `run_temperature_sweep.sh` | revised model at lambda = 1, temperature of Entropy, Quadratic, Entmax15 and Hedge over {0.01, ..., 3}, clean and with the noise view (`tsens_v3_`, `tsens_noise_v3_`) |
+
+The dense original AGLMF needs about 1 GB per process on NUS and Scene and 30 to 45 minutes per
+run, so `run_aglmf_noise_large.sh` runs at most four such processes at a time.
+
+**Analysis** (Python, from the code folder; outputs in `results_rev1/analysis/`):
+
+```sh
+python3 analysis/select_and_test.py --prefix v3                  # label-free selection, tests
+python3 analysis/select_and_test.py --prefix noise_v3 --baseline aglmfnoise
+python3 analysis/noise_and_ablation.py --prefix v3              # noise-view weights, ablation
+python3 analysis/compare_versions.py                            # model versions side by side
+python3 analysis/temperature_sensitivity.py                     # temperature sweep
+python3 analysis/convergence.py --prefix v3                     # monotone descent, iterations
+```
+
+`select_and_test.py` chooses each dataset's configuration without labels, by the normalised cut
+of its partitions on the average input graph, and reports paired Wilcoxon tests against the
+original AGLMF over seeds and Friedman tests with Nemenyi and Holm post-hoc procedures.
+`temperature_sensitivity.py` reports accuracy, weight entropy and the noise view's weight against
+each rule's temperature, and the accuracy when the temperature is also chosen by the normalised cut.
+`convergence.py` checks from the saved traces that the objective never rises for the variational
+rules, reports iteration counts, and plots objective decreases and weight trajectories.
+
+**Tests**
+
+```sh
+octave-cli -q tests/test_weights.m    # weighting rules and the graph solver
+octave-cli -q tests/test_pipeline.m   # legacy regression, objective descent, lambda effect
+```
+
+**Reproduce the submitted version.** `run` (`run.m`) calls `AGLMF_main` with six arguments, which
+selects the originally submitted implementation (`opts.legacy = true`) and writes to `Res/` and
+`maxRes/`. With the eigenvector sign convention it reproduces the stored results exactly (checked
+on CESC, Yale and BRCA in `tests/test_pipeline.m`).
+
+## Method options (`AGLMFW.m`)
+
+`[labels, info] = AGLMFW(Ss, Fs, opts, lambda)`. The per-view losses are divided by a scale fixed at
+the first iteration, so the rule hyperparameters mean the same thing on every dataset.
+
+| Rule (`opts.weight`) | Type | Hyperparameters (default) |
+|----------------------|------|---------------------------|
+| `Uniform`            | variational (fixed) | none |
+| `InverseResidual`    | heuristic, AGLMF's rule | none |
+| `Entropy` (soft-min) | variational, Shannon entropy | `tau` (0.1) |
+| `EntropyAdaptive`    | variational, entropy-targeted | `Htarget` (0.5 log V), `adaptIters` (10) |
+| `Sparsemax`          | variational, squared l2 | none |
+| `Quadratic` (`Lcurve`) | variational, squared l2 | `gamma` (0.05) |
+| `Entmax15`           | variational, Tsallis 1.5 | `tauEnt` (1) |
+| `Dirichlet`          | heuristic (soft-min plus offset) | `tau` (0.1), `beta` (0.02) |
+| `Power`              | heuristic | `p` (1) |
+| `Tempered`           | heuristic (inverse loss) | `T` (2) |
+| `Hedge`              | online | `eta` (0.5) |
+| `EntropyAdam`        | online | `tau` (0.1), `admBeta` (0.9) |
+| `UCB`                | online | `c` (1) |
+
+Other options:
+
+| Option | Default | Meaning |
+|--------|---------|---------|
+| `sparseGraph` | true | learn each graph on the edges of its kNN input graph (linear in n); false gives the dense reference implementation |
+| `updateGraph` | true | false keeps the input graphs fixed (ablation) |
+| `target` | `'symmetric'` | l1 fidelity target: the symmetrically normalised graph, or `'rownorm'`, its row-normalised version, whose rows lie on the simplex like those of the learned graph |
+| `smoothing` | `'standard'` | smoothed l1, sqrt(x^2 + eps^2); `'shifted'` subtracts eps so that unchanged entries cost nothing |
+| `viewScale` | `'none'` | `'energy'` divides each view's loss by the squared Frobenius norm of its target graph, so the weights compare how well the shared embedding explains each view |
+| `maxIter`, `tol`, `epsIRLS` | 100, 1e-6, 1e-6 | stopping rule and l1 smoothing |
+| `legacy` | false | the originally submitted implementation |
+
+For the variational rules the joint objective `info.obj` is non-increasing with every combination
+of these options. With `target = 'rownorm'`, the graph update leaves the input graph unchanged
+until lambda exceeds a data-dependent threshold (about 1 to 2.6 on the nine datasets).
+
+## Determinism and seeds
+
+- Graphs: probabilistic 10-nearest-neighbour graphs on per-sample z-scored features, with
+  symmetric normalisation (`prepare_views.m`).
+- Warm start: the top-k eigenvectors from a full eigendecomposition, with the largest-magnitude
+  entry of each eigenvector made positive. Eigenvectors are only defined up to sign, and the result
+  depends on the sign.
+- Seeds: `rotate_warm_start.m` applies a seeded random orthogonal rotation to each view's warm
+  start. The same seed gives the same rotation for every rule, so comparisons are paired.
+
+## Changes from the submitted implementation
+
+The corrected implementation (default) fixes these issues of the submitted code, which is kept as
+`opts.legacy = true`:
+
+1. Graph update (paper Eq. 32): the reweighting vector is now per row and per view (it was shared
+   across rows); the quadratic term is `diag(u) + lambda*I` (lambda/2 was added to one entry
+   only); the target is `H*F'` (it was `F*H'`). Self-loops are excluded. All rows are solved at
+   once (`funs/simplex_rows.m`).
+2. Loss: entrywise l1 norm with lambda on the factorisation term, as in the paper (the code used
+   the induced matrix 1-norm and no lambda).
+3. Entropy-targeted soft-min: the temperature is found by bisection (the Newton derivative was
+   identically zero).
+4. Quadratic (L-curve) rule: weights decrease with the loss (the sign was reversed), using an exact
+   simplex projection.
+5. Exact Procrustes update via a thin SVD, deterministic warm starts, and losses normalised by a
+   fixed scale.
+6. Sparse model: the learned graphs are restricted to the edges of the kNN input graphs, which
+   makes each iteration linear in the number of samples (40 to 85 times faster than the dense
+   model on these datasets).
+
+Three further corrections are available as options (`target`, `smoothing`, `viewScale`; see
+Method options). With the defaults, each view's loss is dominated by properties of its graph (the
+row sums of the symmetrically normalised graph, and the graph's energy) rather than by how well
+the shared embedding explains the view, which can give a pure-noise view the largest weight.
+
+## Folder structure
+
+```
+AGLMFW/            code (entry points: run_experiments.m, AGLMFW.m, AGLMF_main.m, run.m)
+  funs/            solvers and weighting rules (simplex_rows.m, view_weights.m, ...)
+  utils/           data loading and normalisation
+  ClusteringMeasure/  ACC, NMI, purity, F-score, precision, recall, ARI
+  tests/           unit and pipeline tests
+  analysis/        Python: label-free selection, statistical tests, robustness, ablation, temperature and convergence
+  *.sh             experiment batches (see Quick start)
+  results_rev1/    revision results (CSV per experiment, logs, traces, cache, analysis outputs)
+  Res/, maxRes/    results of the submitted version
+datasets/          the nine benchmark datasets
+```

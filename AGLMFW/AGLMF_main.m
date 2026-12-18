@@ -1,29 +1,33 @@
-function [res] = AGLMF_main(fea, numClust, knn0, metric, gt,r2Temp)
-%%
-v = length(fea);   % view number 
-k = numClust;  % class number
-Fs = cell(1,v); 
-Ss = cell(v, 1); 
-n = length(gt);
+function [res, info] = AGLMF_main(fea, numClust, knn0, metric, gt, r2Temp, opts)
+%AGLMF_MAIN Build the views, run AGLMFW (or the original AGLMF), and score the result.
+%   res = AGLMF_main(fea, numClust, knn0, metric, gt, lambda)          % as submitted (legacy)
+%   [res, info] = AGLMF_main(fea, numClust, knn0, metric, gt, lambda, opts)
+%
+%   With six arguments (the call in run.m) the originally submitted implementation is used
+%   (opts.legacy = true), so run.m keeps reproducing the submitted results. knn0 and metric are
+%   unused, as in the submitted code (the graph uses 10 neighbours).
+%
+%   opts fields (in addition to those of AGLMFW.m):
+%     method     'AGLMFW' (default) or 'AGLMF' (original AGLMF code of Yang et al., 2023)
+%     seed       seeded random rotation of the warm start (default: none)
+%     signFix, eigSolver, knnGraph   see prepare_views.m
+%   res(1,:) = [Fscore Precision Recall NMI ARI Entropy ACC Purity]
 
-for i = 1 :v
-    for  j = 1:n
-         X{i}(j,:) = ( fea{i}(j,:) - mean( fea{i}(j,:) ) ) / std( fea{i}(j,:) ) ;
-    end
-end
-%% 
-for t=1:v
-    A0 = constructgraph(X{t}',10);
-    A0 = A0-diag(diag(A0));
-    A10 = (A0+A0')/2;
-    D10 = diag(1./sqrt(sum(A10, 2)));
-    St = D10*A10*D10;
-    [Ft,~,~] = svds(St,k);
-    Ss{t} = St;
-    Fs{t} = Ft;
+if nargin < 7 || isempty(opts)
+  opts = struct('legacy', true);
 end
 opts.k = numClust;
-[label, ~] = AGLMFW(Ss,Fs,opts,r2Temp);
+if ~isfield(opts, 'method') || isempty(opts.method), opts.method = 'AGLMFW'; end
+if ~isfield(opts, 'seed'), opts.seed = []; end
+
+[Ss, F0] = prepare_views(fea, numClust, opts);
+Fs = rotate_warm_start(F0, opts.seed);
+if strcmpi(opts.method, 'AGLMF')
+  [label, Tobj] = AGLMF(Ss, Fs, opts, r2Temp);
+  info = struct('obj', Tobj(:));
+else
+  [label, info] = AGLMFW(Ss, Fs, opts, r2Temp);
+end
 res = zeros(2, 8);
-res(1,:) = Clustering8Measure(gt, label);
+res(1, :) = Clustering8Measure(gt, label);
 end
