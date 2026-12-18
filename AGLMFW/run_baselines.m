@@ -23,6 +23,7 @@ function run_baselines(cfg)
 root = fileparts(mfilename('fullpath'));
 addpath(root, fullfile(root, 'funs'), fullfile(root, 'utils'), fullfile(root, 'ClusteringMeasure'), ...
         fullfile(root, 'baselines'));
+if exist('OCTAVE_VERSION', 'builtin'), pkg load statistics; end   % kmeans, randsample
 d.datasets = {'CESC', '3sources', 'Yale', 'BRCA', 'ORL', 'NGs', 'COIL20', 'Scene', 'NUS'};
 d.methods = {};
 d.seeds = 1:10;

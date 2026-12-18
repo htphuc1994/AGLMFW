@@ -1,0 +1,15 @@
+function [labels, info] = adapt_awp(fea, k, seed, p)
+%ADAPT_AWP AWP: multi-view clustering via adaptively weighted Procrustes (Nie, Tian and Li, KDD 2018).
+%   Uses the authors' AWP.m (baselines_src/AWP) unchanged. AWP takes one spectral embedding per
+%   view; we give it the embeddings AGLMFW starts from (the leading eigenvectors of each view's
+%   normalised kNN graph, built by prepare_views.m) with the same seeded rotation, so the
+%   comparison with AGLMFW is paired. AWP's weight on view v is proportional to 1/||Y - F_v R_v||.
+src = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'baselines_src', 'AWP');
+addpath(src); cleanup = onCleanup(@() rmpath(src));
+niter = 20; if isfield(p, 'NITER'), niter = p.NITER; end
+[~, F0] = prepare_views(NormalizeData(fea), k, struct('eigSolver', 'eig', 'signFix', true));
+Fs = rotate_warm_start(F0, seed);
+[labels, pw] = AWP(Fs, struct('NITER', niter));
+w = 1 ./ pw(:)';
+info = struct('weights', w / sum(w), 'iters', niter, 'params', struct('NITER', niter));
+end

@@ -14,3 +14,6 @@ AGLMFW/results_rev1/labels_*.csv
 # Large-scale test data (rebuilt by AGLMFW/large_data/make_aloi100.py from Zenodo)
 datasets_large/
 datasets/ALOI100.mat
+
+# Third-party baseline code (fetched by AGLMFW/baselines/fetch_baselines.sh, not redistributed)
+baselines_src/
