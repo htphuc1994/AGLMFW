@@ -8,6 +8,7 @@ outputs of the other analysis scripts (results_rev1/analysis/*), which must be r
     python3 analysis/noise_and_ablation.py --prefix v3
     python3 analysis/temperature_sensitivity.py
     python3 analysis/convergence.py --prefix v3
+    python3 analysis/stability.py                             # needs the labels_*.csv files
     python3 analysis/select_and_test.py --prefix aloi100      # after run_aloi100.sh
     python3 analysis/make_tables.py --out <manuscript>/tables --figures <manuscript>/figures/rev1
 
@@ -134,24 +135,37 @@ def table_main(A: Path, out: Path) -> None:
 
 
 def table_metrics(R: Path, A: Path, out: Path) -> None:
-    """Six metrics, mean (SD), AGLMF and the Ncut-selected AGLMFW, clean data."""
+    """Six metrics, mean (SD), AGLMF and the Ncut-selected AGLMFW, clean data; then the stability
+    measures of analysis/stability.py."""
     sel = pd.read_csv(A / "v3" / "selection.csv").set_index("dataset")
+    stab = pd.read_csv(A / "stability" / "stability.csv").set_index(["dataset", "method"])
     w = runs(R, "runs_v3_*.csv")
     ag = runs(R, "runs_aglmf_*.csv")
     mets = [("ACC", "ACC"), ("NMI", "NMI"), ("Purity", "Purity"), ("Fscore", "F-score"),
             ("Precision", "Precision"), ("ARI", "ARI")]
     lines = ["\\begin{table}[t]", "\\centering",
-             "\\caption{Six clustering metrics on clean data, mean (standard deviation) over 10 seeds: the "
-             "original AGLMF and AGLMFW configured without labels (Table~\\ref{tab:main}).}",
+             "\\caption{Six clustering metrics on clean data, mean (standard deviation) over 10 seeds, and "
+             "three stability measures: the original AGLMF and AGLMFW configured without labels "
+             "(Table~\\ref{tab:main}). Seeds: mean NMI between the partitions of different seeds. Noise: mean "
+             "NMI between the partitions without and with the appended noise view, same configuration and seed. "
+             "Views: effective number of views, $\\exp(-\\sum_v\\alpha^{(v)}\\ln\\alpha^{(v)})$, out of $n_v$ "
+             "(the AGLMF code does not report its weights). Table~\\ref{tab:clust_metrics} defines each measure.}",
              "\\label{tab:metrics}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
-             "\\resizebox{\\textwidth}{!}{%", "\\begin{tabular}{ll" + "l" * len(mets) + "}", "\\toprule",
-             "Data set & Method & " + " & ".join(m for _, m in mets) + " \\\\", "\\midrule"]
+             "\\resizebox{\\textwidth}{!}{%", "\\begin{tabular}{ll" + "l" * len(mets) + "lll}", "\\toprule",
+             f" & & \\multicolumn{{{len(mets)}}}{{c}}{{Agreement with the classes}} & "
+             "\\multicolumn{3}{c}{Stability} \\\\",
+             f"\\cmidrule(lr){{3-{2 + len(mets)}}}\\cmidrule(lr){{{3 + len(mets)}-{5 + len(mets)}}}",
+             "Data set & Method & " + " & ".join(m for _, m in mets) + " & Seeds & Noise & Views \\\\",
+             "\\midrule"]
     for ds in DATASETS:
         rule, lam = sel.loc[ds, "ncut_choice"].split(" lam=")
         mine = w[(w.dataset == ds) & (w.rule == rule) & (w["lambda"] == float(lam))]
         base = ag[ag.dataset == ds].drop_duplicates(subset=["seed"])
         for label, d in [("AGLMF", base), ("AGLMFW", mine)]:
             cells = [msd(d[c].mean(), d[c].std()) for c, _ in mets]
+            s = stab.loc[(ds, label)]
+            views = "--" if pd.isna(s.effective_views) else f"{s.effective_views:.2f} / {int(s.n_views)}"
+            cells += [f3(s.seed_stability), f3(s.noise_stability), views]
             first = DS_NAME[ds] if label == "AGLMF" else ""
             lines.append(f"{first} & {label} & " + " & ".join(cells) + " \\\\")
         if ds != DATASETS[-1]:
