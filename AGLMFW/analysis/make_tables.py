@@ -318,7 +318,7 @@ def table_aloi(R: Path, A: Path, out: Path) -> None:
     lines = ["\\begin{table}[t]", "\\centering",
              "\\caption{ALOI-100 (10,800 samples, four views, 100 clusters): ACC and NMI, mean (standard deviation) "
              f"over 10 seeds, by rule and $\\lambda$. Configuration chosen by the normalised cut: {chosen}. "
-             "Median time per run on one core, with seven runs in parallel: {t} s.}",
+             "Median wall-clock time per run, with seven runs in parallel: {t} s.}",
              "\\label{tab:aloi}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}", "\\resizebox{\\textwidth}{!}{%",
              "\\begin{tabular}{l" + "ll" * len(lams) + "}", "\\toprule",
              " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{$\\lambda={l:g}$}}" for l in lams) + " \\\\",

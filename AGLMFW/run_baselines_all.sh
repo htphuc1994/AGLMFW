@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Competing methods on the nine benchmarks under the revision protocol (run_baselines.m).
-# One Octave process per method, data sets from small to large, one BLAS thread each.
+# One Octave process per method, data sets from small to large.
 # Methods whose result depends on the seed (k-means) run with seeds 1-10; GMC, MVGL and LMVSC are
 # deterministic (LMVSC fixes its own seed), so they run once and that run stands for every seed.
 # For AMGL, AWP and co-training the seed-independent part is computed once per data set (cached

@@ -16,7 +16,7 @@
 set -u
 cd "$(dirname "$0")"
 mkdir -p results_rev1/logs
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # one core per process
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # asks for one BLAS thread; the Homebrew OpenBLAS used here ignores it (see README)
 
 sweep_job() {  # sweep_job <rule> <param> <value> <noise 0|1> <part a|b>
   local pre="tsens_v3" nv="false" ds="{{'COIL20', 'ORL', 'NGs', 'BRCA', 'Yale', '3sources', 'CESC'}}"

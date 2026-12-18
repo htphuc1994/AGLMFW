@@ -9,7 +9,7 @@
 set -u
 cd "$(dirname "$0")"
 mkdir -p results_rev1/logs
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # one core per process
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # asks for one BLAS thread; the Homebrew OpenBLAS used here ignores it (see README)
 H="struct('target', 'symmetric', 'smoothing', 'standard', 'viewScale', 'none')"
 
 job() {  # job <datasets as an Octave cell> <lambdas> <tag> <log name>

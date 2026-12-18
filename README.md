@@ -53,8 +53,8 @@ cd ../.. && python3 -I AGLMFW/large_data/make_aloi100.py datasets_large/aloi_elk
 ```
 
 Run it with `prep = 'sparse'` (sparse graphs, `prepare_views_large.m`): building the graphs and
-warm starts takes about 40 s. One AGLMFW run takes 53 to 71 s on one core when run alone (a
-median of 94 s with seven runs in parallel) and needs 1.6 GB of memory.
+warm starts takes about 40 s. One AGLMFW run takes 53 to 71 s when run alone (a median of 94 s
+with seven runs in parallel) and needs 1.6 GB of memory.
 
 ## Quick start
 
@@ -106,8 +106,10 @@ The `hyper` column of every results CSV records the model used (`target`, `smoot
 From a shell: `octave-cli -q --eval "run_experiments(struct('tag','main'))"`.
 
 **Full experiment batches** (shell scripts in the code folder; each runs one Octave process per
-dataset with one BLAS thread, writes logs to `results_rev1/logs/`, and is best wrapped in
-`caffeinate -ims` on macOS so the machine does not sleep):
+dataset, writes logs to `results_rev1/logs/`, and is best wrapped in `caffeinate -ims` on macOS
+so the machine does not sleep). The scripts set `OPENBLAS_NUM_THREADS=1`, but the Homebrew build
+of OpenBLAS used for the revision ignores it, so dense matrix products may use several cores;
+all reported times are wall-clock times.
 
 | Script | Experiments (tags) |
 |--------|--------------------|

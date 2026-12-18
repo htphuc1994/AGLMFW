@@ -22,7 +22,7 @@
 set -u
 cd "$(dirname "$0")"
 mkdir -p results_rev1/logs
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # one core per process
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # asks for one BLAS thread; the Homebrew OpenBLAS used here ignores it (see README)
 LAMS='[1 3 10 30 100]'
 H="struct('target', 'rownorm', 'smoothing', 'shifted', 'viewScale', 'energy')"
 HA="struct('target', 'rownorm', 'smoothing', 'shifted', 'viewScale', 'energy', 'updateGraph', false)"

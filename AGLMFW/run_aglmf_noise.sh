@@ -11,7 +11,7 @@
 set -u
 cd "$(dirname "$0")"
 mkdir -p results_rev1/logs
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # one core per process
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # asks for one BLAS thread; the Homebrew OpenBLAS used here ignores it (see README)
 
 job() {  # job <datasets as an Octave cell> <seeds> <tag>
   octave-cli -q --eval "try, run_experiments(struct('datasets', {$1}, 'rules', {{'AGLMF'}}, 'lambdas', 1e-4, 'seeds', $2, 'tag', '$3', 'noiseView', true)); catch err, fprintf(2, 'FAILED $3: %s\n', err.message); end" \
