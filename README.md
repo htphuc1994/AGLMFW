@@ -48,7 +48,8 @@ cd ../.. && python3 -I AGLMFW/large_data/make_aloi100.py datasets_large/aloi_elk
 ```
 
 Run it with `prep = 'sparse'` (sparse graphs, `prepare_views_large.m`): building the graphs and
-warm starts takes about 40 s, and one AGLMFW run about a minute on one core with 1.6 GB of memory.
+warm starts takes about 40 s, and one AGLMFW run one to one and a half minutes on one core with
+1.6 GB of memory.
 
 ## Quick start
 

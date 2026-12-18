@@ -4,10 +4,15 @@ function [labels, info] = adapt_awp(fea, k, seed, p)
 %   view; we give it the embeddings AGLMFW starts from (the leading eigenvectors of each view's
 %   normalised kNN graph, built by prepare_views.m) with the same seeded rotation, so the
 %   comparison with AGLMFW is paired. AWP's weight on view v is proportional to 1/||Y - F_v R_v||.
-src = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'baselines_src', 'AWP');
+src = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'baselines_src', 'AWP');
 addpath(src); cleanup = onCleanup(@() rmpath(src));
 niter = 20; if isfield(p, 'NITER'), niter = p.NITER; end
-[~, F0] = prepare_views(NormalizeData(fea), k, struct('eigSolver', 'eig', 'signFix', true));
+persistent key F0
+thiskey = sprintf('%d_%d_%d_%.12g', size(fea{1}, 1), numel(fea), k, sum(fea{1}(:)));
+if ~strcmp(key, thiskey)              % the embeddings do not depend on the seed: compute once
+  [~, F0] = prepare_views(NormalizeData(fea), k, struct('eigSolver', 'eig', 'signFix', true));
+  key = thiskey;
+end
 Fs = rotate_warm_start(F0, seed);
 [labels, pw] = AWP(Fs, struct('NITER', niter));
 w = 1 ./ pw(:)';

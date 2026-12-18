@@ -297,11 +297,14 @@ def table_aloi(R: Path, A: Path, out: Path) -> None:
         return
     sel = A / "aloi100" / "selection.csv"
     chosen = pd.read_csv(sel).iloc[0]["ncut_choice"] if sel.exists() else ""
+    if chosen:
+        r_, l_ = chosen.split(" lam=")
+        chosen = f"{RULE_NAME[r_]}, $\\lambda={float(l_):g}$"
     lams = sorted(d["lambda"].unique())
     lines = ["\\begin{table}[t]", "\\centering",
              "\\caption{ALOI-100 (10,800 samples, four views, 100 clusters): ACC and NMI, mean (standard deviation) "
-             f"over 10 seeds, by rule and $\\lambda$. Configuration chosen by the normalised cut: {chosen.replace(' lam=', ', $\\lambda=$')}. "
-             "Median time per run on one core: {t} s.}",
+             f"over 10 seeds, by rule and $\\lambda$. Configuration chosen by the normalised cut: {chosen}. "
+             "Median time per run on one core, with seven runs in parallel: {t} s.}",
              "\\label{tab:aloi}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}", "\\resizebox{\\textwidth}{!}{%",
              "\\begin{tabular}{l" + "ll" * len(lams) + "}", "\\toprule",
              " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{$\\lambda={l:g}$}}" for l in lams) + " \\\\",
@@ -368,6 +371,109 @@ def table_ranks(A: Path, out: Path) -> None:
     write(out, "tab_ranks.tex", "\n".join(lines))
 
 
+BASE = ["CoTraining", "CoReg", "AMGL", "AASC", "MVGL", "AWP", "LMVSC", "GMC", "MFLVC"]
+BASE_NAME = {"CoTraining": "Co-training", "CoReg": "Co-reg.", "AMGL": "AMGL", "AASC": "AASC",
+             "MVGL": "MVGL", "AWP": "AWP", "LMVSC": "LMVSC", "GMC": "GMC", "MFLVC": "MFLVC",
+             "AGLMF": "AGLMF", "AGLMFW": "AGLMFW"}
+
+
+def method_runs(R: Path, A: Path) -> dict:
+    """{method: {dataset: DataFrame indexed by seed 1..10 with ACC and NMI}}. AGLMFW is the configuration
+    chosen without labels; a deterministic method's single run stands for every seed."""
+    out = {}
+    sel = pd.read_csv(A / "v3" / "selection.csv").set_index("dataset")
+    w = runs(R, "runs_v3_*.csv")
+    out["AGLMFW"] = {}
+    for ds in DATASETS:
+        rule, lam = sel.loc[ds, "ncut_choice"].split(" lam=")
+        g = w[(w.dataset == ds) & (w.rule == rule) & (w["lambda"] == float(lam))]
+        out["AGLMFW"][ds] = g.drop_duplicates(subset=["seed"]).set_index("seed")[["ACC", "NMI"]].sort_index()
+    sources = {"AGLMF": runs(R, "runs_aglmf_*.csv")}
+    for b in BASE:
+        sources[b] = runs(R, f"runs_base_{b}*.csv")
+    for m, d in sources.items():
+        if d.empty:
+            continue
+        out[m] = {}
+        for ds in DATASETS:
+            g = d[d.dataset == ds].drop_duplicates(subset=["seed"]).set_index("seed")[["ACC", "NMI"]].sort_index()
+            if len(g) == 1:                                  # deterministic: one run for every seed
+                g = pd.concat([g] * 10, ignore_index=True)
+                g.index = range(1, 11)
+            if len(g):
+                out[m][ds] = g
+    return out
+
+
+def table_baselines(R: Path, A: Path, out: Path) -> None:
+    import math
+    import sys
+    from scipy import stats
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from select_and_test import friedman_nemenyi
+    M = method_runs(R, A)
+    methods = [m for m in ["AGLMF"] + BASE + ["AGLMFW"] if m in M and len(M[m]) == len(DATASETS)]
+    missing = [m for m in ["AGLMF"] + BASE if m not in methods]
+    acc = pd.DataFrame({m: {ds: M[m][ds]["ACC"].mean() for ds in DATASETS} for m in methods})
+    chi2, p, cd, avg = friedman_nemenyi(acc)
+    n_data, k = acc.shape
+    se = math.sqrt(k * (k + 1) / (6.0 * n_data))
+    others = [c for c in methods if c != "AGLMFW"]
+    pval = {c: float(2 * stats.norm.sf(abs(avg[c] - avg["AGLMFW"]) / se)) for c in others}
+    holm, rejecting = {}, True
+    for i, c in enumerate(sorted(others, key=lambda c: pval[c])):
+        rejecting = rejecting and pval[c] <= 0.05 / (len(others) - i)
+        holm[c] = rejecting
+    lines = ["\\begin{table}[t]", "\\centering",
+             "\\caption{Mean ACC over 10 seeds of the compared methods and of AGLMFW configured without labels. "
+             f"{UP}/{DOWN}: significantly more/less accurate than AGLMFW (paired Wilcoxon test over the seeds, "
+             "$p<0.05$); the best result per data set is in bold. Last column: average rank of the Friedman test "
+             f"($\\chi^2={chi2:.1f}$, $p" + (f"={p:.2g}" if p >= 0.001 else "<0.001") + f"$, Nemenyi critical "
+             f"difference {cd:.2f}); $^{{*}}$: significantly worse than AGLMFW after Holm's correction. Standard "
+             "deviations and NMI are given in Table~\\ref{tab:baselines_sd}."
+             + (f" \\pending{{not yet run: {', '.join(missing)}}}" if missing else "") + "}",
+             "\\label{tab:baselines}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
+             "\\resizebox{\\textwidth}{!}{%",
+             "\\begin{tabular}{l" + "r" * len(DATASETS) + "r}", "\\toprule",
+             "Method & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Avg. rank \\\\", "\\midrule"]
+    best = acc.max(axis=1)
+    for m in methods:
+        cells = []
+        for ds in DATASETS:
+            v = acc.loc[ds, m]
+            s = f3(v)
+            if m != "AGLMFW":
+                a, b = M["AGLMFW"][ds]["ACC"], M[m][ds]["ACC"]
+                pr = pd.concat([a, b], axis=1, keys=["a", "b"]).dropna()
+                pv = paired_p(pr["b"], pr["a"])
+                s += mark(v - acc.loc[ds, "AGLMFW"], pv)
+            if abs(v - best[ds]) < 1e-12:
+                s = "\\textbf{" + s + "}"
+            cells.append(s)
+        rank = f"{avg[m]:.2f}" + ("$^{*}$" if holm.get(m) else "")
+        name = BASE_NAME[m] + (" (label-free)" if m == "AGLMFW" else "")
+        if m == "AGLMFW":
+            lines.append("\\midrule")
+        lines.append(f"{name} & " + " & ".join(cells) + f" & {rank} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
+    write(out, "tab_baselines.tex", "\n".join(lines))
+    # appendix: mean (SD) of ACC and NMI
+    lines = ["\\begin{table}[t]", "\\centering",
+             "\\caption{ACC and NMI of the compared methods, mean (standard deviation) over 10 seeds. GMC, MVGL "
+             "and LMVSC are deterministic, so their standard deviation is zero.}",
+             "\\label{tab:baselines_sd}", "\\footnotesize", "\\setlength{\\tabcolsep}{2.5pt}",
+             "\\resizebox{\\textwidth}{!}{%",
+             "\\begin{tabular}{ll" + "l" * len(DATASETS) + "}", "\\toprule",
+             "Method & Metric & " + " & ".join(DS_NAME[d] for d in DATASETS) + " \\\\", "\\midrule"]
+    for m in methods:
+        for met in ["ACC", "NMI"]:
+            cells = [msd(M[m][ds][met].mean(), M[m][ds][met].std()) for ds in DATASETS]
+            first = BASE_NAME[m] if met == "ACC" else ""
+            lines.append(f"{first} & {met} & " + " & ".join(cells) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
+    write(out, "tab_baselines_sd.tex", "\n".join(lines))
+
+
 def copy_figures(A: Path, figs: Path) -> None:
     figs.mkdir(parents=True, exist_ok=True)
     for src, dst in [("temperature_v3/temperature_sensitivity.pdf", "temperature_sensitivity.pdf"),
@@ -401,6 +507,8 @@ def main() -> None:
     table_temperature(A, out)
     table_ranks(A, out)
     table_aloi(R, A, out)
+    if glob.glob(str(R / "runs_base_*.csv")):
+        table_baselines(R, A, out)
     copy_figures(A, Path(args.figures))
 
 

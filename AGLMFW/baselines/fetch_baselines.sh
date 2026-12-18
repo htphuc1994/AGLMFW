@@ -39,7 +39,7 @@ zip_repo MVC_toolbox https://github.com/youweiliang/Multi-view_Clustering/archiv
 
 if [ ! -d "$dest/CoTraining" ]; then
   mkdir -p "$dest/CoTraining"
-  for f in README.txt spectral_cotraining.m baseline_spectral.m constructKernel.m EuDist2.m \
+  for f in README.txt spectral_cotraining.m baseline_spectral.m baseline_spectral_onkernel.m constructKernel.m EuDist2.m \
            compute_nmi.m compute_f.m RandIndex.m Contingency.m maxMatrix.m optSigma.m; do
     curl -sSL -A "baseline-fetch/1.0" -o "$dest/CoTraining/$f" \
       "https://raw.githubusercontent.com/areslp/matlab/master/code_cospectral/$f"

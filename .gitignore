@@ -17,3 +17,4 @@ datasets/ALOI100.mat
 
 # Third-party baseline code (fetched by AGLMFW/baselines/fetch_baselines.sh, not redistributed)
 baselines_src/
+.venv-mflvc/

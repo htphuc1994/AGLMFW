@@ -7,9 +7,12 @@ function [labels, info] = adapt_amgl(fea, k, seed, p)
 %   alternating updates of F and of the weights alpha_v = 1/(2 sqrt(tr(F' L_v F))) (at most 100
 %   iterations, tolerance 1e-8, as in the authors' code), then k-means on F (seeded by the
 %   harness). Features are standardised per sample, as for AGLMFW.
-src = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'baselines_src', 'AMGL', 'AMGL_Clustering');
+src = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'baselines_src', 'AMGL', 'AMGL_Clustering');
 addpath(src); cleanup = onCleanup(@() rmpath(src));
 knn = 5; if isfield(p, 'knn'), knn = p.knn; end
+persistent key F alpha iter
+thiskey = sprintf('%d_%d_%d_%.12g', size(fea{1}, 1), numel(fea), knn, sum(fea{1}(:)));
+if ~strcmp(key, thiskey)              % the graph and F do not depend on the seed: compute once
 X = NormalizeData(fea);
 V = numel(X); N = size(X{1}, 1);
 L = cell(1, V);
@@ -31,6 +34,8 @@ for iter = 1:100
   alpha = 1 ./ (2 * sqrt(tr));
   obj(iter) = sum(sqrt(tr));
   if iter > 2 && (obj(iter - 1) - obj(iter)) / obj(iter - 1) < 1e-8, break; end
+end
+key = thiskey;
 end
 labels = kmeans(F, k);
 info = struct('weights', alpha / sum(alpha), 'iters', iter, 'params', struct('knn', knn));
