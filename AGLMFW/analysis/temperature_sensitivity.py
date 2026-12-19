@@ -215,11 +215,12 @@ def plot_sharpness(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, pat
     Left: mean clean ACC against the mean normalised entropy of the clean weights. Right: mean
     ACC with the noise view against the noise view's weight relative to its uniform share.
     One point per family and temperature; uniform weights are the star."""
-    panels = [(clean, "H_norm", "normalised entropy of the weights (clean data)", "ACC, clean data",
+    panels = [(clean, "H_norm", "normalised entropy of the weights", "ACC, clean data",
                datasets["clean"]),
-              (noisy, "w_noise_rel", "noise-view weight / uniform share", "ACC with a pure-noise view",
+              (noisy, "w_noise_rel", "noise-view weight / uniform share", "ACC with a noise view",
                datasets["noise"])]
-    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.2))
+    # drawn at its printed size (the 5-inch text width), so the lettering prints at 7-8 pt
+    fig, axes = plt.subplots(1, 2, figsize=(5.0, 2.5))
     for ax, (d, xval, xlab, ylab, dsets) in zip(axes, panels):
         if d.empty or not dsets:
             ax.set_visible(False)
@@ -231,14 +232,14 @@ def plot_sharpness(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, pat
                 continue
             s = g.loc[rule].sort_values(xval)
             if rule == "Uniform":
-                ax.plot(s[xval], s["ACC"], marker="*", ms=10, color=UNIFORM_COLOUR, ls="none", label="uniform")
+                ax.plot(s[xval], s["ACC"], marker="*", ms=8, color=UNIFORM_COLOUR, ls="none", label="uniform")
             else:
-                ax.plot(s[xval], s["ACC"], marker=MARKERS[rule], color=SHADES[rule], lw=1.6, ms=4.5,
+                ax.plot(s[xval], s["ACC"], marker=MARKERS[rule], color=SHADES[rule], lw=1.3, ms=3.5,
                         label=LABELS[rule].split(" (")[0])
         ax.set_xlabel(xlab, fontsize=8)
         ax.set_ylabel(ylab, fontsize=8)
         ax.tick_params(labelsize=7)
-    axes[0].legend(fontsize=7, frameon=False, loc="lower right")
+    axes[0].legend(fontsize=6.5, frameon=False, loc="lower right", handlelength=1.8)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
