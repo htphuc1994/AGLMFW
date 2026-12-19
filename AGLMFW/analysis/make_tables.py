@@ -60,8 +60,25 @@ def f3(x) -> str:
     return "--" if pd.isna(x) else f"{x:.3f}"
 
 
-def msd(m, s) -> str:
-    return "--" if pd.isna(m) else f"{m:.3f} ({s:.3f})"
+def stk(m, s, marker: str = "") -> str:
+    """A mean with its standard deviation stacked below it in one cell (\\stk is defined in the manuscript).
+    A significance marker sits in a zero-width box, so it does not shift the number."""
+    if pd.isna(m):
+        return "--"
+    return f"\\stk{{{m:.3f}" + (f"\\rlap{{{marker}}}" if marker else "") + f"}}{{{s:.3f}}}"
+
+
+def tabular(colspec: str, rows: list, sep: str = "3pt") -> str:
+    """A booktabs tabular with its own column gap; rows are the lines between the rules."""
+    return "\n".join([f"\\setlength{{\\tabcolsep}}{{{sep}}}%", f"\\begin{{tabular}}{{{colspec}}}", "\\toprule",
+                      *rows, "\\bottomrule", "\\end{tabular}"])
+
+
+def tbl(caption: str, label: str, content: str) -> str:
+    """A table in the journal's style: the class's \\tbl sets the caption above the table, both in 8 pt, with
+    the caption as wide as the table. No scaling, so every table has the same type size."""
+    return "\n".join(["\\begin{table}[t]", f"\\tbl{{{caption}\\label{{{label}}}}}", f"{{{content}}}",
+                      "\\end{table}"])
 
 
 def mark(diff, p) -> str:
@@ -106,32 +123,27 @@ def table_main(A: Path, out: Path) -> None:
                              choice=f"{SHORT[rule]}, {float(lam):g}", oracle=r["oracle_ACC"]))
     t = pd.DataFrame(rows)
     c, n = t[t.prefix == "v3"].set_index("ds"), t[t.prefix == "noise_v3"].set_index("ds")
-    lines = ["\\begin{table}[t]", "\\centering",
-             "\\caption{Accuracy (ACC) of the original AGLMF and of AGLMFW configured without labels "
-             "(the weighting rule and $\\lambda$ chosen by the normalised cut), mean (standard deviation) over "
-             "10 seeds, on clean data and with an appended pure-noise view. "
-             f"{UP} and {DOWN}: AGLMFW significantly more or less accurate than AGLMF (paired two-sided "
-             "Wilcoxon test over the seeds, $p<0.05$). Oracle: the best configuration in hindsight, an upper "
-             "bound that uses the labels.}",
-             "\\label{tab:main}", "\\footnotesize", "\\setlength{\\tabcolsep}{3.5pt}",
-             "\\resizebox{\\textwidth}{!}{%",
-             "\\begin{tabular}{lllllll}", "\\toprule",
-             " & \\multicolumn{4}{c}{Clean data} & \\multicolumn{2}{c}{With the noise view} \\\\",
-             "\\cmidrule(lr){2-5}\\cmidrule(lr){6-7}",
-             "Data set & AGLMF & AGLMFW & Configuration chosen & Oracle & AGLMF & AGLMFW \\\\", "\\midrule"]
+    caption = ("Accuracy (ACC) of the original AGLMF and of AGLMFW configured without labels (the weighting rule "
+               "and $\\lambda$ chosen by the normalised cut), on clean data and with an appended pure-noise view: "
+               "mean over ten seeds, with the standard deviation below it. "
+               f"{UP} and {DOWN}: AGLMFW significantly more or less accurate than AGLMF (paired two-sided "
+               "Wilcoxon test over the seeds, $p<0.05$). Oracle: the best configuration in hindsight, an upper "
+               "bound that uses the labels.")
+    rows = [" & \\multicolumn{4}{c}{Clean data} & \\multicolumn{2}{c}{With the noise view} \\\\",
+            "\\cmidrule(lr){2-5}\\cmidrule(lr){6-7}",
+            "Data set & AGLMF & AGLMFW & Configuration & Oracle & AGLMF & AGLMFW \\\\", "\\midrule"]
     for ds in DATASETS:
         a, b = c.loc[ds], n.loc[ds]
-        lines.append(f"{DS_NAME[ds]} & {msd(a.ag, a.ag_sd)} & {msd(a.w, a.w_sd)}{mark(a['diff'], a.p)} & "
-                     f"{a.choice} & {f3(a.oracle)} & {msd(b.ag, b.ag_sd)} & "
-                     f"{msd(b.w, b.w_sd)}{mark(b['diff'], b.p)} \\\\")
-    wl = lambda d: (f"{int(((d['diff'] > 0) & (d.p < 0.05)).sum())} / {int((d.p >= 0.05).sum())} / "
+        rows.append(f"{DS_NAME[ds]} & {stk(a.ag, a.ag_sd)} & {stk(a.w, a.w_sd, mark(a['diff'], a.p))} & "
+                    f"{a.choice} & {f3(a.oracle)} & {stk(b.ag, b.ag_sd)} & "
+                    f"{stk(b.w, b.w_sd, mark(b['diff'], b.p))} \\\\")
+    wl = lambda d: (f"{int(((d['diff'] > 0) & (d.p < 0.05)).sum())}/{int((d.p >= 0.05).sum())}/"
                     f"{int(((d['diff'] < 0) & (d.p < 0.05)).sum())}")
-    lines += ["\\midrule",
-              f"Mean & {f3(c.ag.mean())} & {f3(c.w.mean())} & & {f3(c.oracle.mean())} & {f3(n.ag.mean())} & "
-              f"{f3(n.w.mean())} \\\\",
-              f"Wins / ties / losses & & {wl(c)} & & & & {wl(n)} \\\\",
-              "\\bottomrule", "\\end{tabular}}", "\\end{table}"]
-    write(out, "tab_main.tex", "\n".join(lines))
+    rows += ["\\midrule",
+             f"Mean & {f3(c.ag.mean())} & {f3(c.w.mean())} & & {f3(c.oracle.mean())} & {f3(n.ag.mean())} & "
+             f"{f3(n.w.mean())} \\\\",
+             f"Wins/ties/losses & & {wl(c)} & & & & {wl(n)} \\\\"]
+    write(out, "tab_main.tex", tbl(caption, "tab:main", tabular("lcclccc", rows)))
 
 
 def table_metrics(R: Path, A: Path, out: Path) -> None:
@@ -143,50 +155,42 @@ def table_metrics(R: Path, A: Path, out: Path) -> None:
     ag = runs(R, "runs_aglmf_*.csv")
     mets = [("ACC", "ACC"), ("NMI", "NMI"), ("Purity", "Purity"), ("Fscore", "F-score"),
             ("Precision", "Precision"), ("ARI", "ARI")]
-    lines = ["\\begin{table}[t]", "\\centering",
-             "\\caption{Six clustering metrics on clean data, mean (standard deviation) over 10 seeds, and "
-             "three stability measures: the original AGLMF and AGLMFW configured without labels "
-             "(Table~\\ref{tab:main}). Seeds: mean NMI between the partitions of different seeds. Noise: mean "
-             "NMI between the partitions without and with the appended noise view, same configuration and seed. "
-             "Views: effective number of views, $\\exp(-\\sum_v\\alpha^{(v)}\\ln\\alpha^{(v)})$, out of $n_v$ "
-             "(the AGLMF code does not report its weights). Table~\\ref{tab:clust_metrics} defines each measure.}",
-             "\\label{tab:metrics}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
-             "\\resizebox{\\textwidth}{!}{%", "\\begin{tabular}{ll" + "l" * len(mets) + "lll}", "\\toprule",
-             f" & & \\multicolumn{{{len(mets)}}}{{c}}{{Agreement with the classes}} & "
-             "\\multicolumn{3}{c}{Stability} \\\\",
-             f"\\cmidrule(lr){{3-{2 + len(mets)}}}\\cmidrule(lr){{{3 + len(mets)}-{5 + len(mets)}}}",
-             "Data set & Method & " + " & ".join(m for _, m in mets) + " & Seeds & Noise & Views \\\\",
-             "\\midrule"]
+    caption = ("Six clustering metrics on clean data (mean over ten seeds, with the standard deviation below it) "
+               "and three stability measures, for the original AGLMF and AGLMFW configured without labels "
+               "(Table~\\ref{tab:main}). Seeds: mean NMI between the partitions of different seeds. Noise: mean "
+               "NMI between the partitions without and with the appended noise view, same configuration and seed. "
+               "Views: effective number of views, $\\exp(-\\sum_v\\alpha^{(v)}\\ln\\alpha^{(v)})$, out of $n_v$ "
+               "(the AGLMF code does not report its weights). Table~\\ref{tab:clust_metrics} defines each measure.")
+    rows = [f" & & \\multicolumn{{{len(mets)}}}{{c}}{{Agreement with the classes}} & "
+            "\\multicolumn{3}{c}{Stability} \\\\",
+            f"\\cmidrule(lr){{3-{2 + len(mets)}}}\\cmidrule(lr){{{3 + len(mets)}-{5 + len(mets)}}}",
+            "Data set & Method & " + " & ".join(m for _, m in mets) + " & Seeds & Noise & Views \\\\",
+            "\\midrule"]
     for ds in DATASETS:
         rule, lam = sel.loc[ds, "ncut_choice"].split(" lam=")
         mine = w[(w.dataset == ds) & (w.rule == rule) & (w["lambda"] == float(lam))]
         base = ag[ag.dataset == ds].drop_duplicates(subset=["seed"])
         for label, d in [("AGLMF", base), ("AGLMFW", mine)]:
-            cells = [msd(d[c].mean(), d[c].std()) for c, _ in mets]
+            cells = [stk(d[c].mean(), d[c].std()) for c, _ in mets]
             s = stab.loc[(ds, label)]
-            views = "--" if pd.isna(s.effective_views) else f"{s.effective_views:.2f} / {int(s.n_views)}"
+            views = "--" if pd.isna(s.effective_views) else f"{s.effective_views:.2f}/{int(s.n_views)}"
             cells += [f3(s.seed_stability), f3(s.noise_stability), views]
             first = DS_NAME[ds] if label == "AGLMF" else ""
-            lines.append(f"{first} & {label} & " + " & ".join(cells) + " \\\\")
+            rows.append(f"{first} & {label} & " + " & ".join(cells) + " \\\\")
         if ds != DATASETS[-1]:
-            lines.append("\\addlinespace[2pt]")
-    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
-    write(out, "tab_metrics.tex", "\n".join(lines))
+            rows.append("\\addlinespace[2pt]")
+    write(out, "tab_metrics.tex", tbl(caption, "tab:metrics", tabular("ll" + "c" * len(mets) + "ccc", rows)))
 
 
 def table_rules(A: Path, out: Path, rules, name, label, caption) -> None:
     """Mean ACC of each rule at lambda = 1 (the graph update is idle there), clean data."""
     s = pd.read_csv(A / "v3" / "summary_with_criteria.csv")
     s = s[s["lambda"] == 1.0]
-    lines = ["\\begin{table}[t]", "\\centering", f"\\caption{{{caption}}}", f"\\label{{{label}}}",
-             "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}", "\\resizebox{\\textwidth}{!}{%",
-             "\\begin{tabular}{l" + "r" * (len(DATASETS) + 1) + "}", "\\toprule",
-             "Rule & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Mean \\\\", "\\midrule"]
+    rows = ["Rule & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Mean \\\\", "\\midrule"]
     for r in rules:
         g = s[s.rule == r].set_index("dataset")["ACC_mean"].reindex(DATASETS)
-        lines.append(f"{RULE_NAME[r]} & " + " & ".join(f3(x) for x in g) + f" & {f3(g.mean())} \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
-    write(out, name, "\n".join(lines))
+        rows.append(f"{SHORT[r]} & " + " & ".join(f3(x) for x in g) + f" & {f3(g.mean())} \\\\")
+    write(out, name, tbl(caption, label, tabular("l" + "r" * (len(DATASETS) + 1), rows)))
 
 
 def table_ablation(R: Path, A: Path, out: Path) -> None:
@@ -211,28 +215,27 @@ def table_ablation(R: Path, A: Path, out: Path) -> None:
                 worse += int(p < 0.05 and d < 0)
         counts.append((lam, better, worse, cells))
     t = pd.read_csv(A / "ablation_v3" / "ablation_table.csv", index_col=0)
-    lines = ["\\begin{table}[t]", "\\centering",
-             "\\caption{Ablation of the graph update. Top: rule-and-data-set results (13 rules $\\times$ 9 data "
-             "sets) that the update changes significantly (paired Wilcoxon test over 10 seeds, $p<0.05$) at each "
-             "$\\lambda$. Bottom: mean ACC with the update switched off, and switched on with $\\lambda$ chosen "
-             "by the normalised cut, for three rules.}",
-             "\\label{tab:ablation}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
-             "\\begin{tabular}{lrrrrr}", "\\toprule",
-             "$\\lambda$ & " + " & ".join(str(c[0]) for c in counts) + " \\\\", "\\midrule",
-             "Better with the update & " + " & ".join(str(c[1]) for c in counts) + " \\\\",
-             "Worse with the update & " + " & ".join(str(c[2]) for c in counts) + " \\\\",
-             f"Results compared & " + " & ".join(str(c[3]) for c in counts) + " \\\\",
-             "\\bottomrule", "\\end{tabular}", "\\par\\medskip", "\\resizebox{\\textwidth}{!}{%",
-             "\\begin{tabular}{l" + "r" * (len(DATASETS) + 1) + "}", "\\toprule",
-             "Configuration & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Mean \\\\", "\\midrule"]
+    caption = ("Ablation of the graph update. Top: rule-and-data-set results (13 rules $\\times$ 9 data sets) "
+               "that the update changes significantly (paired Wilcoxon test over ten seeds, $p<0.05$) at each "
+               "$\\lambda$. Bottom: mean ACC for three rules with the update switched off (off), and switched on "
+               "with $\\lambda$ chosen by the normalised cut (on).")
+    top = ["$\\lambda$ & " + " & ".join(str(c[0]) for c in counts) + " \\\\", "\\midrule",
+           "Better with the update & " + " & ".join(str(c[1]) for c in counts) + " \\\\",
+           "Worse with the update & " + " & ".join(str(c[2]) for c in counts) + " \\\\",
+           "Results compared & " + " & ".join(str(c[3]) for c in counts) + " \\\\"]
+    bottom = ["Configuration & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Mean \\\\", "\\midrule"]
     for idx in t.index:
         if "Ncut lambda" in idx and not idx.endswith("(Ncut lambda)"):
             continue                                   # the rows that list the chosen lambda values
-        label = idx.replace("AGLMF original", "AGLMF (original)").replace("(Ncut lambda)", "($\\lambda$ by Ncut)")
-        label = label.replace("InverseResidual", "Inverse residual").replace("Entmax15", "Tsallis-1.5")
-        lines.append(f"{label} & " + " & ".join(f3(t.loc[idx, d]) for d in DATASETS) + f" & {f3(t.loc[idx, 'mean'])} \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
-    write(out, "tab_ablation.tex", "\n".join(lines))
+        label = (idx.replace("AGLMF original", "AGLMF (original)").replace(", update on (Ncut lambda)", ", on")
+                 .replace(", update off", ", off").replace("InverseResidual", "Inv. residual")
+                 .replace("Entmax15", "Tsallis-1.5"))
+        bottom.append(f"{label} & " + " & ".join(f3(t.loc[idx, d]) for d in DATASETS)
+                      + f" & {f3(t.loc[idx, 'mean'])} \\\\")
+    # both panels in one box, so the class's \tbl sets them, and the caption, in the same 8 pt
+    content = "\n".join(["\\begin{tabular}{@{}c@{}}", tabular("lrrrrr", top), "\\\\[8pt]",
+                         tabular("l" + "r" * (len(DATASETS) + 1), bottom), "\\end{tabular}"])
+    write(out, "tab_ablation.tex", tbl(caption, "tab:ablation", content))
 
 
 def table_noise(R: Path, out: Path) -> None:
@@ -256,24 +259,20 @@ def table_noise(R: Path, out: Path) -> None:
             share[(name, r)] = np.mean(s_ds) if s_ds else np.nan
             lost[(name, r)] = np.mean(l_ds) if l_ds else np.nan
     names = [v[0] for v in versions]
-    lines = ["\\begin{table}[t]", "\\centering",
-             "\\caption{A 100-dimensional pure-noise view appended to every data set ($\\lambda=1$, mean over the "
-             "nine data sets and 10 seeds). Left: the noise view's weight as a multiple of its uniform share "
-             "(1 = equal weights). Right: accuracy lost to the noise view, in points. Symmetric target: the loss "
-             "of AGLMF transcribed directly; row-normalised target: correction (a) only; revised model: "
-             "corrections (a) to (c) of Section~\\ref{subsec:variational}.}",
-             "\\label{tab:noise}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
-             "\\resizebox{\\textwidth}{!}{%", "\\begin{tabular}{lrrrrrr}", "\\toprule",
-             " & \\multicolumn{3}{c}{Noise-view weight / uniform share} & \\multicolumn{3}{c}{ACC lost (points)} \\\\",
-             "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
-             "Rule & Symmetric & Row-norm. & Revised & Symmetric & Row-norm. & Revised \\\\", "\\midrule"]
+    caption = ("A 100-dimensional pure-noise view appended to every data set ($\\lambda=1$, mean over the nine "
+               "data sets and ten seeds). Left: the noise view's weight as a multiple of its uniform share "
+               "(1 = equal weights). Right: accuracy lost to the noise view, in points. Symmetric target: the loss "
+               "of AGLMF transcribed directly; row-normalised target: correction (a) only; revised model: "
+               "corrections (a) to (c) of Section~\\ref{subsec:variational}.")
+    rows = [" & \\multicolumn{3}{c}{Noise-view weight / uniform share} & \\multicolumn{3}{c}{ACC lost (points)} \\\\",
+            "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
+            "Rule & Symmetric & Row-norm. & Revised & Symmetric & Row-norm. & Revised \\\\", "\\midrule"]
     for r in MAIN_RULES + OTHER_RULES:
         if r == OTHER_RULES[0]:
-            lines.append("\\midrule")
-        lines.append(f"{RULE_NAME[r]} & " + " & ".join(f"{share[(n, r)]:.2f}" for n in names) + " & "
-                     + " & ".join(num(lost[(n, r)]) for n in names) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
-    write(out, "tab_noise.tex", "\n".join(lines))
+            rows.append("\\midrule")
+        rows.append(f"{SHORT[r]} & " + " & ".join(f"{share[(n, r)]:.2f}" for n in names) + " & "
+                    + " & ".join(num(lost[(n, r)]) for n in names) + " \\\\")
+    write(out, "tab_noise.tex", tbl(caption, "tab:noise", tabular("lrrrrrr", rows)))
 
 
 def table_temperature(A: Path, out: Path) -> None:
@@ -281,25 +280,20 @@ def table_temperature(A: Path, out: Path) -> None:
     temps = [0.01, 0.03, 0.1, 0.3, 1.0, 3.0]
     fam = [("Entropy", "Entropy ($\\tau$)"), ("Quadratic", "Squared $\\ell_2$ ($\\gamma$)"),
            ("Entmax15", "Tsallis-1.5 ($\\tau$)"), ("Hedge", "Hedge ($\\eta$)")]
-    lines = ["\\begin{table}[t]", "\\centering",
-             "\\caption{Temperature sensitivity of the four rule families ($\\lambda=1$): mean ACC over the nine data "
-             "sets and 10 seeds, on clean data and with the noise view. For Hedge the parameter is a learning "
-             "rate, so larger values give sharper weights. Uniform weights: "
-             "{uc} (clean) and {un} (noise view).}",
-             "\\label{tab:temperature}", "\\footnotesize", "\\setlength{\\tabcolsep}{3.5pt}",
-             "\\begin{tabular}{l" + "r" * len(temps) + "}", "\\toprule",
-             "Rule (parameter) & " + " & ".join(f"{t:g}" for t in temps) + " \\\\", "\\midrule"]
+    rows = ["Rule (parameter) & " + " & ".join(f"{t:g}" for t in temps) + " \\\\", "\\midrule"]
     uni = {}
     for part, f in [("Clean data", "acc_clean.csv"), ("With the noise view", "acc_noise.csv")]:
         d = pd.read_csv(A / "temperature_v3" / f)
         uni[part] = d[d.rule == "Uniform"]["mean"].iloc[0]
-        lines.append(f"\\multicolumn{{{len(temps) + 1}}}{{l}}{{\\emph{{{part}}}}} \\\\")
+        rows.append(f"\\multicolumn{{{len(temps) + 1}}}{{l}}{{\\emph{{{part}}}}} \\\\")
         for r, label in fam:
             g = d[d.rule == r].set_index("temp")["mean"]
-            lines.append(f"{label} & " + " & ".join(f3(g.get(t, np.nan)) for t in temps) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
-    body = "\n".join(lines).replace("{uc}", f3(uni["Clean data"])).replace("{un}", f3(uni["With the noise view"]))
-    write(out, "tab_temperature.tex", body)
+            rows.append(f"{label} & " + " & ".join(f3(g.get(t, np.nan)) for t in temps) + " \\\\")
+    caption = ("Temperature sensitivity of the four rule families ($\\lambda=1$): mean ACC over the nine data "
+               "sets and ten seeds, on clean data and with the noise view. For Hedge the parameter is a learning "
+               f"rate, so larger values give sharper weights. Uniform weights: {f3(uni['Clean data'])} (clean) "
+               f"and {f3(uni['With the noise view'])} (noise view).")
+    write(out, "tab_temperature.tex", tbl(caption, "tab:temperature", tabular("l" + "r" * len(temps), rows, "3.5pt")))
 
 
 def table_aloi(R: Path, A: Path, out: Path) -> None:
@@ -315,24 +309,19 @@ def table_aloi(R: Path, A: Path, out: Path) -> None:
         r_, l_ = chosen.split(" lam=")
         chosen = f"{RULE_NAME[r_]}, $\\lambda={float(l_):g}$"
     lams = sorted(d["lambda"].unique())
-    lines = ["\\begin{table}[t]", "\\centering",
-             "\\caption{ALOI-100 (10,800 samples, four views, 100 clusters): ACC and NMI, mean (standard deviation) "
-             f"over 10 seeds, by rule and $\\lambda$. Configuration chosen by the normalised cut: {chosen}. "
-             "Median wall-clock time per run, with seven runs in parallel: {t} s.}",
-             "\\label{tab:aloi}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}", "\\resizebox{\\textwidth}{!}{%",
-             "\\begin{tabular}{l" + "ll" * len(lams) + "}", "\\toprule",
-             " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{$\\lambda={l:g}$}}" for l in lams) + " \\\\",
-             "".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(lams))),
-             "Rule & " + " & ".join(["ACC & NMI"] * len(lams)) + " \\\\", "\\midrule"]
+    caption = ("ALOI-100 (10,800 samples, four views, 100 clusters): ACC and NMI by rule and $\\lambda$, mean "
+               f"over ten seeds with the standard deviation below it. Configuration chosen by the normalised cut: "
+               f"{chosen}. Median wall-clock time per run, with seven runs in parallel: {d['time_s'].median():.0f} s.")
+    rows = [" & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{$\\lambda={l:g}$}}" for l in lams) + " \\\\",
+            "".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(lams))),
+            "Rule & " + " & ".join(["ACC & NMI"] * len(lams)) + " \\\\", "\\midrule"]
     for r in MAIN_RULES:
         cells = []
         for l in lams:
             g = d[(d.rule == r) & (d["lambda"] == l)]
-            cells += [msd(g.ACC.mean(), g.ACC.std()), msd(g.NMI.mean(), g.NMI.std())]
-        lines.append(f"{RULE_NAME[r]} & " + " & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
-    body = "\n".join(lines).replace("{t}", f"{d['time_s'].median():.0f}")
-    write(out, "tab_aloi.tex", body)
+            cells += [stk(g.ACC.mean(), g.ACC.std()), stk(g.NMI.mean(), g.NMI.std())]
+        rows.append(f"{SHORT[r]} & " + " & ".join(cells) + " \\\\")
+    write(out, "tab_aloi.tex", tbl(caption, "tab:aloi", tabular("l" + "cc" * len(lams), rows)))
 
 
 def table_ranks(A: Path, out: Path) -> None:
@@ -369,20 +358,16 @@ def table_ranks(A: Path, out: Path) -> None:
     order = list(res["clean"]["avg"].sort_values().index)
     pf = lambda p: f"={p:.2g}" if p >= 0.001 else "<0.001"
     c, n = res["clean"], res["noise"]
-    lines = ["\\begin{table}[t]", "\\centering",
-             "\\caption{Average ranks of the Friedman test over the nine data sets (1 = best): the 13 rules at "
-             "$\\lambda=1$, AGLMFW configured without labels and the original AGLMF. "
-             f"Clean data: $\\chi^2={c['chi2']:.1f}$, $p{pf(c['p'])}$; with the noise view: "
-             f"$\\chi^2={n['chi2']:.1f}$, $p{pf(n['p'])}$; Nemenyi critical difference {c['cd']:.2f}. "
-             "$^{*}$: significantly worse than the label-free AGLMFW after Holm's correction "
-             "($\\alpha=0.05$).}",
-             "\\label{tab:ranks}", "\\footnotesize", "\\setlength{\\tabcolsep}{4pt}",
-             "\\begin{tabular}{lrr}", "\\toprule", "Method & Clean data & With the noise view \\\\", "\\midrule"]
+    caption = ("Average ranks of the Friedman test over the nine data sets (1 = best): the 13 rules at "
+               "$\\lambda=1$, AGLMFW configured without labels and the original AGLMF. "
+               f"Clean data: $\\chi^2={c['chi2']:.1f}$, $p{pf(c['p'])}$; with the noise view: "
+               f"$\\chi^2={n['chi2']:.1f}$, $p{pf(n['p'])}$; Nemenyi critical difference {c['cd']:.2f}. "
+               "$^{*}$: significantly worse than the label-free AGLMFW after Holm's correction ($\\alpha=0.05$).")
+    rows = ["Method & Clean data & With the noise view \\\\", "\\midrule"]
     for col in order:
         cell = lambda part: (f"{res[part]['avg'][col]:.2f}" + ("$^{*}$" if res[part]['sig'].get(col) else ""))
-        lines.append(f"{name(col)} & {cell('clean')} & {cell('noise')} \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
-    write(out, "tab_ranks.tex", "\n".join(lines))
+        rows.append(f"{name(col)} & {cell('clean')} & {cell('noise')} \\\\")
+    write(out, "tab_ranks.tex", tbl(caption, "tab:ranks", tabular("lrr", rows, "4pt")))
 
 
 BASE = ["CoTraining", "CoReg", "AMGL", "AASC", "MVGL", "AWP", "LMVSC", "GMC", "MFLVC"]
@@ -439,18 +424,14 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
     for i, c in enumerate(sorted(others, key=lambda c: pval[c])):
         rejecting = rejecting and pval[c] <= 0.05 / (len(others) - i)
         holm[c] = rejecting
-    lines = ["\\begin{table}[t]", "\\centering",
-             "\\caption{Mean ACC over 10 seeds of the compared methods and of AGLMFW configured without labels. "
-             f"{UP}/{DOWN}: significantly more/less accurate than AGLMFW (paired Wilcoxon test over the seeds, "
-             "$p<0.05$); the best result per data set is in bold. Last column: average rank of the Friedman test "
-             f"($\\chi^2={chi2:.1f}$, $p" + (f"={p:.2g}" if p >= 0.001 else "<0.001") + f"$, Nemenyi critical "
-             f"difference {cd:.2f}); $^{{*}}$: significantly worse than AGLMFW after Holm's correction. Standard "
-             "deviations and NMI are given in Table~\\ref{tab:baselines_sd}."
-             + (f" \\pending{{not yet run: {', '.join(missing)}}}" if missing else "") + "}",
-             "\\label{tab:baselines}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
-             "\\resizebox{\\textwidth}{!}{%",
-             "\\begin{tabular}{l" + "r" * len(DATASETS) + "r}", "\\toprule",
-             "Method & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Avg. rank \\\\", "\\midrule"]
+    caption = ("Mean ACC over ten seeds of the compared methods and of AGLMFW configured without labels. "
+               f"{UP}/{DOWN}: significantly more/less accurate than AGLMFW (paired Wilcoxon test over the seeds, "
+               "$p<0.05$); the best result per data set is in bold. Last column: average rank of the Friedman test "
+               f"($\\chi^2={chi2:.1f}$, $p" + (f"={p:.2g}" if p >= 0.001 else "<0.001") + f"$, Nemenyi critical "
+               f"difference {cd:.2f}); $^{{*}}$: significantly worse than AGLMFW after Holm's correction. Standard "
+               "deviations and NMI are given in Table~\\ref{tab:baselines_sd}."
+               + (f" \\pending{{not yet run: {', '.join(missing)}}}" if missing else ""))
+    lines = ["Method & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Rank \\\\", "\\midrule"]
     best = acc.max(axis=1)
     for m in methods:
         cells = []
@@ -466,27 +447,24 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
                 s = "\\textbf{" + s + "}"
             cells.append(s)
         rank = f"{avg[m]:.2f}" + ("$^{*}$" if holm.get(m) else "")
-        name = BASE_NAME[m] + (" (label-free)" if m == "AGLMFW" else "")
         if m == "AGLMFW":
             lines.append("\\midrule")
-        lines.append(f"{name} & " + " & ".join(cells) + f" & {rank} \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
-    write(out, "tab_baselines.tex", "\n".join(lines))
-    # appendix: mean (SD) of ACC and NMI
-    lines = ["\\begin{table}[t]", "\\centering",
-             "\\caption{ACC and NMI of the compared methods, mean (standard deviation) over 10 seeds. GMC, MVGL "
-             "and LMVSC are deterministic, so their standard deviation is zero.}",
-             "\\label{tab:baselines_sd}", "\\footnotesize", "\\setlength{\\tabcolsep}{2.5pt}",
-             "\\resizebox{\\textwidth}{!}{%",
-             "\\begin{tabular}{ll" + "l" * len(DATASETS) + "}", "\\toprule",
-             "Method & Metric & " + " & ".join(DS_NAME[d] for d in DATASETS) + " \\\\", "\\midrule"]
+        lines.append(f"{BASE_NAME[m]} & " + " & ".join(cells) + f" & {rank} \\\\")
+    write(out, "tab_baselines.tex",
+          tbl(caption, "tab:baselines", tabular("l" + "r" * len(DATASETS) + "r", lines, "2.5pt")))
+    # appendix: ACC and NMI with their standard deviations
+    caption = ("ACC and NMI of the compared methods: mean over ten seeds, with the standard deviation below it. "
+               "GMC, MVGL and LMVSC are deterministic, so their standard deviation is zero.")
+    lines = ["Method & Metric & " + " & ".join(DS_NAME[d] for d in DATASETS) + " \\\\", "\\midrule"]
     for m in methods:
         for met in ["ACC", "NMI"]:
-            cells = [msd(M[m][ds][met].mean(), M[m][ds][met].std()) for ds in DATASETS]
+            cells = [stk(M[m][ds][met].mean(), M[m][ds][met].std()) for ds in DATASETS]
             first = BASE_NAME[m] if met == "ACC" else ""
             lines.append(f"{first} & {met} & " + " & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}}", "\\end{table}"]
-    write(out, "tab_baselines_sd.tex", "\n".join(lines))
+        if m != methods[-1]:
+            lines.append("\\addlinespace[2pt]")
+    write(out, "tab_baselines_sd.tex",
+          tbl(caption, "tab:baselines_sd", tabular("ll" + "c" * len(DATASETS), lines, "2.5pt")))
 
 
 def copy_figures(A: Path, figs: Path) -> None:
@@ -512,11 +490,12 @@ def main() -> None:
     table_main(A, out)
     table_metrics(R, A, out)
     table_rules(A, out, MAIN_RULES, "tab_rules.tex", "tab:rules",
-                "Mean ACC of the weighting rules at $\\lambda=1$ on clean data (10 seeds). At this value the graph "
-                "update is idle (Proposition~\\ref{prop:threshold}), so the table compares the weights alone.")
+                "Mean ACC of the weighting rules at $\\lambda=1$ on clean data (ten seeds). At this value the graph "
+                "update is idle (Proposition~\\ref{prop:threshold}), so the table compares the weights alone. "
+                "Inv. residual: the inverse-residual rule of AGLMF; quadratic: the squared-$\\ell_2$ rule.")
     table_rules(A, out, OTHER_RULES, "tab_rules_other.tex", "tab:rules_other",
                 "Mean ACC of the further weighting rules of \\ref{app:rules} at $\\lambda=1$ on clean data "
-                "(10 seeds).")
+                "(ten seeds).")
     table_ablation(R, A, out)
     table_noise(R, out)
     table_temperature(A, out)
