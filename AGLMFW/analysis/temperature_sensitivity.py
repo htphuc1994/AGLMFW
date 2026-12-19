@@ -41,10 +41,15 @@ DATA = Path(__file__).resolve().parents[2] / "datasets"
 OUT = RESULTS / "analysis" / "temperature_v3"
 FAMILIES = {"Entropy": "tau", "Quadratic": "gamma", "Entmax15": "tauEnt", "Hedge": "eta"}
 DEFAULTS = {"Entropy": 0.1, "Quadratic": 0.05, "Entmax15": 1.0, "Hedge": 0.5}
-LABELS = {"Entropy": "Entropy (tau)", "Quadratic": "Quadratic / L2 (gamma)",
-          "Entmax15": "Entmax-1.5 (tauEnt)", "Hedge": "Hedge (1/eta)"}
+LABELS = {"Entropy": r"Entropy ($\tau$)", "Quadratic": r"Squared $\ell_2$ ($\gamma$)",
+          "Entmax15": r"Tsallis-1.5 ($\tau$)", "Hedge": r"Hedge ($1/\eta$)"}   # names as in the paper
 MARKERS = {"Entropy": "o", "Quadratic": "s", "Entmax15": "^", "Hedge": "D"}
-SHADES = {"Entropy": "0.0", "Quadratic": "0.3", "Entmax15": "0.5", "Hedge": "0.7"}
+# Colours from matplotlib's "hot" map, sampled where they stay distinct (also for colour-blind readers)
+# and visible on white; the same rule has the same colour in every figure. Uniform weights, a
+# reference, are grey.
+HOT = matplotlib.colormaps["hot"]
+SHADES = {"Entropy": HOT(0.18), "Quadratic": HOT(0.34), "Entmax15": HOT(0.60), "Hedge": HOT(0.0)}
+UNIFORM_COLOUR = "0.5"
 
 
 def hyper_dict(s: str) -> dict:
@@ -226,9 +231,9 @@ def plot_sharpness(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, pat
                 continue
             s = g.loc[rule].sort_values(xval)
             if rule == "Uniform":
-                ax.plot(s[xval], s["ACC"], marker="*", ms=9, color="black", ls="none", label="uniform")
+                ax.plot(s[xval], s["ACC"], marker="*", ms=10, color=UNIFORM_COLOUR, ls="none", label="uniform")
             else:
-                ax.plot(s[xval], s["ACC"], marker=MARKERS[rule], color=SHADES[rule], lw=1.2, ms=4,
+                ax.plot(s[xval], s["ACC"], marker=MARKERS[rule], color=SHADES[rule], lw=1.6, ms=4.5,
                         label=LABELS[rule].split(" (")[0])
         ax.set_xlabel(xlab, fontsize=8)
         ax.set_ylabel(ylab, fontsize=8)

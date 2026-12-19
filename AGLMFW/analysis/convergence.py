@@ -41,6 +41,10 @@ ONLINE = ["Hedge", "EntropyAdam", "UCB"]
 RULES = VARIATIONAL + HEURISTIC + ONLINE
 ADAPT_ITERS = 10          # EntropyAdaptive re-targets its temperature during these iterations
 MAX_ITER = 100
+# names as the paper writes them, for the figures
+SHOW = {"Uniform": "Uniform", "Entropy": "Entropy", "Quadratic": r"Squared $\ell_2$", "Entmax15": "Tsallis-1.5",
+        "Hedge": "Hedge"}
+DS_SHOW = {"3sources": "3Sources", "COIL20": "COIL-20"}
 NAME = re.compile(r"^(?P<tag>.+?)_(?P<ds>" + "|".join(DATASETS) + r")_(?P<rule>[A-Za-z0-9]+)"
                   r"_lam(?P<lam>[0-9.eE+-]+)_noise(?P<nv>[01])\.mat$")
 
@@ -88,8 +92,9 @@ def iteration_stats(prefix: str) -> pd.DataFrame:
 def plot_objective(tr: pd.DataFrame, path: Path) -> None:
     shown = ["3sources", "CESC", "COIL20", "Scene"]
     rules = ["Uniform", "Entropy", "Quadratic", "Entmax15"]
-    styles = {"Uniform": ("0.0", "-"), "Entropy": ("0.3", "--"), "Quadratic": ("0.5", "-."),
-              "Entmax15": ("0.7", ":")}
+    hot = matplotlib.colormaps["hot"]        # same colours as in temperature_sensitivity.py
+    styles = {"Uniform": ("0.5", "-"), "Entropy": (hot(0.18), "--"), "Quadratic": (hot(0.34), "-."),
+              "Entmax15": (hot(0.60), ":")}
     fig, axes = plt.subplots(1, len(shown), figsize=(10.5, 2.8), sharey=True)
     for ax, ds in zip(axes, shown):
         for rule in rules:
@@ -101,11 +106,11 @@ def plot_objective(tr: pd.DataFrame, path: Path) -> None:
             it = np.arange(2, len(obj) + 1)
             keep = dec > 0
             colour, ls = styles[rule]
-            ax.semilogy(it[keep], dec[keep], color=colour, ls=ls, lw=1.3, label=rule)
-        ax.axhline(1e-6, color="black", lw=0.6, ls=":")
-        ax.text(0.98, 1.3e-6, "stopping tolerance", transform=ax.get_yaxis_transform(), ha="right",
-                va="bottom", fontsize=6)
-        ax.set_title(ds, fontsize=9)
+            ax.semilogy(it[keep], dec[keep], color=colour, ls=ls, lw=1.6, label=SHOW[rule])
+        ax.axhline(1e-6, color="0.3", lw=0.7, ls=":")
+        ax.text(0.02, 1.3e-6, "stopping tolerance", transform=ax.get_yaxis_transform(), ha="left",
+                va="bottom", fontsize=6)              # bottom left, where no curve reaches
+        ax.set_title(DS_SHOW.get(ds, ds), fontsize=9)
         ax.set_xlabel("iteration", fontsize=8)
         ax.tick_params(labelsize=7)
     axes[0].set_ylabel(r"$(J_{t-1} - J_t) / J_{t-1}$", fontsize=8)
@@ -126,14 +131,15 @@ def plot_weights(tr: pd.DataFrame, path: Path, ds: str = "3sources") -> None:
         a = r.iloc[0]["alpha"]
         it = np.arange(1, a.shape[0] + 1)
         V = a.shape[1]
+        hot = matplotlib.colormaps["hot"]    # real views in hot shades, the noise view black and dashed
         for v in range(V - 1):
-            ax.plot(it, a[:, v], color=str(0.15 + 0.5 * v / max(V - 2, 1)), lw=1.2, label=f"view {v + 1}")
-        ax.plot(it, a[:, -1], color="black", ls="--", lw=1.6, label="noise view")
+            ax.plot(it, a[:, v], color=hot(0.18 + 0.42 * v / max(V - 2, 1)), lw=1.6, label=f"view {v + 1}")
+        ax.plot(it, a[:, -1], color="black", ls="--", lw=1.8, label="noise view")
         ax.axhline(1.0 / V, color="0.6", lw=0.6, ls=":")
-        ax.set_title(f"{rule}", fontsize=9)
+        ax.set_title(SHOW[rule], fontsize=9)
         ax.set_xlabel("iteration", fontsize=8)
         ax.tick_params(labelsize=7)
-    axes[0].set_ylabel(f"view weight ({ds}, noise view added)", fontsize=8)
+    axes[0].set_ylabel(f"view weight ({DS_SHOW.get(ds, ds)}, noise view added)", fontsize=8)
     axes[0].legend(fontsize=7, frameon=False)
     fig.tight_layout()
     fig.savefig(path)

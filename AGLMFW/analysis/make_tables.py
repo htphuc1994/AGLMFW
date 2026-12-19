@@ -469,11 +469,10 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
 
 def copy_figures(A: Path, figs: Path) -> None:
     figs.mkdir(parents=True, exist_ok=True)
-    for src, dst in [("temperature_v3/temperature_sensitivity.pdf", "temperature_sensitivity.pdf"),
-                     ("temperature_v3/accuracy_vs_sharpness.pdf", "accuracy_vs_sharpness.pdf"),
+    # only the figures the manuscript includes (Figs. 1-3)
+    for src, dst in [("temperature_v3/accuracy_vs_sharpness.pdf", "accuracy_vs_sharpness.pdf"),
                      ("convergence_v3/objective_traces.pdf", "objective_traces.pdf"),
-                     ("convergence_v3/weight_trajectories_noise.pdf", "weight_trajectories_noise.pdf"),
-                     ("robustness_v3/noise_weight_versions_lam1.pdf", "noise_weight_versions.pdf")]:
+                     ("convergence_v3/weight_trajectories_noise.pdf", "weight_trajectories_noise.pdf")]:
         if (A / src).exists():
             shutil.copyfile(A / src, figs / dst)
             print("copied", figs / dst)
