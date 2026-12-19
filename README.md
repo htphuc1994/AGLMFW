@@ -149,7 +149,9 @@ python3 analysis/temperature_sensitivity.py                     # temperature sw
 python3 analysis/convergence.py --prefix v3                     # monotone descent, iterations
 python3 analysis/stability.py                                   # stability of the partitions
 python3 analysis/select_and_test.py --prefix aloi100            # ALOI-100
+python3 analysis/noise_influence.py                             # noise view's weight in the update of H
 python3 analysis/make_tables.py --out <manuscript>/tables --figures <manuscript>/figures/rev1
+python3 analysis/supplementary_numbers.py                       # numbers quoted in the text
 ```
 
 `select_and_test.py` chooses each dataset's configuration without labels, by the normalised cut
@@ -161,8 +163,16 @@ each rule's temperature, and the accuracy when the temperature is also chosen by
 rules, reports iteration counts, and plots objective decreases and weight trajectories.
 `stability.py` measures how much the partitions change between seeds and when the noise view is
 appended, and how evenly the weights are spread (it reads the `labels_*.csv` files, which are
-not in the repository; its output is). `make_tables.py` writes every results table of the
-manuscript as a LaTeX fragment from the per-run CSVs and the outputs above.
+not in the repository; its output is). `noise_influence.py` rebuilds each view's energy
+`c_v = ||A_v||_F^2` from the cached graphs (`results_rev1/cache/`, written by `run_experiments.m`
+and not in the repository; its output is) and reports the noise view's weight in the update of H,
+`w_v ~ alpha_v / c_v`, which can differ from its weight `alpha_v`. `make_tables.py` writes every
+results table of the manuscript as a LaTeX fragment from the per-run CSVs and the outputs above.
+`supplementary_numbers.py` computes the numbers that the text quotes but no table shows: the
+ranks with one configuration fixed in advance, the label-free choice restricted to the rules with
+a descent guarantee, run-time totals, and how often small values of lambda change the partition
+(like `stability.py`, it reads the `labels_*.csv` files for this; the runs tagged `lamchk_*` repeat
+the main-text rules at lambda 0.01 and 0.1). Its report is in the repository.
 
 **Tests**
 
