@@ -150,6 +150,7 @@ python3 analysis/convergence.py --prefix v3                     # monotone desce
 python3 analysis/stability.py                                   # stability of the partitions
 python3 analysis/select_and_test.py --prefix aloi100            # ALOI-100
 python3 analysis/noise_influence.py                             # noise view's weight in the update of H
+python3 analysis/overview_figure.py                             # the overview figure (Fig. 1)
 python3 analysis/make_tables.py --out <manuscript>/tables --figures <manuscript>/figures/rev1
 python3 analysis/supplementary_numbers.py                       # numbers quoted in the text
 ```
@@ -167,7 +168,9 @@ not in the repository; its output is). `noise_influence.py` rebuilds each view's
 `c_v = ||A_v||_F^2` from the cached graphs (`results_rev1/cache/`, written by `run_experiments.m`
 and not in the repository; its output is) and reports the noise view's weight in the update of H,
 `w_v ~ alpha_v / c_v`, which can differ from its weight `alpha_v`. `make_tables.py` writes every
-results table of the manuscript as a LaTeX fragment from the per-run CSVs and the outputs above.
+results table of the manuscript as a LaTeX fragment from the per-run CSVs and the outputs above,
+and copies the four figures; `overview_figure.py` draws the first, a diagram of the method that
+marks where each of the five contributions acts, which holds no data.
 `supplementary_numbers.py` computes the numbers that the text quotes but no table shows: the
 ranks with one configuration fixed in advance, the label-free choice restricted to the rules with
 a descent guarantee, run-time totals, and how often small values of lambda change the partition
