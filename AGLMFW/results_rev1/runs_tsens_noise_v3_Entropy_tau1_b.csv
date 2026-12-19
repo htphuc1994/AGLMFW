@@ -1,14 +1,4 @@
 dataset,method,rule,lambda,seed,noiseView,hyper,ACC,NMI,Purity,Fscore,Precision,Recall,ARI,iters,time_s,alpha
-NUS,AGLMFW,Entropy,1,1,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.294583,0.166482,0.316250,0.177181,0.169802,0.185230,0.099212,100,4.051,0.1434;0.1431;0.1429;0.1429;0.1434;0.1431;0.1413
-NUS,AGLMFW,Entropy,1,2,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.308333,0.177438,0.327917,0.186940,0.176656,0.198497,0.108702,100,4.025,0.1433;0.1430;0.1429;0.1429;0.1434;0.1432;0.1413
-NUS,AGLMFW,Entropy,1,3,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.283333,0.163015,0.306667,0.177036,0.163534,0.192969,0.095843,60,2.448,0.1433;0.1430;0.1429;0.1429;0.1434;0.1432;0.1413
-NUS,AGLMFW,Entropy,1,4,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.319167,0.173875,0.335833,0.187429,0.178319,0.197521,0.109815,100,4.028,0.1433;0.1430;0.1429;0.1430;0.1434;0.1432;0.1413
-NUS,AGLMFW,Entropy,1,5,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.305833,0.164165,0.325833,0.180171,0.173995,0.186801,0.103134,100,4.018,0.1433;0.1430;0.1429;0.1429;0.1434;0.1432;0.1413
-NUS,AGLMFW,Entropy,1,6,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.314583,0.161769,0.324167,0.179646,0.172527,0.187379,0.102090,59,2.431,0.1433;0.1430;0.1428;0.1429;0.1434;0.1432;0.1413
-NUS,AGLMFW,Entropy,1,7,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.293750,0.163581,0.321667,0.177533,0.167722,0.188564,0.098367,51,2.087,0.1433;0.1430;0.1429;0.1430;0.1433;0.1432;0.1413
-NUS,AGLMFW,Entropy,1,8,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.297917,0.164118,0.317917,0.182853,0.168756,0.199518,0.102154,76,3.113,0.1434;0.1431;0.1429;0.1429;0.1434;0.1431;0.1413
-NUS,AGLMFW,Entropy,1,9,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.308333,0.172320,0.329167,0.185127,0.175353,0.196055,0.106915,71,2.874,0.1433;0.1430;0.1429;0.1429;0.1434;0.1433;0.1413
-NUS,AGLMFW,Entropy,1,10,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.310833,0.167726,0.331667,0.180763,0.172837,0.189451,0.102939,73,2.969,0.1433;0.1430;0.1429;0.1429;0.1434;0.1433;0.1413
 Scene,AGLMFW,Entropy,1,1,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.623884,0.533695,0.640625,0.524419,0.479805,0.578180,0.447797,47,1.265,0.2007;0.2007;0.2006;0.1998;0.1982
 Scene,AGLMFW,Entropy,1,2,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.697917,0.537421,0.697917,0.526281,0.505490,0.548856,0.454131,40,1.073,0.2007;0.2008;0.2005;0.1997;0.1982
 Scene,AGLMFW,Entropy,1,3,1,target=rownorm;smoothing=shifted;viewScale=energy;tau=1,0.628720,0.522526,0.642485,0.496461,0.468871,0.527500,0.418262,49,1.285,0.2007;0.2008;0.2006;0.1997;0.1982

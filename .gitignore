@@ -10,6 +10,8 @@ AGLMFW/results_rev1/cache/
 AGLMFW/results_rev1/logs/
 AGLMFW/results_rev1/log_*.txt
 AGLMFW/results_rev1/labels_*.csv
+AGLMFW/results_rev1/superseded_magnitude_warmstart/labels/
+AGLMFW/results_rev1/superseded_magnitude_warmstart/trace/
 
 # Large-scale test data (rebuilt by AGLMFW/large_data/make_aloi100.py from Zenodo)
 datasets_large/

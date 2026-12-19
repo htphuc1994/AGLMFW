@@ -122,6 +122,7 @@ all reported times are wall-clock times.
 | `run_temperature_sweep.sh` | revised model at lambda = 1, temperature of Entropy, Quadratic, Entmax15 and Hedge over {0.01, ..., 3}, clean and with the noise view (`tsens_v3_`, `tsens_noise_v3_`) |
 | `run_baselines_all.sh` | the compared methods that run in Octave: AMGL, AWP, co-regularised and co-training spectral clustering and AASC with seeds 1-10; GMC, MVGL and LMVSC once, as they are deterministic (`base_<method>`) |
 | `run_mflvc_all.sh`, `run_mflvc_large.sh` | MFLVC in Python on the CPU, then scored by `baselines/score_labels.m` with the same metrics code (`base_MFLVC_<part>`) |
+| `rerun_round2.sh` | after the switch of the warm start to the k largest eigenvalues: every experiment of the affected settings again (clean NGs and ORL; 3sources, COIL20, NGs, NUS, ORL and Yale with the noise view), AWP on NGs and ORL, the cap-300 check (`cap300_<ds>`), and AGLMF-eq on all nine data sets (`aglmfeq_<ds>`, `aglmfeqnoise_<ds>`) |
 
 The dense original AGLMF needs about 1 GB per process on NUS and Scene and 30 to 45 minutes per
 run, so `run_aglmf_noise_large.sh` runs at most four such processes at a time.
@@ -232,9 +233,13 @@ and view scaling used.
 
 - Graphs: probabilistic 10-nearest-neighbour graphs on per-sample z-scored features, with
   symmetric normalisation (`prepare_views.m`).
-- Warm start: the top-k eigenvectors from a full eigendecomposition, with the largest-magnitude
-  entry of each eigenvector made positive. Eigenvectors are only defined up to sign, and the result
-  depends on the sign.
+- Warm start: the eigenvectors of the k largest eigenvalues from a full eigendecomposition
+  (`spectral_warm_start.m`), with the largest-magnitude entry of each eigenvector made positive.
+  Eigenvectors are only defined up to sign, and the result depends on the sign. Until December 2026
+  the warm start took the k largest **absolute** eigenvalues, as `svds` does in AGLMF's code. That
+  differs for one view of NGs, two of ORL and the appended noise view of five data sets. Those
+  settings were rerun (`rerun_round2.sh`); their earlier results are in
+  `results_rev1/superseded_magnitude_warmstart/`, whose README explains the change.
 - Seeds: `rotate_warm_start.m` applies a seeded random orthogonal rotation to each view's warm
   start. The same seed gives the same rotation for every rule, so comparisons are paired.
 
@@ -265,6 +270,18 @@ The corrected implementation (default) fixes these issues of the submitted code,
    symmetrically normalised graph, and the graph's energy) rather than by how well the shared
    embedding explains the view, which can give a pure-noise view the largest weight.
 
+The released AGLMF code (`AGLMF.m`, unchanged here and identical to its authors' release) departs
+from the equations of its paper in five places (Appendix B of the manuscript): it divides the
+weighted consensus by the number of views a second time; it fits the graph to the rows of `F*H'`
+instead of `H*F'`; it adds lambda/2 to one entry of the quadratic term instead of lambda to every
+entry; it shares the reweighting vector of each row across the views; and it monitors an objective
+with the induced matrix 1-norm and no lambda, stopping at a relative change of 1e-8 or after 60
+iterations (after one pass of the updates before its loop). `AGLMF_eq.m` is that code brought into
+line with the equations, as an implementation-matched control. It keeps AGLMF's dense graphs,
+lambda = 1e-4 and inverse-residual weights, and it stops at a relative change of 1e-8 of the
+corrected objective or after 100 iterations. Its rule name in `run_experiments` is `'AGLMFeq'`,
+and its method in the CSV is `AGLMF-eq`.
+
 ## Folder structure
 
 ```
@@ -279,6 +296,7 @@ AGLMFW/            code (entry points: run_experiments.m, AGLMFW.m, AGLMF_main.m
   large_data/      builds ALOI-100 from the ELKI feature files
   *.sh             experiment batches (see Quick start)
   results_rev1/    revision results (CSV per experiment, logs, traces, cache, analysis outputs)
+    superseded_magnitude_warmstart/  earlier results of the settings rerun after the warm-start change
   Res/, maxRes/    results of the submitted version
 datasets/          the nine benchmark datasets
 baselines_src/     code of the compared methods (fetched by baselines/fetch_baselines.sh; not in the repository)

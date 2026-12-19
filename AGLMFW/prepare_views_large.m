@@ -9,6 +9,10 @@ function [Ss, F0] = prepare_views_large(fea, k, opts)
 %   opts.knnGraph   neighbours in the graph (10, as in prepare_views.m)
 %   opts.chunk      rows per distance block (500)
 %   opts.signFix    largest-magnitude entry of each eigenvector made positive (true)
+%   opts.eigOrder   'algebraic' (default since review round 2: the k largest eigenvalues, eigs
+%                   with 'la') or 'magnitude' (the k largest |eigenvalues|, eigs with 'lm', as
+%                   in the first revision). On ALOI-100 the two select the same eigenvectors:
+%                   the 100 selected eigenvalues of every view are positive (at least 0.976).
 %
 %   On the small data sets the graphs equal those of prepare_views.m to rounding error, and the
 %   warm starts agree whenever the leading eigenvalues are distinct (eigs and eig may return
@@ -18,6 +22,7 @@ if nargin < 3, opts = struct(); end
 if ~isfield(opts, 'knnGraph') || isempty(opts.knnGraph), opts.knnGraph = 10; end
 if ~isfield(opts, 'chunk') || isempty(opts.chunk), opts.chunk = 500; end
 if ~isfield(opts, 'signFix') || isempty(opts.signFix), opts.signFix = true; end
+if ~isfield(opts, 'eigOrder') || isempty(opts.eigOrder), opts.eigOrder = 'algebraic'; end
 
 V = numel(fea);
 n = size(fea{1}, 1);
@@ -51,8 +56,13 @@ for t = 1:V
   St = Dm * A10 * Dm;
   St = (St + St') / 2;
   v0 = 1 + 0.1 * cos((1:n)');                    % fixed start vector: reproducible eigs
-  [Vv, Dv] = eigs(St, k, 'lm', struct('tol', 1e-10, 'maxit', 3000, 'disp', 0, 'v0', v0));
-  [~, ord] = sort(abs(diag(Dv)), 'descend');
+  if strcmpi(opts.eigOrder, 'magnitude')        % the first revision: largest |eigenvalues|
+    [Vv, Dv] = eigs(St, k, 'lm', struct('tol', 1e-10, 'maxit', 3000, 'disp', 0, 'v0', v0));
+    [~, ord] = sort(abs(diag(Dv)), 'descend');
+  else                                          % the k largest eigenvalues, as in Eq. (3)
+    [Vv, Dv] = eigs(St, k, 'la', struct('tol', 1e-10, 'maxit', 3000, 'disp', 0, 'v0', v0));
+    [~, ord] = sort(diag(Dv), 'descend');
+  end
   Ft = Vv(:, ord);
   if opts.signFix
     [~, ix] = max(abs(Ft), [], 1);

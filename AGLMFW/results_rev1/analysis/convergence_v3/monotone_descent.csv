@@ -1,14 +1,14 @@
 rule,kind,traces,largest relative rise of J,traces where J ever rises (> 1e-9)
-Uniform,variational,90,-6.585591816634764e-07,0
-Entropy,variational,90,-7.738916084947416e-07,0
-Sparsemax,variational,90,-7.023717023915904e-07,0
-Quadratic,variational,90,-7.451232644394311e-07,0
-Entmax15,variational,90,-8.077422198665816e-07,0
+Uniform,variational,90,-7.527191785692125e-07,0
+Entropy,variational,90,-7.72964125186348e-07,0
+Sparsemax,variational,90,-6.09809794759956e-07,0
+Quadratic,variational,90,-6.396588546670563e-07,0
+Entmax15,variational,90,-7.923138649644873e-07,0
 EntropyAdaptive,variational,90,-7.040185990690158e-07,0
-InverseResidual,heuristic,90,-6.173468676945384e-07,0
-Power,heuristic,90,0.001674613292255,17
+InverseResidual,heuristic,90,-7.238875629811484e-07,0
+Power,heuristic,90,0.001674613292255,15
 Dirichlet,heuristic,90,7.406542196041525e-07,1
-Tempered,heuristic,90,-6.173503523158304e-07,0
+Tempered,heuristic,90,-7.238884482122226e-07,0
 Hedge,online,90,-2.8622998007674777e-06,0
 EntropyAdam,online,90,2.9010687196676295e-10,0
-UCB,online,90,-6.432231253702512e-07,0
+UCB,online,90,-7.758215134050416e-07,0

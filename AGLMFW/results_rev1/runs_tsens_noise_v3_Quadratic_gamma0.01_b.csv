@@ -1,14 +1,4 @@
 dataset,method,rule,lambda,seed,noiseView,hyper,ACC,NMI,Purity,Fscore,Precision,Recall,ARI,iters,time_s,alpha
-NUS,AGLMFW,Quadratic,1,1,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.238750,0.121890,0.263750,0.149306,0.135455,0.166311,0.063697,72,2.977,0.0000;0.0000;0.0000;0.0000;0.0000;1.0000;0.0000
-NUS,AGLMFW,Quadratic,1,2,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.231667,0.124599,0.256667,0.153377,0.131554,0.183882,0.062732,49,2.046,0.0000;0.0000;0.0000;0.0000;0.0000;1.0000;0.0000
-NUS,AGLMFW,Quadratic,1,3,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.221250,0.120646,0.250000,0.149082,0.127348,0.179761,0.057564,89,3.619,0.0000;0.0000;0.0000;0.0000;0.0000;1.0000;0.0000
-NUS,AGLMFW,Quadratic,1,4,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.233333,0.123790,0.260417,0.153751,0.134109,0.180134,0.064814,89,3.650,0.0000;0.0000;0.0000;0.0000;0.0000;1.0000;0.0000
-NUS,AGLMFW,Quadratic,1,5,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.235000,0.117472,0.247917,0.144096,0.132681,0.157659,0.059355,67,2.746,0.0000;0.0000;0.0000;0.0000;0.0000;1.0000;0.0000
-NUS,AGLMFW,Quadratic,1,6,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.244583,0.120181,0.269167,0.151070,0.132496,0.175699,0.062391,71,3.070,0.0000;0.0000;0.0000;0.0000;0.0000;1.0000;0.0000
-NUS,AGLMFW,Quadratic,1,7,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.227083,0.114936,0.248750,0.145241,0.126476,0.170544,0.055245,100,4.136,0.0000;0.0000;0.0000;0.0000;0.0000;1.0000;0.0000
-NUS,AGLMFW,Quadratic,1,8,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.194167,0.090753,0.217083,0.130100,0.111661,0.155833,0.037030,100,4.091,0.8376;0.1624;0.0000;0.0000;0.0000;0.0000;0.0000
-NUS,AGLMFW,Quadratic,1,9,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.195000,0.088185,0.216667,0.132410,0.110363,0.165465,0.036522,97,3.984,0.8434;0.1566;0.0000;0.0000;0.0000;0.0000;0.0000
-NUS,AGLMFW,Quadratic,1,10,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.192500,0.085820,0.212500,0.131882,0.104050,0.180042,0.029885,100,4.050,0.9629;0.0371;0.0000;0.0000;0.0000;0.0000;0.0000
 Scene,AGLMFW,Quadratic,1,1,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.616443,0.503773,0.616443,0.463639,0.440331,0.489552,0.380880,72,1.988,0.3390;0.5201;0.1409;0.0000;0.0000
 Scene,AGLMFW,Quadratic,1,2,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.616815,0.500841,0.616815,0.465123,0.438055,0.495755,0.381790,42,1.144,0.3418;0.5212;0.1371;0.0000;0.0000
 Scene,AGLMFW,Quadratic,1,3,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.01,0.610863,0.496473,0.610863,0.457760,0.436473,0.481231,0.374475,47,1.273,0.3405;0.5237;0.1358;0.0000;0.0000

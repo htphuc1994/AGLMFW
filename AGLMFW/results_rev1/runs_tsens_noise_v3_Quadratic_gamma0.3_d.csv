@@ -1,0 +1,11 @@
+dataset,method,rule,lambda,seed,noiseView,hyper,ACC,NMI,Purity,Fscore,Precision,Recall,ARI,iters,time_s,alpha
+NUS,AGLMFW,Quadratic,1,1,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.3,0.288750,0.163950,0.312917,0.175919,0.169210,0.183183,0.098143,100,5.624,0.1495;0.1458;0.1421;0.1430;0.1495;0.1460;0.1241
+NUS,AGLMFW,Quadratic,1,2,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.3,0.310417,0.176718,0.330000,0.186546,0.176108,0.198300,0.108184,100,5.549,0.1484;0.1452;0.1425;0.1431;0.1498;0.1472;0.1239
+NUS,AGLMFW,Quadratic,1,3,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.3,0.283333,0.160156,0.303333,0.175943,0.162682,0.191558,0.094729,58,3.460,0.1488;0.1451;0.1426;0.1430;0.1494;0.1469;0.1241
+NUS,AGLMFW,Quadratic,1,4,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.3,0.321250,0.174533,0.341250,0.185662,0.177977,0.194041,0.108520,100,5.536,0.1486;0.1449;0.1424;0.1434;0.1496;0.1472;0.1239
+NUS,AGLMFW,Quadratic,1,5,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.3,0.305000,0.167432,0.327083,0.181488,0.175691,0.187680,0.104778,76,4.604,0.1489;0.1453;0.1425;0.1434;0.1495;0.1465;0.1240
+NUS,AGLMFW,Quadratic,1,6,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.3,0.317917,0.166034,0.326667,0.182751,0.174554,0.191755,0.105025,56,3.250,0.1489;0.1455;0.1415;0.1434;0.1493;0.1473;0.1241
+NUS,AGLMFW,Quadratic,1,7,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.3,0.287083,0.156306,0.315417,0.173400,0.163283,0.184853,0.093550,47,2.723,0.1482;0.1447;0.1436;0.1438;0.1489;0.1469;0.1240
+NUS,AGLMFW,Quadratic,1,8,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.3,0.292500,0.165753,0.311250,0.184097,0.169405,0.201579,0.103260,94,5.249,0.1490;0.1452;0.1426;0.1430;0.1494;0.1468;0.1240
+NUS,AGLMFW,Quadratic,1,9,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.3,0.308750,0.174556,0.329583,0.186378,0.175815,0.198291,0.107935,69,3.692,0.1485;0.1452;0.1424;0.1431;0.1494;0.1476;0.1238
+NUS,AGLMFW,Quadratic,1,10,1,target=rownorm;smoothing=shifted;viewScale=energy;gamma=0.3,0.315833,0.171585,0.335000,0.182544,0.175370,0.190331,0.105291,92,5.102,0.1485;0.1448;0.1426;0.1434;0.1494;0.1475;0.1239

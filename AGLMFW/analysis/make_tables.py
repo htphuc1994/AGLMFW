@@ -187,7 +187,7 @@ def table_metrics(R: Path, A: Path, out: Path) -> None:
 
 
 def table_rules(A: Path, out: Path, rules, name, label, caption) -> None:
-    """Mean ACC of each rule at lambda = 1 (the graph update is idle there), clean data."""
+    """Mean ACC of each rule at lambda = 1 (the graph update is essentially idle there), clean data."""
     s = pd.read_csv(A / "v3" / "summary_with_criteria.csv")
     s = s[s["lambda"] == 1.0]
     rows = ["Rule & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Mean \\\\", "\\midrule"]
@@ -493,6 +493,71 @@ def copy_figures(A: Path, figs: Path) -> None:
             print("copied", figs / dst)
 
 
+def selected_runs(R: Path, A: Path, prefix: str) -> dict:
+    """Per-seed ACC of AGLMFW configured by the normalised cut, per data set (prefix v3 or noise_v3)."""
+    sel = pd.read_csv(A / prefix / "selection.csv").set_index("dataset")
+    w = runs(R, f"runs_{prefix}_*.csv")
+    out = {}
+    for ds in DATASETS:
+        rule, lam = sel.loc[ds, "ncut_choice"].split(" lam=")
+        d = w[(w.dataset == ds) & (w.rule == rule) & (w["lambda"] == float(lam))]
+        out[ds] = d.drop_duplicates(subset=["seed"]).set_index("seed")["ACC"].sort_index()
+    return out
+
+
+def main_table_means(A: Path, prefix: str) -> dict:
+    """The means of AGLMF and of the label-free AGLMFW exactly as Table 5 shows them (same source), so
+    that a mean that falls on a rounding tie is printed alike in both tables."""
+    sel = pd.read_csv(A / prefix / "selection.csv").set_index("dataset")
+    summ = pd.read_csv(A / prefix / "summary_with_criteria.csv")
+    out = {}
+    for ds in DATASETS:
+        rule, lam = sel.loc[ds, "ncut_choice"].split(" lam=")
+        s = summ[(summ.dataset == ds) & (summ.rule == rule) & (summ["lambda"] == float(lam))].iloc[0]
+        out[ds] = (sel.loc[ds, "AGLMF"], s["ACC_mean"])
+    return out
+
+
+def table_aglmf_eq(R: Path, A: Path, out: Path) -> None:
+    """AGLMF as released, AGLMF-eq (the released code brought into line with the equations of its paper,
+    AGLMF_eq.m) and AGLMFW configured without labels, clean and with the noise view. The means of AGLMF
+    and AGLMFW are those of Table 5; the tests use the per-seed results."""
+    per = lambda d, ds: d[d.dataset == ds].drop_duplicates(subset=["seed"]).set_index("seed")["ACC"].sort_index()
+    parts = {"clean": (runs(R, "runs_aglmfeq_*.csv"), selected_runs(R, A, "v3"), main_table_means(A, "v3")),
+             "noise": (runs(R, "runs_aglmfeqnoise_*.csv"), selected_runs(R, A, "noise_v3"),
+                       main_table_means(A, "noise_v3"))}
+    t = {}
+    for part, (eq, w, shown) in parts.items():
+        for ds in DATASETS:
+            e, x = per(eq, ds), w[ds]
+            common = e.index.intersection(x.index)
+            t[(part, ds)] = dict(a=shown[ds][0], e=e.mean(), w=shown[ds][1],
+                                 m=mark(x.loc[common].mean() - e.loc[common].mean(),
+                                        paired_p(x.loc[common], e.loc[common])),
+                                 n=len(e))
+    caption = ("Accuracy (ACC) of AGLMF as released (as in Table~\\ref{tab:main}), of AGLMF-eq, the same code "
+               "brought into line with the equations of the AGLMF paper (\\ref{app:baselines}), and of AGLMFW "
+               "configured without labels, on clean data and with the appended noise view: mean over ten seeds. "
+               "Drop: accuracy lost to the noise view, in points. "
+               f"{UP} and {DOWN}: AGLMFW significantly more or less accurate than AGLMF-eq (paired two-sided "
+               "Wilcoxon test over the seeds, $p<0.05$, not adjusted for multiple comparisons).")
+    rows = [" & \\multicolumn{3}{c}{Clean data} & \\multicolumn{3}{c}{With the noise view} & "
+            "\\multicolumn{3}{c}{Drop (points)} \\\\",
+            "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}",
+            "Data set & AGLMF & AGLMF-eq & AGLMFW & AGLMF & AGLMF-eq & AGLMFW & AGLMF & AGLMF-eq & AGLMFW \\\\",
+            "\\midrule"]
+    for ds in DATASETS:
+        c, n = t[("clean", ds)], t[("noise", ds)]
+        drop = [num(100 * (c[k] - n[k])) for k in "aew"]
+        rows.append(f"{DS_NAME[ds]} & {f3(c['a'])} & {f3(c['e'])} & {f3(c['w'])}\\rlap{{{c['m']}}} & "
+                    f"{f3(n['a'])} & {f3(n['e'])} & {f3(n['w'])}\\rlap{{{n['m']}}} & " + " & ".join(drop) + " \\\\")
+    mean = {(p, k): np.mean([t[(p, ds)][k] for ds in DATASETS]) for p in parts for k in "aew"}
+    rows += ["\\midrule",
+             "Mean & " + " & ".join(f3(mean[(p, k)]) for p in parts for k in "aew") + " & "
+             + " & ".join(num(100 * (mean[("clean", k)] - mean[("noise", k)])) for k in "aew") + " \\\\"]
+    write(out, "tab_aglmf_eq.tex", tbl(caption, "tab:aglmf_eq", tabular("l" + "c" * 9, rows, "2.5pt")))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default=str(Path(__file__).resolve().parents[1] / "results_rev1"))
@@ -505,9 +570,9 @@ def main() -> None:
     table_metrics(R, A, out)
     table_rules(A, out, MAIN_RULES, "tab_rules.tex", "tab:rules",
                 "Mean ACC of the weighting rules at $\\lambda=1$ on clean data (ten seeds). At this value the graph "
-                "update is idle (Proposition~\\ref{prop:threshold}), so the table compares the weights alone. "
+                "update is essentially idle (Proposition~\\ref{prop:threshold} and Section~\\ref{subsec:ablation}), so the table compares the weights alone. "
                 "Inv. residual: the inverse-residual rule of AGLMF, applied to the energy-scaled residual, which at this "
-                "$\\lambda$ coincides with the tempered rule of Table~\\ref{tab:rules_other}; quadratic: the "
+                "$\\lambda$ gives the same partitions as the tempered rule of Table~\\ref{tab:rules_other}; quadratic: the "
                 "squared-$\\ell_2$ rule.")
     table_rules(A, out, OTHER_RULES, "tab_rules_other.tex", "tab:rules_other",
                 "Mean ACC of the further weighting rules of \\ref{app:rules} at $\\lambda=1$ on clean data "
@@ -519,6 +584,8 @@ def main() -> None:
     table_aloi(R, A, out)
     if glob.glob(str(R / "runs_base_*.csv")):
         table_baselines(R, A, out)
+    if glob.glob(str(R / "runs_aglmfeq_*.csv")) and glob.glob(str(R / "runs_aglmfeqnoise_*.csv")):
+        table_aglmf_eq(R, A, out)
     copy_figures(A, Path(args.figures))
 
 

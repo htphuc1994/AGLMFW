@@ -6,12 +6,17 @@ function [Ss, F0] = prepare_views(fea, k, opts)
 %
 %   opts.knnGraph   neighbours in the graph (10, as submitted)
 %   opts.eigSolver  'svds' (as submitted) or 'eig' (deterministic full decomposition)
+%   opts.eigOrder   with 'eig': 'algebraic' (default since review round 2: the k largest
+%                   eigenvalues, the spectral embedding of Eq. (3)) or 'magnitude' (the k largest
+%                   absolute eigenvalues, what svds returns and what the first revision used);
+%                   see spectral_warm_start.m
 %   opts.signFix    make the largest-magnitude entry of each eigenvector positive (true).
 %                   Eigenvectors are only defined up to sign, and AGLMFW's result depends on
 %                   the sign through H = max(sum_v alpha_v M_v F_v, 0).
 
 if ~isfield(opts, 'knnGraph') || isempty(opts.knnGraph), opts.knnGraph = 10; end
 if ~isfield(opts, 'eigSolver') || isempty(opts.eigSolver), opts.eigSolver = 'svds'; end
+if ~isfield(opts, 'eigOrder') || isempty(opts.eigOrder), opts.eigOrder = 'algebraic'; end
 if ~isfield(opts, 'signFix') || isempty(opts.signFix), opts.signFix = true; end
 
 V = numel(fea);
@@ -29,15 +34,13 @@ for t = 1:V
   D10 = diag(1 ./ sqrt(sum(A10, 2)));
   St = D10 * A10 * D10;
   if strcmpi(opts.eigSolver, 'eig')
-    [Vv, Dv] = eig((St + St') / 2);
-    [~, ord] = sort(abs(diag(Dv)), 'descend');
-    Ft = Vv(:, ord(1:k));
+    Ft = spectral_warm_start(St, k, opts.eigOrder, opts.signFix);
   else
-    [Ft, ~, ~] = svds(St, k);
-  end
-  if opts.signFix
-    [~, ix] = max(abs(Ft), [], 1);
-    Ft = Ft .* sign(Ft(sub2ind(size(Ft), ix, 1:k)));
+    [Ft, ~, ~] = svds(St, k);                   % as submitted: the largest |eigenvalues|
+    if opts.signFix
+      [~, ix] = max(abs(Ft), [], 1);
+      Ft = Ft .* sign(Ft(sub2ind(size(Ft), ix, 1:k)));
+    end
   end
   Ss{t} = St;
   F0{t} = Ft;

@@ -9,7 +9,13 @@ Every figure is computed from results_rev1, so the text can be checked against t
   5. the total run time of the label-free configuration;
   6. how often the graph update changes the partition at small lambda;
   7. the noise view's weight under the direct transcription of the AGLMF loss, per data set;
-  8. how many Hedge runs reach the iteration cap.
+  8. how many Hedge runs reach the iteration cap;
+  9. under the direct transcription, how the weights follow the irregularity of the degrees;
+ 10. the effect of a 300-iteration cap on a sample of runs (cap300_<ds>);
+ 11. the clean-to-noisy degradation of AGLMFW against AGLMF as released and AGLMF-eq;
+ 12. AGLMF-eq against the released AGLMF on clean data, its weight for the noise view and its
+     iterations;
+ 13. how often the inverse-residual and tempered rules give the same partition at lambda = 1.
 
     python3 analysis/supplementary_numbers.py      # after select_and_test.py and make_tables' inputs
 Writes results_rev1/analysis/supplementary/report.txt.
@@ -193,6 +199,75 @@ def main() -> None:
             parts.append(f"{r} -1.00 on {sum(1 for x in rho if x <= -0.999)} of 9")
         L.append(f"9. symmetric target, lambda={lam:g}: Spearman(degree irregularity sum_i |1 - row sum|, "
                  "mean weight): " + "; ".join(parts))
+
+    # 10. the iteration cap: a sample of v3 runs repeated with a cap of 300 iterations (cap300_<ds>)
+    L.append("")
+    cap = runs(R, "runs_cap300_*.csv")
+    if cap.empty:
+        L.append("10. cap 300: no runs_cap300_*.csv yet")
+    else:
+        v3 = runs(R, "runs_v3_*.csv")
+        key = ["dataset", "rule", "lambda", "seed"]
+        m = cap.merge(v3[key + ["ACC", "iters"]], on=key, suffixes=("_300", "_100"))
+        capped = m[m.iters_100 >= 100]
+        L.append(f"10. cap 300 against cap 100: {len(m)} runs ({m.dataset.nunique()} data sets, lambda 1 and 10, "
+                 f"seeds 1-3), {len(capped)} of them at the 100-iteration cap; mean ACC change in points, all runs: "
+                 + ", ".join(f"{r} {100 * (d.ACC_300 - d.ACC_100).mean():+.2f}" for r, d in m.groupby("rule"))
+                 + "; capped runs only: "
+                 + ", ".join(f"{r} {100 * (d.ACC_300 - d.ACC_100).mean():+.2f}" for r, d in capped.groupby("rule")))
+        h = m[m.rule == "Hedge"]
+        L.append("    Hedge per data set (all runs): "
+                 + ", ".join(f"{ds} {100 * (d.ACC_300 - d.ACC_100).mean():+.1f}" for ds, d in h.groupby("dataset")))
+
+    # 11. clean-to-noisy degradation of the label-free AGLMFW against AGLMF as released and AGLMF-eq
+    L.append("")
+    from scipy.stats import wilcoxon
+    from make_tables import selected_runs
+    wc = {ds: s.mean() for ds, s in selected_runs(R, A, "v3").items()}
+    wn = {ds: s.mean() for ds, s in selected_runs(R, A, "noise_v3").items()}
+    drop_w = 100 * (np.mean(list(wc.values())) - np.mean(list(wn.values())))
+    for name, pc, pn in [("AGLMF", "runs_aglmf_*.csv", "runs_aglmfnoise_*.csv"),
+                         ("AGLMF-eq", "runs_aglmfeq_*.csv", "runs_aglmfeqnoise_*.csv")]:
+        c, n = runs(R, pc), runs(R, pn)
+        if c.empty or n.empty:
+            L.append(f"11. degradation against {name}: runs missing")
+            continue
+        cm = c.drop_duplicates(subset=["dataset", "seed"]).groupby("dataset").ACC.mean()
+        nm = n.drop_duplicates(subset=["dataset", "seed"]).groupby("dataset").ACC.mean()
+        D = pd.Series({ds: (cm[ds] - nm[ds]) - (wc[ds] - wn[ds]) for ds in DATASETS})
+        L.append(f"11. degradation: {name} {100 * (cm.mean() - nm.mean()):.2f} points ({cm.mean():.3f} to "
+                 f"{nm.mean():.3f}), AGLMFW {drop_w:.2f}; AGLMFW degrades less by {100 * D.mean():.2f} points on "
+                 f"average, less on {int((D > 0).sum())} of 9 data sets; Wilcoxon over the nine data sets "
+                 f"p = {wilcoxon(D.values).pvalue:.4f}; per data set " + ", ".join(f"{ds} {100 * v:+.1f}" for ds, v in D.items()))
+
+    # 12. AGLMF-eq: the weight its inverse-residual rule gives the noise view, and its iterations
+    e, en = runs(R, "runs_aglmfeq_*.csv"), runs(R, "runs_aglmfeqnoise_*.csv")
+    if not en.empty:
+        sh = en["alpha"].map(lambda a: float(str(a).split(";")[-1]) * len(str(a).split(";")))
+        both_e = pd.concat([e, en], ignore_index=True)
+        L.append("12. AGLMF-eq: noise view's weight / uniform share, mean per data set: "
+                 + ", ".join(f"{ds} {v:.2f}" for ds, v in sh.groupby(en["dataset"]).mean().items())
+                 + f"; iterations median {both_e.iters.median():.0f}, range {both_e.iters.min()} to {both_e.iters.max()}")
+    a = runs(R, "runs_aglmf_*.csv")
+    if not e.empty and not a.empty:
+        less, more = [], []
+        for ds in DATASETS:
+            x = e[e.dataset == ds].drop_duplicates(subset=["seed"]).set_index("seed")["ACC"].sort_index()
+            y = a[a.dataset == ds].drop_duplicates(subset=["seed"]).set_index("seed")["ACC"].sort_index()
+            common = x.index.intersection(y.index)
+            d = x.loc[common] - y.loc[common]
+            if (d != 0).any() and wilcoxon(x.loc[common], y.loc[common]).pvalue < 0.05:
+                (less if d.mean() < 0 else more).append(ds)
+        L.append("12. AGLMF-eq against the released AGLMF, clean data (paired Wilcoxon over the seeds, p < 0.05): "
+                 f"less accurate on {len(less)} of 9 ({', '.join(less)}), more accurate on {len(more)}"
+                 + (f" ({', '.join(more)})" if more else ""))
+
+    # 13. inverse residual and tempered inverse loss at lambda = 1 (Section 2.3, Appendix A)
+    lb = labels(R, "labels_v3_*.csv")
+    x = lb[(lb["lambda"] == 1) & (lb["noiseView"] == 0) & lb["rule"].isin(["InverseResidual", "Tempered"])]
+    pv = x.pivot_table(index=["dataset", "seed"], columns="rule", values="labels", aggfunc="first")
+    L.append(f"13. inverse residual and tempered (tau = 2), lambda = 1, clean: identical partitions in "
+             f"{int((pv['InverseResidual'] == pv['Tempered']).sum())} of {len(pv)} runs")
     (out / "report.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L))
     print("wrote", out / "report.txt")

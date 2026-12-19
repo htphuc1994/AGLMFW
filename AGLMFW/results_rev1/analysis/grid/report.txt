@@ -9,9 +9,9 @@ Mean ACC: original AGLMF, uniform weights at lambda=1, each criterion's choice, 
     BRCA 0.6997    0.0068        0.6945         0.5804    0.7070          0.3425      0.7070
     CESC 0.7589    0.0812        0.7613         0.5000    0.7556          0.4516      0.7839
   COIL20 0.7628    0.0319        0.7872         0.7885    0.7897          0.7933      0.8013
-     NGs 0.9794    0.0019        0.9620         0.9700    0.9700          0.9018      0.9700
+     NGs 0.9800    0.0000        0.9620         0.9700    0.9700          0.8846      0.9700
      NUS 0.2970    0.0085        0.3051         0.1820    0.2260          0.1961      0.3063
-     ORL 0.8157    0.0099        0.8153         0.8187    0.8495          0.8550      0.8640
+     ORL 0.8160    0.0112        0.8168         0.8168    0.8605          0.8618      0.8685
    Scene 0.6334    0.0144        0.6558         0.5130    0.6617          0.2321      0.6629
     Yale 0.7030    0.0000        0.7152         0.7327    0.7139          0.6461      0.7333
 
@@ -23,7 +23,7 @@ Configurations chosen
   COIL20              Power lam=1    Dirichlet lam=0.01           Power lam=0.01       Quadratic lam=0.1
      NGs          Dirichlet lam=1       Dirichlet lam=1              Hedge lam=1         Dirichlet lam=1
      NUS   EntropyAdaptive lam=10    Dirichlet lam=0.01           Hedge lam=0.01 InverseResidual lam=0.1
-     ORL    InverseResidual lam=1   EntropyAdam lam=0.1       Quadratic lam=0.01             Hedge lam=1
+     ORL            Uniform lam=1  EntropyAdam lam=0.01       Quadratic lam=0.01       EntropyAdam lam=1
    Scene             Hedge lam=10 InverseResidual lam=1           Hedge lam=0.01        Uniform lam=0.01
     Yale          Entropy lam=0.1    Sparsemax lam=0.01        Quadratic lam=0.1      Dirichlet lam=0.01
 
@@ -33,12 +33,12 @@ Spearman correlation between each criterion and mean ACC across configurations (
     BRCA    -0.1366  0.9718     -0.6878
     CESC    -0.4370  0.8165     -0.7712
   COIL20     0.7645  0.7765      0.8633
-     NGs     0.8547  0.9641      0.5620
+     NGs     0.8653  0.9628      0.5842
      NUS    -0.7616 -0.1878     -0.8636
-     ORL     0.5477  0.7655      0.8551
+     ORL     0.5953  0.8294      0.8980
    Scene     0.7284  0.9875     -0.7507
     Yale     0.6933  0.7708      0.3004
-mean over datasets: stability 0.273, ncut 0.743, ncut_alpha -0.020
+mean over datasets: stability 0.279, ncut 0.750, ncut_alpha -0.013
 
 AGLMFW (ncut-selected) minus the original AGLMF, paired over seeds (two-sided Wilcoxon signed-rank)
  dataset  vs_AGLMF_diff  vs_AGLMF_p  vs_AGLMF_pairs
@@ -46,59 +46,59 @@ AGLMFW (ncut-selected) minus the original AGLMF, paired over seeds (two-sided Wi
     BRCA       0.007287      0.1367              10
     CESC      -0.003225       0.582              10
   COIL20        0.02687     0.01367              10
-     NGs        -0.0094    0.001953              10
+     NGs          -0.01    0.001953              10
      NUS       -0.07096    0.001953              10
-     ORL        0.03375    0.001953              10
+     ORL         0.0445    0.001953              10
    Scene        0.02835     0.04883              10
     Yale        0.01091    0.001953              10
 significant at 0.05: 4 wins, 2 losses, 3 no difference
 
 A. Rules at lambda = 1
-Friedman over 9 datasets, 15 methods: chi2 = 39.00, p = 0.000365; Nemenyi CD = 7.15
-  AGLMFW (ncut-selected)               average rank 4.78
-  InverseResidual (lambda=1)           average rank 5.44
-  Entmax15 (lambda=1)                  average rank 6.06
-  Uniform (lambda=1)                   average rank 6.11
-  Tempered (lambda=1)                  average rank 6.17
-  UCB (lambda=1)                       average rank 6.28
-  AGLMF (original)                     average rank 7.11
-  Sparsemax (lambda=1)                 average rank 7.11
+Friedman over 9 datasets, 15 methods: chi2 = 41.77, p = 0.000134; Nemenyi CD = 7.15
+  AGLMFW (ncut-selected)               average rank 4.44
+  InverseResidual (lambda=1)           average rank 5.39
+  Uniform (lambda=1)                   average rank 5.83
+  Tempered (lambda=1)                  average rank 6.06
+  UCB (lambda=1)                       average rank 6.39
+  Sparsemax (lambda=1)                 average rank 6.67
+  Entmax15 (lambda=1)                  average rank 7.00
+  AGLMF (original)                     average rank 7.22
   EntropyAdam (lambda=1)               average rank 7.94
-  Dirichlet (lambda=1)                 average rank 8.50
-  Entropy (lambda=1)                   average rank 8.83
-  Power (lambda=1)                     average rank 9.83
-  Hedge (lambda=1)                     average rank 10.89
-  EntropyAdaptive (lambda=1)           average rank 12.11
-  Quadratic (lambda=1)                 average rank 12.83
+  Dirichlet (lambda=1)                 average rank 8.39
+  Entropy (lambda=1)                   average rank 8.50
+  Power (lambda=1)                     average rank 9.61
+  Hedge (lambda=1)                     average rank 11.06
+  EntropyAdaptive (lambda=1)           average rank 12.44
+  Quadratic (lambda=1)                 average rank 13.06
 Holm post-hoc against AGLMFW (ncut-selected) (alpha = 0.05)
-  Quadratic (lambda=1)                 rank difference +8.06  p = 0.000133  threshold 0.0036  significant
-  EntropyAdaptive (lambda=1)           rank difference +7.33  p = 0.000504  threshold 0.0038  significant
-  Hedge (lambda=1)                     rank difference +6.11  p = 0.00375  threshold 0.0042  significant
-  Power (lambda=1)                     rank difference +5.06  p = 0.0165  threshold 0.0045  not significant
+  Quadratic (lambda=1)                 rank difference +8.61  p = 4.42e-05  threshold 0.0036  significant
+  EntropyAdaptive (lambda=1)           rank difference +8.00  p = 0.000148  threshold 0.0038  significant
+  Hedge (lambda=1)                     rank difference +6.61  p = 0.00171  threshold 0.0042  significant
+  Power (lambda=1)                     rank difference +5.17  p = 0.0143  threshold 0.0045  not significant
   Entropy (lambda=1)                   rank difference +4.06  p = 0.0544  threshold 0.0050  not significant
-  Dirichlet (lambda=1)                 rank difference +3.72  p = 0.0775  threshold 0.0056  not significant
-  EntropyAdam (lambda=1)               rank difference +3.17  p = 0.133  threshold 0.0063  not significant
-  AGLMF (original)                     rank difference +2.33  p = 0.268  threshold 0.0071  not significant
-  Sparsemax (lambda=1)                 rank difference +2.33  p = 0.268  threshold 0.0083  not significant
-  UCB (lambda=1)                       rank difference +1.50  p = 0.477  threshold 0.0100  not significant
-  Tempered (lambda=1)                  rank difference +1.39  p = 0.51  threshold 0.0125  not significant
-  Uniform (lambda=1)                   rank difference +1.33  p = 0.527  threshold 0.0167  not significant
-  Entmax15 (lambda=1)                  rank difference +1.28  p = 0.544  threshold 0.0250  not significant
-  InverseResidual (lambda=1)           rank difference +0.67  p = 0.752  threshold 0.0500  not significant
+  Dirichlet (lambda=1)                 rank difference +3.94  p = 0.0613  threshold 0.0056  not significant
+  EntropyAdam (lambda=1)               rank difference +3.50  p = 0.0969  threshold 0.0063  not significant
+  AGLMF (original)                     rank difference +2.78  p = 0.188  threshold 0.0071  not significant
+  Entmax15 (lambda=1)                  rank difference +2.56  p = 0.225  threshold 0.0083  not significant
+  Sparsemax (lambda=1)                 rank difference +2.22  p = 0.292  threshold 0.0100  not significant
+  UCB (lambda=1)                       rank difference +1.94  p = 0.356  threshold 0.0125  not significant
+  Tempered (lambda=1)                  rank difference +1.61  p = 0.445  threshold 0.0167  not significant
+  Uniform (lambda=1)                   rank difference +1.39  p = 0.51  threshold 0.0250  not significant
+  InverseResidual (lambda=1)           rank difference +0.94  p = 0.654  threshold 0.0500  not significant
 
 B. Rules with lambda chosen by ncut
-Friedman over 9 datasets, 14 methods: chi2 = 27.37, p = 0.0111; Nemenyi CD = 6.61
-  Entropy (ncut lambda)                average rank 5.11
-  Uniform (ncut lambda)                average rank 5.72
-  Entmax15 (ncut lambda)               average rank 5.83
-  Dirichlet (ncut lambda)              average rank 6.00
-  InverseResidual (ncut lambda)        average rank 6.22
-  Sparsemax (ncut lambda)              average rank 6.33
-  EntropyAdam (ncut lambda)            average rank 6.56
-  Tempered (ncut lambda)               average rank 6.83
+Friedman over 9 datasets, 14 methods: chi2 = 27.01, p = 0.0124; Nemenyi CD = 6.61
+  Entropy (ncut lambda)                average rank 5.22
+  Dirichlet (ncut lambda)              average rank 5.78
+  Uniform (ncut lambda)                average rank 5.83
+  Sparsemax (ncut lambda)              average rank 5.89
+  InverseResidual (ncut lambda)        average rank 6.00
+  EntropyAdam (ncut lambda)            average rank 6.33
+  Entmax15 (ncut lambda)               average rank 6.67
   UCB (ncut lambda)                    average rank 6.94
+  Tempered (ncut lambda)               average rank 7.11
   AGLMF (original)                     average rank 8.00
-  Power (ncut lambda)                  average rank 9.44
-  EntropyAdaptive (ncut lambda)        average rank 10.44
-  Hedge (ncut lambda)                  average rank 10.56
-  Quadratic (ncut lambda)              average rank 11.00
+  Power (ncut lambda)                  average rank 9.00
+  Hedge (ncut lambda)                  average rank 10.67
+  EntropyAdaptive (ncut lambda)        average rank 10.78
+  Quadratic (ncut lambda)              average rank 10.78

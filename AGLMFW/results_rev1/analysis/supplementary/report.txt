@@ -1,45 +1,45 @@
 1. Average rank among the 11 methods (Table 13 inputs) with AGLMFW fixed in advance
-   label-free choice (Table 13): rank 3.00, place 1 of 11
-   Uniform          lambda=1: mean ACC 0.714, rank 3.00, place 1 of 11 (best other: AGLMF 3.11)
-   InverseResidual  lambda=1: mean ACC 0.714, rank 3.00, place 1 of 11 (best other: AGLMF 3.11)
-   Entropy          lambda=1: mean ACC 0.716, rank 2.56, place 1 of 11 (best other: AGLMF 3.33)
-   Quadratic        lambda=1: mean ACC 0.701, rank 3.67, place 2 of 11 (best other: AGLMF 3.11)
+   label-free choice (Table 13): rank 2.89, place 1 of 11
+   Uniform          lambda=1: mean ACC 0.715, rank 3.00, place 1 of 11 (best other: AGLMF 3.11)
+   InverseResidual  lambda=1: mean ACC 0.716, rank 2.89, place 1 of 11 (best other: AGLMF 3.11)
+   Entropy          lambda=1: mean ACC 0.717, rank 2.56, place 1 of 11 (best other: AGLMF 3.33)
+   Quadratic        lambda=1: mean ACC 0.700, rank 3.67, place 2 of 11 (best other: AGLMF 3.11)
    Sparsemax        lambda=1: mean ACC 0.716, rank 2.78, place 1 of 11 (best other: AGLMF 3.22)
-   Entmax15         lambda=1: mean ACC 0.716, rank 2.78, place 1 of 11 (best other: AGLMF 3.22)
-   Hedge            lambda=1: mean ACC 0.707, rank 2.89, place 1 of 11 (best other: AGLMF 3.22)
+   Entmax15         lambda=1: mean ACC 0.717, rank 2.78, place 1 of 11 (best other: AGLMF 3.22)
+   Hedge            lambda=1: mean ACC 0.706, rank 2.89, place 1 of 11 (best other: AGLMF 3.22)
 
-2/3. clean: all 13 rules mean ACC 0.714; guaranteed rules only (Uniform, Entropy, Quadratic, Sparsemax, Entmax15) 0.715
+2/3. clean: all 13 rules mean ACC 0.716; guaranteed rules only (Uniform, Entropy, Quadratic, Sparsemax, Entmax15) 0.716
    3sources             Hedge     1 0.724   | guaranteed:    Uniform     1 0.721
    BRCA             Sparsemax    10 0.694   | guaranteed:  Sparsemax    10 0.694
    CESC               Uniform     3 0.768   | guaranteed:    Uniform     3 0.768
    COIL20           Dirichlet     3 0.793   | guaranteed:    Entropy     3 0.793
    NGs               Entmax15     3 0.976   | guaranteed:   Entmax15     3 0.976
    NUS              Quadratic     1 0.255   | guaranteed:  Quadratic     1 0.255
-   ORL                  Power     1 0.834   | guaranteed:    Entropy     1 0.848
+   ORL              Quadratic     1 0.851   | guaranteed:  Quadratic     1 0.851
    Scene            Quadratic     1 0.676   | guaranteed:  Quadratic     1 0.676
    Yale             Dirichlet     1 0.704   | guaranteed:  Sparsemax     1 0.708
-   chosen rule without the guarantee on 4 of 9: 3sources, COIL20, ORL, Yale
-2/3. noise: all 13 rules mean ACC 0.710; guaranteed rules only (Uniform, Entropy, Quadratic, Sparsemax, Entmax15) 0.709
-   3sources             Hedge     1 0.724   | guaranteed:  Quadratic     1 0.706
+   chosen rule without the guarantee on 3 of 9: 3sources, COIL20, Yale
+2/3. noise: all 13 rules mean ACC 0.715; guaranteed rules only (Uniform, Entropy, Quadratic, Sparsemax, Entmax15) 0.714
+   3sources             Hedge     1 0.741   | guaranteed:  Quadratic     1 0.734
    BRCA                 Power     3 0.714   | guaranteed:    Entropy     3 0.715
    CESC               Uniform     3 0.740   | guaranteed:    Uniform     3 0.740
-   COIL20           Quadratic     3 0.767   | guaranteed:  Quadratic     3 0.767
-   NGs                  Power     3 0.965   | guaranteed:  Quadratic     1 0.974
-   NUS              Quadratic     1 0.255   | guaranteed:  Quadratic     1 0.255
-   ORL                Entropy     1 0.853   | guaranteed:    Entropy     1 0.853
+   COIL20               Power     3 0.779   | guaranteed:  Quadratic     3 0.773
+   NGs              Quadratic     1 0.974   | guaranteed:  Quadratic     1 0.974
+   NUS              Quadratic     1 0.254   | guaranteed:  Quadratic     1 0.254
+   ORL              Quadratic     1 0.862   | guaranteed:  Quadratic     1 0.862
    Scene            Quadratic     1 0.667   | guaranteed:  Quadratic     1 0.667
    Yale             Dirichlet     1 0.704   | guaranteed:    Entropy     1 0.704
-   chosen rule without the guarantee on 4 of 9: 3sources, BRCA, NGs, Yale
+   chosen rule without the guarantee on 4 of 9: 3sources, BRCA, COIL20, Yale
 
-4. clean: Spearman(-Ncut, ACC) over the configurations: mean 0.749, min 0.18 (NUS), max 0.99 (NGs); positive on 9 of 9
-4. noise: Spearman(-Ncut, ACC) over the configurations: mean 0.681, min -0.02 (NUS), max 0.97 (NGs); positive on 8 of 9
+4. clean: Spearman(-Ncut, ACC) over the configurations: mean 0.747, min 0.18 (NUS), max 0.98 (NGs); positive on 9 of 9
+4. noise: Spearman(-Ncut, ACC) over the configurations: mean 0.693, min 0.02 (NUS), max 0.97 (NGs); positive on 9 of 9
 
-5. clean: 650-650 runs per data set; total 0.25 h (CESC) to 2.45 h (NUS); all nine 7.0 h
-5. noise: 650-650 runs per data set; total 0.30 h (CESC) to 2.55 h (NUS); all nine 7.2 h
+5. clean: 650-650 runs per data set; total 0.25 h (CESC) to 2.45 h (NUS); all nine 6.8 h
+5. noise: 650-650 runs per data set; total 0.30 h (CESC) to 2.36 h (NUS); all nine 7.6 h
    ALOI-100: 210 runs, total 5.6 h, median 94 s per run
 
-6. update on (lambda=1) against off (lambda cancels): 1166 of 1170 partitions identical; differ: NGs Power (1), NUS EntropyAdaptive (1), NUS Power (2)
-6. update on (lambda=3) against off (lambda cancels): 42 of 1170 partitions identical
+6. update on (lambda=1) against off (lambda cancels): 1167 of 1170 partitions identical; differ: NUS EntropyAdaptive (1), NUS Power (2)
+6. update on (lambda=3) against off (lambda cancels): 38 of 1170 partitions identical
    lambda=0.01 against lambda=1: 630 of 630 partitions identical (7 rules, 9 data sets)
    lambda=0.1 against lambda=1: 630 of 630 partitions identical (7 rules, 9 data sets)
 
@@ -48,12 +48,21 @@
    Quadratic (nearly) all of the weight, alpha >= 0.995, on 6 (3sources, BRCA, CESC, NGs, NUS, Yale); 3sources 4.00, BRCA 5.00, CESC 5.00, COIL20 0.00, NGs 4.00, NUS 7.00, ORL 0.00, Scene 0.00, Yale 4.00
    Hedge     (nearly) all of the weight, alpha >= 0.995, on 6 (3sources, BRCA, CESC, NGs, NUS, Yale); 3sources 4.00, BRCA 5.00, CESC 5.00, COIL20 0.00, NGs 4.00, NUS 7.00, ORL 0.00, Scene 0.00, Yale 4.00
 7. symmetric target, lambda=1: noise weight / uniform share
-   Entropy   (nearly) all of the weight, alpha >= 0.995, on 0 (); 3sources 2.97, BRCA 1.71, CESC 1.38, COIL20 0.02, NGs 3.26, NUS 2.01, ORL 0.02, Scene 0.72, Yale 0.25
+   Entropy   (nearly) all of the weight, alpha >= 0.995, on 0 (); 3sources 2.96, BRCA 1.71, CESC 1.38, COIL20 0.02, NGs 3.26, NUS 2.01, ORL 0.02, Scene 0.72, Yale 0.25
    Quadratic (nearly) all of the weight, alpha >= 0.995, on 2 (3sources, NGs); 3sources 4.00, BRCA 1.66, CESC 0.24, COIL20 0.00, NGs 4.00, NUS 3.31, ORL 0.00, Scene 0.00, Yale 0.00
    Hedge     (nearly) all of the weight, alpha >= 0.995, on 2 (3sources, NGs); 3sources 4.00, BRCA 0.88, CESC 0.11, COIL20 0.00, NGs 4.00, NUS 2.96, ORL 0.00, Scene 0.00, Yale 0.00
 
-8. Hedge: 900 of 900 runs (clean and noisy) reach the 100-iteration cap; share stopping early: Uniform 54.6%, Entropy 49.8%, Quadratic 38.8%, Sparsemax 55.6%, Entmax15 31.1%, EntropyAdaptive 27.8%
+8. Hedge: 900 of 900 runs (clean and noisy) reach the 100-iteration cap; share stopping early: Uniform 55.1%, Entropy 51.3%, Quadratic 39.7%, Sparsemax 57.0%, Entmax15 32.1%, EntropyAdaptive 29.0%
 
 9. symmetric target, lambda=0.01: Spearman(degree irregularity sum_i |1 - row sum|, mean weight): Entropy -1.00 on 9 of 9; Entmax15 -1.00 on 9 of 9; Quadratic -1.00 on 2 of 9; Hedge -1.00 on 4 of 9
 9. symmetric target, lambda=0.1: Spearman(degree irregularity sum_i |1 - row sum|, mean weight): Entropy -1.00 on 9 of 9; Entmax15 -1.00 on 9 of 9; Quadratic -1.00 on 2 of 9; Hedge -1.00 on 4 of 9
 9. symmetric target, lambda=1: Spearman(degree irregularity sum_i |1 - row sum|, mean weight): Entropy -1.00 on 6 of 9; Entmax15 -1.00 on 5 of 9; Quadratic -1.00 on 1 of 9; Hedge -1.00 on 1 of 9
+
+10. cap 300 against cap 100: 210 runs (7 data sets, lambda 1 and 10, seeds 1-3), 104 of them at the 100-iteration cap; mean ACC change in points, all runs: Entmax15 +0.25, Entropy +0.27, Hedge -4.33, Quadratic +0.30, Uniform +0.23; capped runs only: Entmax15 +0.42, Entropy +1.15, Hedge -4.33, Quadratic +0.74, Uniform +0.97
+    Hedge per data set (all runs): 3sources -3.5, BRCA -19.1, CESC -0.1, COIL20 +3.0, NGs -8.9, ORL +0.0, Yale -1.8
+
+11. degradation: AGLMF 1.59 points (0.706 to 0.690), AGLMFW 0.08; AGLMFW degrades less by 1.51 points on average, less on 7 of 9 data sets; Wilcoxon over the nine data sets p = 0.0977; per data set 3sources +2.7, BRCA +3.7, CESC +5.1, COIL20 +2.4, NGs +0.9, NUS +0.2, ORL +1.4, Scene -1.0, Yale -1.8
+11. degradation: AGLMF-eq 2.54 points (0.657 to 0.631), AGLMFW 0.08; AGLMFW degrades less by 2.46 points on average, less on 7 of 9 data sets; Wilcoxon over the nine data sets p = 0.0547; per data set 3sources +2.4, BRCA +3.7, CESC -1.7, COIL20 +4.4, NGs +10.1, NUS +0.4, ORL +2.5, Scene +1.6, Yale -1.3
+12. AGLMF-eq: noise view's weight / uniform share, mean per data set: 3sources 1.03, BRCA 0.85, CESC 0.87, COIL20 0.98, NGs 1.07, NUS 0.84, ORL 0.83, Scene 0.89, Yale 0.79; iterations median 15, range 6 to 67
+12. AGLMF-eq against the released AGLMF, clean data (paired Wilcoxon over the seeds, p < 0.05): less accurate on 7 of 9 (BRCA, CESC, COIL20, NGs, NUS, Scene, Yale), more accurate on 0
+13. inverse residual and tempered (tau = 2), lambda = 1, clean: identical partitions in 90 of 90 runs

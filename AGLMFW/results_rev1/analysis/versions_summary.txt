@@ -6,12 +6,12 @@ dataset
 BRCA                 0.700                  0.707           0.700           0.694
 CESC                 0.759                  0.756           0.762           0.768
 COIL20               0.763                  0.790           0.799           0.793
-NGs                  0.979                  0.970           0.976           0.976
+NGs                  0.980                  0.970           0.976           0.976
 NUS                  0.297                  0.226           0.304           0.255
-ORL                  0.816                  0.849           0.834           0.834
+ORL                  0.816                  0.861           0.843           0.851
 Scene                0.633                  0.662           0.673           0.676
 Yale                 0.703                  0.714           0.697           0.704
-mean                 0.706                  0.709           0.718           0.714
+mean                 0.706                  0.711           0.719           0.716
 
 Oracle: best configuration of each version in hindsight
           symmetric (submitted)  row-normalised  corrected (v3)
@@ -22,10 +22,10 @@ CESC                      0.784           0.785           0.778
 COIL20                    0.801           0.799           0.797
 NGs                       0.970           0.977           0.976
 NUS                       0.306           0.313           0.311
-ORL                       0.864           0.872           0.860
+ORL                       0.869           0.879           0.858
 Scene                     0.663           0.675           0.680
 Yale                      0.733           0.710           0.710
-mean                      0.730           0.734           0.733
+mean                      0.731           0.735           0.733
 
 Spearman correlation between Ncut and ACC across configurations
           symmetric (submitted)  row-normalised  corrected (v3)
@@ -34,53 +34,53 @@ dataset
 BRCA                      0.972           0.790           0.772
 CESC                      0.817           0.806           0.649
 COIL20                    0.776           0.940           0.953
-NGs                       0.964           0.961           0.987
+NGs                       0.963           0.975           0.979
 NUS                      -0.188           0.886           0.180
-ORL                       0.765           0.891           0.777
+ORL                       0.829           0.830           0.772
 Scene                     0.987           0.961           0.895
 Yale                      0.771           0.706           0.766
-mean                      0.743           0.825           0.749
+mean                      0.750           0.819           0.747
 
 == with an appended noise view ==
 Mean ACC of the configuration selected by Ncut (no labels); the original AGLMF for reference
           AGLMF (original)  symmetric (submitted)  row-normalised  corrected (v3)
 dataset                                                                          
-3sources             0.695                  0.696           0.754           0.724
+3sources             0.689                  0.705           0.739           0.741
 BRCA                 0.682                  0.700           0.697           0.714
 CESC                 0.680                  0.706           0.722           0.740
-COIL20               0.704                  0.757           0.756           0.767
-NGs                  0.955                  0.954           0.962           0.965
-NUS                  0.295                  0.285           0.301           0.255
-ORL                  0.806                  0.857           0.838           0.853
+COIL20               0.725                  0.775           0.756           0.779
+NGs                  0.969                  0.954           0.962           0.974
+NUS                  0.294                  0.283           0.301           0.254
+ORL                  0.812                  0.862           0.843           0.862
 Scene                0.635                  0.653           0.656           0.667
 Yale                 0.721                  0.715           0.698           0.704
-mean                 0.686                  0.703           0.709           0.710
+mean                 0.690                  0.706           0.708           0.715
 
 Oracle: best configuration of each version in hindsight
           symmetric (submitted)  row-normalised  corrected (v3)
 dataset                                                        
-3sources                  0.698           0.769           0.769
+3sources                  0.705           0.757           0.760
 BRCA                      0.703           0.708           0.724
 CESC                      0.732           0.770           0.769
-COIL20                    0.765           0.759           0.768
+COIL20                    0.779           0.767           0.779
 NGs                       0.954           0.962           0.974
-NUS                       0.305           0.307           0.306
-ORL                       0.866           0.871           0.856
+NUS                       0.307           0.304           0.307
+ORL                       0.869           0.868           0.864
 Scene                     0.653           0.668           0.670
-Yale                      0.722           0.716           0.716
-mean                      0.711           0.725           0.728
+Yale                      0.722           0.715           0.715
+mean                      0.714           0.724           0.729
 
 Spearman correlation between Ncut and ACC across configurations
           symmetric (submitted)  row-normalised  corrected (v3)
 dataset                                                        
-3sources                  0.968           0.860           0.749
+3sources                  0.977           0.921           0.820
 BRCA                      0.982           0.809           0.844
 CESC                      0.914           0.561           0.384
-COIL20                    0.634           0.915           0.901
-NGs                       0.980           0.979           0.971
-NUS                       0.688           0.834          -0.023
-ORL                       0.809           0.874           0.812
+COIL20                    0.570           0.813           0.893
+NGs                       0.972           0.984           0.967
+NUS                       0.678           0.821           0.024
+ORL                       0.888           0.808           0.736
 Scene                     0.991           0.916           0.879
-Yale                      0.742           0.345           0.610
-mean                      0.856           0.788           0.681
+Yale                      0.793           0.345           0.685
+mean                      0.863           0.775           0.693
 
