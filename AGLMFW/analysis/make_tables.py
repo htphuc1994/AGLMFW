@@ -515,7 +515,7 @@ def main() -> None:
                 "Mean ACC of the weighting rules at $\\lambda=1$ on clean data (10 seeds). At this value the graph "
                 "update is idle (Proposition~\\ref{prop:threshold}), so the table compares the weights alone.")
     table_rules(A, out, OTHER_RULES, "tab_rules_other.tex", "tab:rules_other",
-                "Mean ACC of the further weighting rules of Appendix~\\ref{app:rules} at $\\lambda=1$ on clean data "
+                "Mean ACC of the further weighting rules of \\ref{app:rules} at $\\lambda=1$ on clean data "
                 "(10 seeds).")
     table_ablation(R, A, out)
     table_noise(R, out)
