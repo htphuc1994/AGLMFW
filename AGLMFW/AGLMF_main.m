@@ -10,7 +10,9 @@ function [res, info] = AGLMF_main(fea, numClust, knn0, metric, gt, r2Temp, opts)
 %   opts fields (in addition to those of AGLMFW.m):
 %     method     'AGLMFW' (default) or 'AGLMF' (original AGLMF code of Yang et al., 2023)
 %     seed       seeded random rotation of the warm start (default: none)
-%     signFix, eigSolver, knnGraph   see prepare_views.m
+%     signFix, eigSolver, eigOrder, knnGraph   see prepare_views.m. By default the warm start
+%                is the eigenvectors of the k largest eigenvalues (eigSolver 'eig', eigOrder
+%                'algebraic'); the legacy call keeps svds, the k largest |eigenvalues|.
 %   res(1,:) = [Fscore Precision Recall NMI ARI Entropy ACC Purity]
 
 if nargin < 7 || isempty(opts)

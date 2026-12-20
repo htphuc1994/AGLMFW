@@ -1,14 +1,17 @@
 """Overview figure of the manuscript (Fig. 1): the AGLMFW method, with its five contributions marked.
 
-Inside the dashed frame is one run for one weighting rule and one value of lambda: views, per-view
-graphs fitted to row-normalised targets (contribution 1), view losses scaled by the graph energies
-(contribution 1), weights from the regularised problem (contribution 2), the consensus embedding
-and the labels; the four updates repeat while the objective never rises (contribution 3). The
-label-free configuration repeats the run over the rules, values of lambda and seeds and keeps the
-configuration with the smallest normalised cut (contribution 4); the results give the practical
-guidance (contribution 5). Small bars in the losses and weights boxes sketch one loss and one weight
-per view; the hatched view, loss and weight belong to a view of pure noise, which has a large loss
-and gets a small weight. The figure holds no data.
+Inside the dashed frame is one run of Algorithm 3.1, for one weighting rule, one value of lambda and
+one seed: views, per-view graphs fitted to row-normalised targets (contribution 1), view losses
+scaled by the graph energies (contribution 1), weights from the regularised problem
+(contribution 2), the consensus embedding and the labels. The loop returns through the update of
+the embeddings F_v (orthogonal Procrustes), so it passes the four updates of Algorithm 3.1 in their
+order (graphs, weights, consensus, embeddings); its label states the descent guarantee with its
+scope, the regularised rules and uniform weights (contribution 3). Below the frame, the label-free
+configuration of Algorithm 3.2 repeats the run over the rules, values of lambda and seeds and keeps
+the configuration with the smallest normalised cut (contribution 4); the results give the
+practical guidance (contribution 5). Small bars in the losses and weights boxes sketch one loss and
+one weight per view; the hatched view, loss and weight belong to a view of pure noise, which has a
+large loss and gets a small weight. The figure holds no data.
 
 Drawn at its printed size (the 5-inch text width), so the lettering prints at 7 to 7.5 pt, with
 black text on white and the accent colour of the other figures (matplotlib's "hot" map). Every box
@@ -30,7 +33,7 @@ ACCENT = matplotlib.colormaps["hot"](0.18)      # the dark red of the entropy ru
 EDGE, INK, SUB = "0.35", "0.0", "0.25"          # outlines, titles, secondary text
 TITLE, TEXT = 7.5, 7.0                          # points, at the printed size
 ROUND = "round,pad=0,rounding_size=9"
-W, H = 1000, 520                                # drawing units; 1 unit = 0.005 inch
+W, H = 1000, 522                                # drawing units; 1 unit = 0.005 inch
 PAD, LINE, GAP = 13, 23, 30                     # inner margin, line pitch, gap between boxes
 
 
@@ -97,11 +100,14 @@ def main() -> None:
     widths = [max(k.box_width(t, ls), 74) for t, ls in row]
     x0 = (W - sum(widths) - GAP * (len(row) - 1)) / 2
     xs = [x0 + sum(widths[:i]) + GAP * i for i in range(len(row))]
-    y, h = 290, 100
+    y, h = 252, 100
 
-    # the dashed frame: the run that the label-free configuration repeats (contribution 4)
-    ax.add_patch(FancyBboxPatch((6, 112), W - 12, H - 118, boxstyle="round,pad=0,rounding_size=14",
+    # the dashed frame holds one run (Algorithm 3.1) and nothing else
+    fb = 150                                    # bottom of the frame
+    ax.add_patch(FancyBboxPatch((6, fb), W - 12, H - 6 - fb, boxstyle="round,pad=0,rounding_size=14",
                                 fc="none", ec="0.45", lw=0.8, ls=(0, (4, 3))))
+    ax.text(22, fb + 18, r"one run: one rule, one value of $\lambda$, one seed", ha="left", va="center",
+            fontsize=TEXT, color=SUB)
 
     for (title, lines), x, w in zip(row, xs, widths):
         if title == "Views":
@@ -125,38 +131,55 @@ def main() -> None:
     # labels below the consensus
     cx = xs[-1] + widths[-1] / 2
     lw_ = k.box_width("Labels", ["argmax of rows"])
-    k.box(cx - lw_ / 2, 184, lw_, 70, "Labels", ["argmax of rows"])
-    k.arrow([(cx, y), (cx, 254)])
+    k.box(cx - lw_ / 2, 162, lw_, 64, "Labels", ["argmax of rows"])
+    k.arrow([(cx, y), (cx, 226)])
 
-    # the loop of the four updates (contribution 3)
+    # the loop (contribution 3) returns through the embedding update, so it passes the four
+    # updates of Algorithm 3.1 in their order: graphs, weights, consensus, embeddings
     gx = xs[1] + widths[1] / 2
-    k.arrow([(cx, y + h), (cx, 438), (gx, 438), (gx, y + h)], color=ACCENT, lw=1.0)
-    label = "repeat the four updates: $J$ never rises"
+    yl, fh = y + h + 62, 62                     # height of the loop, height of the embeddings box
+    ftitle, flines = "Embeddings $F^{(v)}$", ["orthogonal Procrustes"]
+    fw = k.box_width(ftitle, flines)
+    fx = (gx + cx) / 2 - fw / 2
+    k.box(fx, yl - fh / 2, fw, fh, ftitle, flines)
+    k.arrow([(cx, y + h), (cx, yl), (fx + fw, yl)], color=ACCENT, lw=1.0)
+    k.arrow([(fx, yl), (gx, yl), (gx, y + h)], color=ACCENT, lw=1.0)
     lx = (gx + cx) / 2
-    ax.text(lx, 466, label, ha="center", va="center", fontsize=TEXT, color=INK)
-    m3 = lx - k.width(label, TEXT) / 2 - 22
+    l1 = r"repeat the four updates of $M^{(v)}$, $\alpha$, $H$ and $F^{(v)}$"
+    l2 = "for the regularised rules and uniform weights, $J$ never rises"
+    ya2 = yl + fh / 2 + 20
+    ya1 = ya2 + 24
+    ax.text(lx, ya1, l1, ha="center", va="center", fontsize=TEXT, color=INK)
+    ax.text(lx, ya2, l2, ha="center", va="center", fontsize=TEXT, color=INK)
+    m3 = (lx - max(k.width(l1, TEXT), k.width(l2, TEXT)) / 2 - 22, (ya1 + ya2) / 2)
 
-    # the label-free configuration (contribution 4): 13 rules x 5 values of lambda, one kept
-    gx0, gy0, s, g = 22, 128, 7, 2
+    # below the frame, the label-free configuration (contribution 4) repeats the run:
+    # 13 rules x 5 values of lambda, one configuration kept
+    c1 = r"label-free configuration: repeat the run for 13 rules $\times$ 5 values of $\lambda$,"
+    c2 = "10 seeds each; keep the configuration with the smallest normalised cut"
+    s, g = 7, 2
+    gwid = 13 * (s + g) - g
+    tw = max(k.width(c1, TEXT), k.width(c2, TEXT))
+    gx0, gy0 = (W - (gwid + 44 + tw)) / 2, 84
     for i in range(13):
         for j in range(5):
             ax.add_patch(Rectangle((gx0 + i * (s + g), gy0 + j * (s + g)), s, s,
                                    fc=ACCENT if (i, j) == (3, 3) else "0.78", ec="none"))
-    tx = gx0 + 13 * (s + g) + 44
-    ax.text(tx, 172, r"label-free configuration: 13 rules $\times$ 5 values of $\lambda$,",
-            ha="left", va="center", fontsize=TEXT, color=INK)
-    ax.text(tx, 148, "10 seeds each; keep the smallest normalised cut", ha="left", va="center",
-            fontsize=TEXT, color=SUB)
+    tx = gx0 + gwid + 44
+    ax.text(tx, 116, c1, ha="left", va="center", fontsize=TEXT, color=INK)
+    ax.text(tx, 94, c2, ha="left", va="center", fontsize=TEXT, color=SUB)
+    gc = gx0 + gwid / 2
+    k.arrow([(gc, fb), (gc, gy0 + 5 * (s + g) - g + 2)])
 
-    # practical guidance from the results (contribution 5), below the frame
+    # practical guidance from the results (contribution 5)
     gl = "practical guidance: sharpness matters, not the regulariser; the temperature is easy to set"
     gw = k.width(gl, TEXT) + 2 * PAD
-    k.ax.add_patch(FancyBboxPatch(((W - gw) / 2, 14), gw, 54, boxstyle=ROUND, fc="white", ec=EDGE, lw=0.7))
-    ax.text(W / 2, 41, gl, ha="center", va="center", fontsize=TEXT, color=INK)
-    k.arrow([(W / 2, 112), (W / 2, 68)])
+    k.ax.add_patch(FancyBboxPatch(((W - gw) / 2, 12), gw, 50, boxstyle=ROUND, fc="white", ec=EDGE, lw=0.7))
+    ax.text(W / 2, 37, gl, ha="center", va="center", fontsize=TEXT, color=INK)
+    k.arrow([(gc, gy0 - 2), (gc, 62)])
 
-    for (mx, my), n in [((xs[1], y + h), 1), ((xs[2], y + h), 1), ((xs[3], y + h), 2), ((m3, 466), 3),
-                        ((tx - 22, 160), 4), (((W - gw) / 2, 68), 5)]:
+    for (mx, my), n in [((xs[1], y + h), 1), ((xs[2], y + h), 1), ((xs[3], y + h), 2), (m3, 3),
+                        ((tx - 22, 105), 4), (((W - gw) / 2, 62), 5)]:
         k.marker(mx, my, n)
 
     OUT.mkdir(parents=True, exist_ok=True)

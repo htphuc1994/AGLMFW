@@ -181,8 +181,9 @@ the main-text rules at lambda 0.01 and 0.1). Its report is in the repository.
 **Tests**
 
 ```sh
-octave-cli -q tests/test_weights.m    # weighting rules and the graph solver
-octave-cli -q tests/test_pipeline.m   # legacy regression, objective descent, lambda effect
+octave-cli -q tests/test_weights.m      # weighting rules and the graph solver
+octave-cli -q tests/test_pipeline.m     # legacy regression, objective descent, lambda effect
+octave-cli -q tests/test_warm_start.m   # warm start: largest eigenvalues by default, svds only for legacy
 ```
 
 **Reproduce the submitted version.** `run` (`run.m`) calls `AGLMF_main` with six arguments, which
@@ -240,6 +241,10 @@ and view scaling used.
   differs for one view of NGs, two of ORL and the appended noise view of five data sets. Those
   settings were rerun (`rerun_round2.sh`); their earlier results are in
   `results_rev1/superseded_magnitude_warmstart/`, whose README explains the change.
+  `prepare_views.m` uses this warm start by default (`eigSolver = 'eig'`, `eigOrder = 'algebraic'`).
+  Only the legacy call of `run.m` (`opts.legacy = true`) defaults to `svds`, as submitted; `svds`
+  ranks by magnitude, so asking it for `eigOrder = 'algebraic'` is an error
+  (`tests/test_warm_start.m`).
 - Seeds: `rotate_warm_start.m` applies a seeded random orthogonal rotation to each view's warm
   start. The same seed gives the same rotation for every rule, so comparisons are paired.
 

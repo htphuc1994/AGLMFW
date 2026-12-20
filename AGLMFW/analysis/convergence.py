@@ -117,7 +117,7 @@ def plot_objective(tr: pd.DataFrame, path: Path) -> None:
     for ax in axes[2:]:
         ax.set_xlabel("iteration", fontsize=8)
     for ax in axes[::2]:
-        ax.set_ylabel(r"$(J_{t-1} - J_t) / J_{t-1}$", fontsize=8)
+        ax.set_ylabel(r"$(J_{t-1} - J_t) / |J_{t-1}|$", fontsize=8)
     axes[0].legend(fontsize=7, frameon=False, loc="upper right")
     fig.tight_layout()
     fig.savefig(path)
