@@ -8,7 +8,7 @@ the embeddings F_v (orthogonal Procrustes), so it passes the four updates of Alg
 order (graphs, weights, consensus, embeddings); its label states the descent guarantee with its
 scope, the regularised rules and uniform weights (contribution 3). Below the frame, the label-free
 configuration of Algorithm 3.2 repeats the run over the rules, values of lambda and seeds and keeps
-the configuration with the smallest normalised cut (contribution 4); the results give the
+the configuration with the smallest Ncut (contribution 4); the results give the
 practical guidance (contribution 5). Small bars in the losses and weights boxes sketch one loss and
 one weight per view; the hatched view, loss and weight belong to a view of pure noise, which has a
 large loss and gets a small weight. The figure holds no data.
@@ -157,7 +157,7 @@ def main() -> None:
     # candidate configuration and keeps one. The text gives no protocol numbers (Section 4.3 of the
     # paper gives them); the grid is only a sketch of the candidates, with the one that is kept
     c1 = r"label-free configuration: repeat the run for each candidate rule, $\lambda$ and seed;"
-    c2 = "keep the configuration with the smallest normalised cut"
+    c2 = "keep the configuration with the smallest Ncut"
     s, g = 7, 2
     gwid = 13 * (s + g) - g
     tw = max(k.width(c1, TEXT), k.width(c2, TEXT))

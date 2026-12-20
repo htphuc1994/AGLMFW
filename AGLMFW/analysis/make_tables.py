@@ -126,8 +126,8 @@ def table_main(A: Path, out: Path) -> None:
                              choice=f"{SHORT[rule]}, {float(lam):g}", oracle=r["oracle_ACC"]))
     t = pd.DataFrame(rows)
     c, n = t[t.prefix == "v3"].set_index("ds"), t[t.prefix == "noise_v3"].set_index("ds")
-    caption = ("Accuracy (ACC) of the original AGLMF and of AGLMFW configured without labels (the weighting rule "
-               "and $\\lambda$ chosen by the normalised cut), on clean data and with an appended pure-noise view: "
+    caption = ("ACC of the original AGLMF and of AGLMFW configured without labels (the weighting rule "
+               "and $\\lambda$ chosen by Ncut), on clean data and with an appended pure-noise view: "
                "mean over ten seeds, with the standard deviation below it. Configuration: the rule and $\\lambda$ "
                "chosen; with the noise view the choice is made again, on the data that include it. "
                f"{UP} and {DOWN}: AGLMFW significantly more or less accurate than AGLMF (paired two-sided "
@@ -163,7 +163,7 @@ def table_metrics(R: Path, A: Path, out: Path) -> None:
                "and three stability measures, for the original AGLMF and AGLMFW configured without labels "
                "(Table~\\ref{tab:main}). Seeds: mean NMI between the partitions of different seeds. Noise: mean "
                "NMI between the partitions without and with the appended noise view, same configuration and seed. "
-               "Views: effective number of views, $\\exp(-\\sum_v\\alpha^{(v)}\\ln\\alpha^{(v)})$, out of $n_v$ "
+               "Views: effective number of views, $\\exp(-\\sum_v\\alpha^{(v)}\\log\\alpha^{(v)})$, out of $n_v$ "
                "(the AGLMF code does not report its weights). Table~\\ref{tab:clust_metrics} defines each measure.")
     rows = [f" & & \\multicolumn{{{len(mets)}}}{{c}}{{Agreement with the classes}} & "
             "\\multicolumn{3}{c}{Stability} \\\\",
@@ -224,7 +224,7 @@ def table_ablation(R: Path, A: Path, out: Path) -> None:
                "$p<0.05$, not adjusted for multiple comparisons, so the counts are descriptive). With the update "
                "off, $\\lambda$ cancels (Section~\\ref{subsec:ablation}), so one set of runs serves every "
                "$\\lambda$. Bottom: mean ACC for three rules with the update switched off (off), and switched on "
-               "with $\\lambda$ chosen by the normalised cut (on).")
+               "with $\\lambda$ chosen by Ncut (on).")
     top = ["$\\lambda$ & " + " & ".join(str(c[0]) for c in counts) + " \\\\", "\\midrule",
            "Better with the update & " + " & ".join(str(c[1]) for c in counts) + " \\\\",
            "Worse with the update & " + " & ".join(str(c[2]) for c in counts) + " \\\\",
@@ -323,7 +323,7 @@ def table_aloi(R: Path, A: Path, out: Path) -> None:
         chosen = f"{RULE_NAME[r_]}, $\\lambda={float(l_):g}$"
     lams = sorted(d["lambda"].unique())
     caption = ("ALOI-100 (10,800 samples, four views, 100 clusters): ACC and NMI by rule and $\\lambda$, mean "
-               f"over ten seeds with the standard deviation below it. Configuration chosen by the normalised cut: "
+               f"over ten seeds with the standard deviation below it. Configuration chosen by Ncut: "
                f"{chosen}. Median wall-clock time per run, with seven runs in parallel: {d['time_s'].median():.0f} s.")
     rows = [" & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{$\\lambda={l:g}$}}" for l in lams) + " \\\\",
             "".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(lams))),
@@ -535,7 +535,7 @@ def table_aglmf_eq(R: Path, A: Path, out: Path) -> None:
                                  m=mark(x.loc[common].mean() - e.loc[common].mean(),
                                         paired_p(x.loc[common], e.loc[common])),
                                  n=len(e))
-    caption = ("Accuracy (ACC) of AGLMF as released (as in Table~\\ref{tab:main}), of AGLMF-eq, the same code "
+    caption = ("ACC of AGLMF as released (as in Table~\\ref{tab:main}), of AGLMF-eq, the same code "
                "brought into line with the equations of the AGLMF paper (\\ref{app:baselines}), and of AGLMFW "
                "configured without labels, on clean data and with the appended noise view: mean over ten seeds. "
                "Drop: accuracy lost to the noise view, in points. "
