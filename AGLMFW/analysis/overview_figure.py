@@ -153,10 +153,11 @@ def main() -> None:
     ax.text(lx, ya2, l2, ha="center", va="center", fontsize=TEXT, color=INK)
     m3 = (lx - max(k.width(l1, TEXT), k.width(l2, TEXT)) / 2 - 22, (ya1 + ya2) / 2)
 
-    # below the frame, the label-free configuration (contribution 4) repeats the run:
-    # 13 rules x 5 values of lambda, one configuration kept
-    c1 = r"label-free configuration: repeat the run for 13 rules $\times$ 5 values of $\lambda$,"
-    c2 = "10 seeds each; keep the configuration with the smallest normalised cut"
+    # below the frame, the label-free configuration (contribution 4) repeats the run for every
+    # candidate configuration and keeps one. The text gives no protocol numbers (Section 4.3 of the
+    # paper gives them); the grid is only a sketch of the candidates, with the one that is kept
+    c1 = r"label-free configuration: repeat the run for each candidate rule, $\lambda$ and seed;"
+    c2 = "keep the configuration with the smallest normalised cut"
     s, g = 7, 2
     gwid = 13 * (s + g) - g
     tw = max(k.width(c1, TEXT), k.width(c2, TEXT))
