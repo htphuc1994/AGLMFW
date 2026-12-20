@@ -262,7 +262,7 @@ def main() -> None:
                  f"less accurate on {len(less)} of 9 ({', '.join(less)}), more accurate on {len(more)}"
                  + (f" ({', '.join(more)})" if more else ""))
 
-    # 13. inverse residual and tempered inverse loss at lambda = 1 (Section 2.3, Appendix A)
+    # 13. inverse residual and tempered inverse loss at lambda = 1 (Section 3.1, Appendix A)
     lb = labels(R, "labels_v3_*.csv")
     x = lb[(lb["lambda"] == 1) & (lb["noiseView"] == 0) & lb["rule"].isin(["InverseResidual", "Tempered"])]
     pv = x.pivot_table(index=["dataset", "seed"], columns="rule", values="labels", aggfunc="first")
