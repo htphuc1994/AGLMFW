@@ -9,7 +9,7 @@ function [Ss, F0] = prepare_views(fea, k, opts)
 %                   or 'svds' (as submitted). opts.legacy = true, the call of run.m through
 %                   AGLMF_main.m, defaults to 'svds' so that it keeps reproducing the submission.
 %   opts.eigOrder   'algebraic' (default with 'eig' since review round 2: the k largest
-%                   eigenvalues, the spectral embedding of Eq. (3)) or 'magnitude' (the k largest
+%                   eigenvalues, the spectral embedding of Eq. (2)) or 'magnitude' (the k largest
 %                   absolute eigenvalues, what svds returns and what the first revision used).
 %                   'svds' ranks by magnitude only, so it defaults to 'magnitude' and asking it
 %                   for 'algebraic' is an error.

@@ -59,7 +59,7 @@ for t = 1:V
   if strcmpi(opts.eigOrder, 'magnitude')        % the first revision: largest |eigenvalues|
     [Vv, Dv] = eigs(St, k, 'lm', struct('tol', 1e-10, 'maxit', 3000, 'disp', 0, 'v0', v0));
     [~, ord] = sort(abs(diag(Dv)), 'descend');
-  else                                          % the k largest eigenvalues, as in Eq. (3)
+  else                                          % the k largest eigenvalues, as in Eq. (2)
     [Vv, Dv] = eigs(St, k, 'la', struct('tol', 1e-10, 'maxit', 3000, 'disp', 0, 'v0', v0));
     [~, ord] = sort(diag(Dv), 'descend');
   end

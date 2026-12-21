@@ -1,7 +1,7 @@
 function Ft = spectral_warm_start(St, k, order, signFix)
 %SPECTRAL_WARM_START The k leading eigenvectors of a normalised graph, the warm start for F_v.
 %   Ft = SPECTRAL_WARM_START(St, k) returns the eigenvectors of the symmetric matrix St that
-%   belong to its k largest eigenvalues. They maximise Tr(F' St F) over F'F = I (Eq. (3) of the
+%   belong to its k largest eigenvalues. They maximise Tr(F' St F) over F'F = I (Eq. (2) of the
 %   paper), which makes them the spectral embedding of the view.
 %
 %   Ft = SPECTRAL_WARM_START(St, k, order, signFix)

@@ -2,7 +2,7 @@ function [y_idx, Tobj, w] = AGLMF_eq(Ss, Fs, opts, lambda)
 %AGLMF_EQ AGLMF as the equations of its paper state it: an implementation-matched control.
 %   [labels, Tobj, w] = AGLMF_EQ(Ss, Fs, opts, lambda) runs the algorithm of AGLMF.m, the code
 %   released by the authors of AGLMF (unchanged in this repository), with the five places where
-%   that code departs from the updates of the AGLMF paper (Eqs. (9) to (12) of our manuscript)
+%   that code departs from the updates of the AGLMF paper (Eqs. (3) to (6) of our manuscript)
 %   brought into line with them:
 %     1. consensus: H = max(sum_v w_v M_v F_v, 0) with weights w that sum to one. AGLMF.m
 %        normalises the weights and then divides the sum by the number of views once more;
