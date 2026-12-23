@@ -24,6 +24,10 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+matplotlib.rcParams["pdf.fonttype"] = 42   # embed TrueType fonts, not Type 3, in the PDFs
+# No creation date in the PDFs: it carries the local time zone into the blind manuscript, and the
+# figures stay byte-identical when their data do not change.
+PDF_META = {"CreationDate": None}
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: E402
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle  # noqa: E402
@@ -173,18 +177,20 @@ def main() -> None:
     k.arrow([(gc, fb), (gc, gy0 + 5 * (s + g) - g + 2)])
 
     # practical guidance from the results (contribution 5)
-    gl = "practical guidance: sharpness matters, not the regulariser; the temperature is easy to set"
-    gw = k.width(gl, TEXT) + 2 * PAD
-    k.ax.add_patch(FancyBboxPatch(((W - gw) / 2, 12), gw, 50, boxstyle=ROUND, fc="white", ec=EDGE, lw=0.7))
-    ax.text(W / 2, 37, gl, ha="center", va="center", fontsize=TEXT, color=INK)
-    k.arrow([(gc, gy0 - 2), (gc, 62)])
+    gl1 = "practical guidance (on these data sets):"
+    gl2 = "sharpness matters more than the regulariser; the temperature is easy to set"
+    gw = max(k.width(gl1, TEXT), k.width(gl2, TEXT)) + 2 * PAD
+    k.ax.add_patch(FancyBboxPatch(((W - gw) / 2, 4), gw, 66, boxstyle=ROUND, fc="white", ec=EDGE, lw=0.7))
+    ax.text(W / 2, 37 + LINE / 2, gl1, ha="center", va="center", fontsize=TEXT, color=INK)
+    ax.text(W / 2, 37 - LINE / 2, gl2, ha="center", va="center", fontsize=TEXT, color=INK)
+    k.arrow([(gc, gy0 - 2), (gc, 70)])
 
     for (mx, my), n in [((xs[1], y + h), 1), ((xs[2], y + h), 1), ((xs[3], y + h), 2), (m3, 3),
-                        ((tx - 22, 105), 4), (((W - gw) / 2, 62), 5)]:
+                        ((tx - 22, 105), 4), (((W - gw) / 2, 70), 5)]:
         k.marker(mx, my, n)
 
     OUT.mkdir(parents=True, exist_ok=True)
-    k.fig.savefig(OUT / "overview.pdf")
+    k.fig.savefig(OUT / "overview.pdf", metadata=PDF_META)
     plt.close(k.fig)
     print("wrote", OUT / "overview.pdf")
 

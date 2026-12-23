@@ -28,6 +28,10 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+matplotlib.rcParams["pdf.fonttype"] = 42   # embed TrueType fonts, not Type 3, in the PDFs
+# No creation date in the PDFs: it carries the local time zone into the blind manuscript, and the
+# figures stay byte-identical when their data do not change.
+PDF_META = {"CreationDate": None}
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -120,13 +124,13 @@ def plot_objective(tr: pd.DataFrame, path: Path) -> None:
         ax.set_ylabel(r"$(J_{t-1} - J_t) / |J_{t-1}|$", fontsize=8)
     axes[0].legend(fontsize=7, frameon=False, loc="upper right")
     fig.tight_layout()
-    fig.savefig(path)
+    fig.savefig(path, metadata=PDF_META)
     plt.close(fig)
 
 
 def plot_weights(tr: pd.DataFrame, path: Path, ds: str = "3sources") -> None:
     rules = ["Entropy", "Quadratic", "Hedge"]
-    fig, axes = plt.subplots(1, len(rules), figsize=(5.0, 2.1), sharey=True)   # printed size
+    fig, axes = plt.subplots(1, len(rules), figsize=(5.0, 2.35), sharey=True)  # printed size, legend row on top
     for ax, rule in zip(axes, rules):
         r = tr[(tr["dataset"] == ds) & (tr["rule"] == rule) & (tr["lambda"] == 1.0) & (tr["noise"] == 1)]
         if r.empty:
@@ -144,9 +148,11 @@ def plot_weights(tr: pd.DataFrame, path: Path, ds: str = "3sources") -> None:
         ax.set_xlabel("iteration", fontsize=8)
         ax.tick_params(labelsize=7)
     axes[0].set_ylabel("view weight", fontsize=8)          # the caption names the data set
-    axes[0].legend(fontsize=6.5, frameon=False, loc="center right", handlelength=1.8)
-    fig.tight_layout()
-    fig.savefig(path)
+    handles, labels = axes[0].get_legend_handles_labels()   # one legend above the panels, off the data
+    fig.legend(handles, labels, loc="upper center", ncol=len(labels), fontsize=6.5, frameon=False,
+               handlelength=1.8, columnspacing=1.2)
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
+    fig.savefig(path, metadata=PDF_META)
     plt.close(fig)
 
 

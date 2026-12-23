@@ -72,8 +72,9 @@ def stk(m, s, marker: str = "") -> str:
 
 
 def tabular(colspec: str, rows: list, sep: str = "3pt") -> str:
-    """A booktabs tabular with its own column gap; rows are the lines between the rules."""
-    return "\n".join([f"\\setlength{{\\tabcolsep}}{{{sep}}}%", f"\\begin{{tabular}}{{{colspec}}}", "\\toprule",
+    """A booktabs tabular with its own column gap and no outer padding (@{} at both ends), so that its
+    width is that of its columns; rows are the lines between the rules."""
+    return "\n".join([f"\\setlength{{\\tabcolsep}}{{{sep}}}%", f"\\begin{{tabular}}{{@{{}}{colspec}@{{}}}}", "\\toprule",
                       *rows, "\\bottomrule", "\\end{tabular}"])
 
 
@@ -147,7 +148,7 @@ def table_main(A: Path, out: Path) -> None:
              f"Mean & {f3(c.ag.mean())} & {f3(c.w.mean())} & & {f3(c.oracle.mean())} & {f3(n.ag.mean())} & "
              f"{f3(n.w.mean())} & \\\\",
              f"Wins/ties/losses & & {wl(c)} & & & & {wl(n)} & \\\\"]
-    write(out, "tab_main.tex", tbl(caption, "tab:main", tabular("lcclcccl", rows, "2.5pt")))
+    write(out, "tab_main.tex", tbl(caption, "tab:main", tabular("lcclcccl", rows, "2pt")))
 
 
 def table_metrics(R: Path, A: Path, out: Path) -> None:
@@ -183,7 +184,7 @@ def table_metrics(R: Path, A: Path, out: Path) -> None:
             rows.append(f"{first} & {label} & " + " & ".join(cells) + " \\\\")
         if ds != DATASETS[-1]:
             rows.append("\\addlinespace[2pt]")
-    write(out, "tab_metrics.tex", tbl(caption, "tab:metrics", tabular("ll" + "c" * len(mets) + "ccc", rows)))
+    write(out, "tab_metrics.tex", tbl(caption, "tab:metrics", tabular("ll" + "c" * len(mets) + "ccc", rows, "2.75pt")))
 
 
 def table_rules(A: Path, out: Path, rules, name, label, caption) -> None:
@@ -437,8 +438,8 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
     for i, c in enumerate(sorted(others, key=lambda c: pval[c])):
         rejecting = rejecting and pval[c] <= 0.05 / (len(others) - i)
         holm[c] = rejecting
-    caption = ("Mean ACC over ten seeds of the compared methods, each with its authors' default setting, and of "
-               "AGLMFW configured without labels. "
+    caption = ("Mean ACC over ten seeds on clean data of the compared methods, each with its authors' default "
+               "setting, and of AGLMFW configured without labels. Co-reg.: co-regularised clustering. "
                f"{UP}/{DOWN}: significantly more/less accurate than AGLMFW (paired Wilcoxon test over the seeds, "
                "$p<0.05$, not adjusted for multiple comparisons); the best result per data set is in bold. Last column: average rank of the Friedman test "
                f"($\\chi^2={chi2:.1f}$, $p" + (f"={p:.2g}" if p >= 0.001 else "<0.001") + f"$, Nemenyi critical "
@@ -467,7 +468,8 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
     write(out, "tab_baselines.tex",
           tbl(caption, "tab:baselines", tabular("l" + "r" * len(DATASETS) + "r", lines, "2.5pt")))
     # appendix: ACC and NMI with their standard deviations
-    caption = ("ACC and NMI of the compared methods: mean over ten seeds, with the standard deviation below it. "
+    caption = ("ACC and NMI of the compared methods on clean data: mean over ten seeds, with the standard "
+               "deviation below it. Co-reg.: co-regularised clustering. "
                "GMC, MVGL and LMVSC are deterministic, so their standard deviation is zero.")
     lines = ["Method & Metric & " + " & ".join(DS_NAME[d] for d in DATASETS) + " \\\\", "\\midrule"]
     for m in methods:
@@ -478,7 +480,7 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
         if m != methods[-1]:
             lines.append("\\addlinespace[2pt]")
     write(out, "tab_baselines_sd.tex",
-          tbl(caption, "tab:baselines_sd", tabular("ll" + "c" * len(DATASETS), lines, "2.5pt")))
+          tbl(caption, "tab:baselines_sd", tabular("ll" + "c" * len(DATASETS), lines, "2.25pt")))
 
 
 def copy_figures(A: Path, figs: Path) -> None:
@@ -537,25 +539,28 @@ def table_aglmf_eq(R: Path, A: Path, out: Path) -> None:
                                  n=len(e))
     caption = ("ACC of AGLMF as released (as in Table~\\ref{tab:main}), of AGLMF-eq, the same code "
                "brought into line with the equations of the AGLMF paper (\\ref{app:baselines}), and of AGLMFW "
-               "configured without labels, on clean data and with the appended noise view: mean over ten seeds. "
-               "Drop: accuracy lost to the noise view, in points. "
+               "configured without labels. Top: mean over ten seeds on clean data and with the appended noise view. "
                f"{UP} and {DOWN}: AGLMFW significantly more or less accurate than AGLMF-eq (paired two-sided "
-               "Wilcoxon test over the seeds, $p<0.05$, not adjusted for multiple comparisons).")
-    rows = [" & \\multicolumn{3}{c}{Clean data} & \\multicolumn{3}{c}{With the noise view} & "
-            "\\multicolumn{3}{c}{Drop (points)} \\\\",
-            "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}",
-            "Data set & AGLMF & AGLMF-eq & AGLMFW & AGLMF & AGLMF-eq & AGLMFW & AGLMF & AGLMF-eq & AGLMFW \\\\",
-            "\\midrule"]
+               "Wilcoxon test over the seeds, $p<0.05$, not adjusted for multiple comparisons). Bottom: accuracy "
+               "lost to the noise view, in points.")
+    top = [" & \\multicolumn{3}{c}{Clean data} & \\multicolumn{3}{c}{With the noise view} \\\\",
+           "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
+           "Data set & AGLMF & AGLMF-eq & AGLMFW & AGLMF & AGLMF-eq & AGLMFW \\\\",
+           "\\midrule"]
     for ds in DATASETS:
         c, n = t[("clean", ds)], t[("noise", ds)]
-        drop = [num(100 * (c[k] - n[k])) for k in "aew"]
-        rows.append(f"{DS_NAME[ds]} & {f3(c['a'])} & {f3(c['e'])} & {f3(c['w'])}\\rlap{{{c['m']}}} & "
-                    f"{f3(n['a'])} & {f3(n['e'])} & {f3(n['w'])}\\rlap{{{n['m']}}} & " + " & ".join(drop) + " \\\\")
+        top.append(f"{DS_NAME[ds]} & {f3(c['a'])} & {f3(c['e'])} & {f3(c['w'])}\\rlap{{{c['m']}}} & "
+                   f"{f3(n['a'])} & {f3(n['e'])} & {f3(n['w'])}\\rlap{{{n['m']}}} \\\\")
     mean = {(p, k): np.mean([t[(p, ds)][k] for ds in DATASETS]) for p in parts for k in "aew"}
-    rows += ["\\midrule",
-             "Mean & " + " & ".join(f3(mean[(p, k)]) for p in parts for k in "aew") + " & "
-             + " & ".join(num(100 * (mean[("clean", k)] - mean[("noise", k)])) for k in "aew") + " \\\\"]
-    write(out, "tab_aglmf_eq.tex", tbl(caption, "tab:aglmf_eq", tabular("l" + "c" * 9, rows, "2.5pt")))
+    top += ["\\midrule", "Mean & " + " & ".join(f3(mean[(p, k)]) for p in parts for k in "aew") + " \\\\"]
+    # the drops, with the data sets across, as in the bottom panel of Table 9
+    bottom = ["Drop (points) & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Mean \\\\", "\\midrule"]
+    for k, name in zip("aew", ["AGLMF", "AGLMF-eq", "AGLMFW"]):
+        bottom.append(f"{name} & " + " & ".join(num(100 * (t[('clean', ds)][k] - t[('noise', ds)][k])) for ds in DATASETS)
+                      + f" & {num(100 * (mean[('clean', k)] - mean[('noise', k)]))} \\\\")
+    content = "\n".join(["\\begin{tabular}{@{}c@{}}", tabular("l" + "c" * 6, top, "3pt"), "\\\\[8pt]",
+                         tabular("l" + "r" * (len(DATASETS) + 1), bottom, "3pt"), "\\end{tabular}"])
+    write(out, "tab_aglmf_eq.tex", tbl(caption, "tab:aglmf_eq", content))
 
 
 def main() -> None:

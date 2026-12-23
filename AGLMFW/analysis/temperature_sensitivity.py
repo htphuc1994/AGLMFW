@@ -27,6 +27,10 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+matplotlib.rcParams["pdf.fonttype"] = 42   # embed TrueType fonts, not Type 3, in the PDFs
+# No creation date in the PDFs: it carries the local time zone into the blind manuscript, and the
+# figures stay byte-identical when their data do not change.
+PDF_META = {"CreationDate": None}
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -205,7 +209,7 @@ def plot(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, path: Path) -
         ax.tick_params(labelsize=7)
     axes[0].legend(fontsize=7, frameon=False, loc="lower right")
     fig.tight_layout()
-    fig.savefig(path)
+    fig.savefig(path, metadata=PDF_META)
     plt.close(fig)
 
 
@@ -232,7 +236,7 @@ def plot_sharpness(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, pat
                 continue
             s = g.loc[rule].sort_values(xval)
             if rule == "Uniform":
-                ax.plot(s[xval], s["ACC"], marker="*", ms=8, color=UNIFORM_COLOUR, ls="none", label="uniform")
+                ax.plot(s[xval], s["ACC"], marker="*", ms=8, color=UNIFORM_COLOUR, ls="none", label="Uniform")
             else:
                 ax.plot(s[xval], s["ACC"], marker=MARKERS[rule], color=SHADES[rule], lw=1.3, ms=3.5,
                         label=LABELS[rule].split(" (")[0])
@@ -241,7 +245,7 @@ def plot_sharpness(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, pat
         ax.tick_params(labelsize=7)
     axes[0].legend(fontsize=6.5, frameon=False, loc="lower right", handlelength=1.8)
     fig.tight_layout()
-    fig.savefig(path)
+    fig.savefig(path, metadata=PDF_META)
     plt.close(fig)
 
 
