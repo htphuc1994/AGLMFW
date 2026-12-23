@@ -3,8 +3,9 @@ function [labels, info] = adapt_lmvsc(fea, k, seed, p)
 %   Runs the authors' lmv.m (baselines_src/LMVSC) unchanged, with anchors from their litekmeans
 %   call as in runlmv.m (100 iterations, 10 replicates, fixed seed 5489 inside the authors' code, so
 %   LMVSC is deterministic). LMVSC has no default parameters: runlmv.m sweeps 3 numbers of anchors
-%   and 3 values of alpha and records every setting. To stay label-free we use the middle of that
-%   grid, 100 anchors (or n - 1 if smaller) and alpha = 1, on every data set. lmv.m reads the
+%   and 3 values of alpha and records every setting. To stay label-free we use 100 anchors (or
+%   n - 1 if smaller), the largest of its anchor counts [ns 50 100], and alpha = 1, the middle of
+%   its grid [0.01 1 100], on every data set. lmv.m reads the
 %   labels only to count the clusters; we pass a vector with k distinct values instead. quadprog is
 %   replaced in Octave by baselines/shims/quadprog.m (Octave's qp). Features are standardised per
 %   sample, as for AGLMFW.

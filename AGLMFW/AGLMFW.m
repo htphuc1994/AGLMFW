@@ -38,7 +38,8 @@ function [y_idx, info] = AGLMFW(Ss, Fs, opts, lambda)
 %   Outputs
 %     labels  n-by-1 cluster labels, arg-max of each row of H (one-step: no k-means)
 %     info    .obj (joint objective per iteration), .loss (iter-by-V), .alpha (iter-by-V),
-%             .iters, .time, .H, .model (the target, smoothing and viewScale used)
+%             .iters, .time, .H, .F (cell of the view embeddings F_v), .model (the target,
+%             smoothing and viewScale used)
 
 t0 = tic;
 V = numel(Ss);
@@ -126,7 +127,7 @@ end
 
 [~, y_idx] = max(Y, [], 2);
 info = struct('obj', obj(1:it), 'loss', lossHist(1:it, :), 'alpha', alphaHist(1:it, :), ...
-              'iters', it, 'time', toc(t0), 'H', Y, 'scale', scale, 'model', model);
+              'iters', it, 'time', toc(t0), 'H', Y, 'F', {R}, 'scale', scale, 'model', model);
 end
 
 % =============================================================================================
@@ -205,7 +206,7 @@ for it = 1:opts.maxIter
 end
 [~, y_idx] = max(Y, [], 2);
 info = struct('obj', obj(1:it), 'loss', lossHist(1:it, :), 'alpha', alphaHist(1:it, :), ...
-              'iters', it, 'H', Y, 'scale', scale);
+              'iters', it, 'H', Y, 'F', {R}, 'scale', scale);
 end
 
 % =============================================================================================

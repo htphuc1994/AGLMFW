@@ -11,7 +11,9 @@ function [alpha, state, Rval] = view_weights(rule, e, alpha, state, it, opts, fr
 %
 %   Rval   value of the weight regulariser gamma*R(alpha) for the variational rules, so that
 %          J = sum(alpha .* L) + scale * Rval is the joint objective AGLMFW decreases.
-%          Rval = 0 for heuristic and online rules (no joint objective).
+%          Rval = 0 for the heuristic and online rules: the descent guarantee of Proposition 3.2
+%          does not cover them, so J is then the weighted loss alone, used only as the stopping
+%          signal.
 %
 %   Variational rules, alpha = argmin_{alpha in simplex} alpha*e' + gamma*R(alpha):
 %     Uniform           R = indicator of the uniform vector
