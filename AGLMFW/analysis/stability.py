@@ -9,7 +9,8 @@ labels (results_rev1/analysis/v3/selection.csv, written by select_and_test.py --
   effective views   exp of the entropy of the learned view weights, exp(-sum_v a_v ln a_v), mean over
                     the seeds (AGLMFW only: the AGLMF code does not report its weights).
 
-NMI uses the geometric normalisation of the paper, I(A;B) / sqrt(H(A) H(B)).
+NMI uses the arithmetic normalisation of the paper, 2 I(A;B) / (H(A) + H(B)), the form that
+ClusteringMeasure/compute_nmi.m computes for every NMI value in the tables.
 
 Reads results_rev1/labels_{v3,noise_v3,aglmf,aglmfnoise}*.csv and runs_v3_*.csv.
 Outputs: results_rev1/analysis/stability/stability.csv and report.txt.
@@ -30,7 +31,7 @@ KEY = ["dataset", "method", "rule", "lambda", "seed", "noiseView", "hyper"]
 
 
 def nmi(a, b) -> float:
-    return normalized_mutual_info_score(a, b, average_method="geometric")
+    return normalized_mutual_info_score(a, b, average_method="arithmetic")
 
 
 def read_labels(results: Path, pattern: str) -> pd.DataFrame:

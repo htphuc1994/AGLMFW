@@ -29,14 +29,14 @@ Configurations chosen
 
 Spearman correlation between each criterion and mean ACC across configurations (positive = the criterion prefers more accurate configurations)
  dataset  stability   ncut  ncut_alpha
-3sources     0.7763 0.8203      0.4835
-    BRCA     0.4482 0.8442     -0.0440
-    CESC     0.3418 0.3836     -0.4896
+3sources     0.7760 0.8203      0.4835
+    BRCA     0.4501 0.8442     -0.0440
+    CESC     0.3427 0.3836     -0.4896
   COIL20     0.3563 0.8931      0.3572
-     NGs     0.8560 0.9674      0.3042
+     NGs     0.8583 0.9674      0.3042
      NUS    -0.3615 0.0239     -0.6569
      ORL     0.8322 0.7364      0.8211
-   Scene     0.2961 0.8795     -0.2155
+   Scene     0.2948 0.8795     -0.2155
     Yale     0.7274 0.6847     -0.3781
 mean over datasets: stability 0.475, ncut 0.693, ncut_alpha 0.020
 

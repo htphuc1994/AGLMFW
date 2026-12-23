@@ -40,7 +40,8 @@ CRITERIA = {"stability": "max", "ncut": "min", "ncut_alpha": "min"}
 
 
 def nmi(a: np.ndarray, b: np.ndarray) -> float:
-    """NMI with sqrt normalisation, I(a;b) / sqrt(H(a) H(b)), as defined in the paper."""
+    """NMI with arithmetic normalisation, 2 I(a;b) / (H(a) + H(b)), as defined in the paper and
+    computed by ClusteringMeasure/compute_nmi.m."""
     _, ai = np.unique(a, return_inverse=True)
     _, bi = np.unique(b, return_inverse=True)
     c = np.zeros((ai.max() + 1, bi.max() + 1))
@@ -51,7 +52,7 @@ def nmi(a: np.ndarray, b: np.ndarray) -> float:
     mi = float((p[nz] * np.log(p[nz] / np.outer(pa, pb)[nz])).sum())
     ha = float(-(pa[pa > 0] * np.log(pa[pa > 0])).sum())
     hb = float(-(pb[pb > 0] * np.log(pb[pb > 0])).sum())
-    return mi / math.sqrt(ha * hb) if ha > 0 and hb > 0 else 0.0
+    return 2 * mi / (ha + hb) if ha > 0 and hb > 0 else 0.0
 
 
 def ncut(W, labels: np.ndarray, k: int) -> float:

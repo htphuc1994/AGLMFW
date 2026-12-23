@@ -1,11 +1,11 @@
 Stability of the partitions and spread of the weights (clean data, 10 seeds).
 
  dataset method           config  seed_stability  noise_stability  effective_views  n_views
-3sources  AGLMF                            0.885            0.836              NaN        3
-3sources AGLMFW      Hedge lam=1           0.898            0.960            2.973        3
+3sources  AGLMF                            0.884            0.836              NaN        3
+3sources AGLMFW      Hedge lam=1           0.897            0.959            2.973        3
     BRCA  AGLMF                            0.926            0.735              NaN        4
     BRCA AGLMFW Sparsemax lam=10           0.802            0.789            3.988        4
-    CESC  AGLMF                            0.761            0.684              NaN        4
+    CESC  AGLMF                            0.751            0.684              NaN        4
     CESC AGLMFW    Uniform lam=3           0.815            0.783            4.000        4
   COIL20  AGLMF                            0.886            0.860              NaN        3
   COIL20 AGLMFW  Dirichlet lam=3           0.932            0.928            2.997        3
@@ -21,8 +21,8 @@ Stability of the partitions and spread of the weights (clean data, 10 seeds).
     Yale AGLMFW  Dirichlet lam=1           0.974            0.986            2.991        3
 
 Means over the nine data sets:
-  AGLMF   seed stability 0.872, noise stability 0.833
-  AGLMFW  seed stability 0.885, noise stability 0.896
+  AGLMF   seed stability 0.871, noise stability 0.833
+  AGLMFW  seed stability 0.885, noise stability 0.895
   AGLMFW less stable across seeds on: BRCA, Scene
   AGLMFW less stable under the noise view on: NGs
   views minus effective views: 3sources 0.03, BRCA 0.01, CESC 0.00, COIL20 0.00, NGs 0.00, NUS 0.54, ORL 3.00, Scene 0.03, Yale 0.01
