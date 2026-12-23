@@ -15,7 +15,11 @@ Every figure is computed from results_rev1, so the text can be checked against t
  11. the clean-to-noisy degradation of AGLMFW against AGLMF as released and AGLMF-eq;
  12. AGLMF-eq against the released AGLMF on clean data, its weight for the noise view and its
      iterations;
- 13. how often the inverse-residual and tempered rules give the same partition at lambda = 1.
+ 13. how often the inverse-residual and tempered rules give the same partition at lambda = 1;
+ 14. the composition of the cap-300 sample of item 10, and Hedge's change per data set and lambda;
+ 15. the runs of each rule that stop before the 100-iteration cap, and Hedge in the temperature
+     sweep of Section 4.8 (runs_tsens_*);
+ 16. the mean run time and number of iterations by lambda, over the clean runs of the main experiment.
 
     python3 analysis/supplementary_numbers.py      # after select_and_test.py and make_tables' inputs
 Writes results_rev1/analysis/supplementary/report.txt.
@@ -268,6 +272,48 @@ def main() -> None:
     pv = x.pivot_table(index=["dataset", "seed"], columns="rule", values="labels", aggfunc="first")
     L.append(f"13. inverse residual and tempered (tau = 2), lambda = 1, clean: identical partitions in "
              f"{int((pv['InverseResidual'] == pv['Tempered']).sum())} of {len(pv)} runs")
+
+    # 14. the cap-300 sample of item 10: what it contains, and Hedge's change per data set and lambda
+    L.append("")
+    cap = runs(R, "runs_cap300_*.csv")
+    if not cap.empty:
+        v3 = runs(R, "runs_v3_*.csv")
+        key = ["dataset", "rule", "lambda", "seed"]
+        m = cap.merge(v3[key + ["ACC", "iters"]], on=key, suffixes=("_300", "_100"))
+        fmt = lambda xs: ", ".join(f"{x:g}" if isinstance(x, float) else str(x) for x in sorted(xs))
+        L.append(f"14. cap-300 sample: {len(m)} clean runs; data sets {fmt(m.dataset.unique())}; rules "
+                 f"{fmt(m.rule.unique())}; lambda {fmt(m['lambda'].unique())}; seeds {fmt(m.seed.unique())}; "
+                 "runs at the 100-iteration cap per rule: "
+                 + ", ".join(f"{r} {int((d.iters_100 >= 100).sum())} of {len(d)}" for r, d in m.groupby("rule")))
+        h = m[m.rule == "Hedge"]
+        L.append("    Hedge mean ACC change (points) by lambda: "
+                 + ", ".join(f"{lam:g} {100 * (d.ACC_300 - d.ACC_100).mean():+.1f}" for lam, d in h.groupby("lambda"))
+                 + f"; without BRCA {100 * (h[h.dataset != 'BRCA'].ACC_300 - h[h.dataset != 'BRCA'].ACC_100).mean():+.1f}")
+
+    # 15. runs that stop before the 100-iteration cap, per rule (main experiment, clean and noisy runs,
+    #     every lambda), and Hedge in the temperature sweep of Section 4.8 (runs_tsens_*, lambda = 1)
+    L.append("")
+    from make_tables import OTHER_RULES
+    L.append("15. stop before the 100-iteration cap (clean and noisy runs, every lambda): "
+             + ", ".join(f"{r} {(both[both.rule == r]['iters'] < 100).mean():.1%} of {int((both.rule == r).sum())}"
+                         for r in MAIN_RULES + OTHER_RULES))
+    ts = pd.concat([runs(R, "runs_tsens_v3_*.csv").assign(cond="clean"),
+                    runs(R, "runs_tsens_noise_v3_*.csv").assign(cond="noise")], ignore_index=True)
+    hs = ts[ts.rule == "Hedge"].copy()
+    if not hs.empty:
+        hs["eta"] = hs.hyper.str.extract(r"eta=([0-9.eE+-]+)")[0].astype(float)
+        L.append("    Hedge in the temperature sweep (lambda = 1): "
+                 + "; ".join(f"{c}: {int((d.iters < 100).sum())} of {len(d)} stop early ("
+                             + ", ".join(f"eta {e:g} {int((g.iters < 100).sum())}/{len(g)}" for e, g in d.groupby("eta")) + ")"
+                             for c, d in hs.groupby("cond")))
+
+    # 16. mean run time and iterations by lambda (clean runs of the main experiment, every rule)
+    L.append("")
+    v3 = runs(R, "runs_v3_*.csv")
+    g = v3.groupby("lambda").agg(t=("time_s", "mean"), it=("iters", "mean"), n=("time_s", "size"))
+    L.append("16. clean runs by lambda (13 rules, nine data sets, ten seeds): "
+             + ", ".join(f"lambda {lam:g}: {r.t:.1f} s and {r.it:.0f} iterations on average ({int(r.n)} runs)"
+                         for lam, r in g.iterrows()))
     (out / "report.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L))
     print("wrote", out / "report.txt")
