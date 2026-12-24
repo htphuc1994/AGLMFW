@@ -1,7 +1,7 @@
 # AGLMFW: one-step multi-view spectral clustering with automatic view weighting
 
 Code and data for the manuscript *AGLMFW: One-Step Multi-View Spectral Clustering with Automatic
-View Weighting* (under review).
+View Weighting from a Corrected View Loss* (under review).
 
 AGLMFW extends AGLMF (Yang et al., 2023) by learning a weight for every view. The weights are
 updated in closed form from the per-view losses by one of several rules (soft-min, sparsemax,
