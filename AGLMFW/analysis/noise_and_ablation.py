@@ -29,6 +29,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+# No creation date in the saved PDFs: it would carry the local time zone into the anonymised
+# copy of this repository, and the files stay byte-identical when their data do not change.
+PDF_META = {"CreationDate": None}
+
 RESULTS = Path(__file__).resolve().parents[1] / "results_rev1"
 RULE_ORDER = ["Uniform", "InverseResidual", "Entropy", "EntropyAdaptive", "Tempered", "Power",
               "Dirichlet", "Hedge", "EntropyAdam", "UCB", "Sparsemax", "Entmax15", "Quadratic"]
@@ -148,7 +152,7 @@ def robustness(prefix: str, report: list) -> None:
         ax.tick_params(axis="y", labelsize=8)
         ax.legend(fontsize=8, frameon=False)
         fig.tight_layout()
-        fig.savefig(out / "noise_weight_versions_lam1.pdf")
+        fig.savefig(out / "noise_weight_versions_lam1.pdf", metadata=PDF_META)
         plt.close(fig)
 
     rows = {}

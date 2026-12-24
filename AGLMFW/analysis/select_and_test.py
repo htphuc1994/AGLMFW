@@ -38,6 +38,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+# No creation date in the saved PDFs: it would carry the local time zone into the anonymised
+# copy of this repository, and the files stay byte-identical when their data do not change.
+PDF_META = {"CreationDate": None}
+
 METRICS = ["ACC", "NMI", "Purity", "Fscore", "Precision", "ARI"]
 CRITERIA = {"stability": "max", "ncut": "min", "ncut_alpha": "min"}
 
@@ -212,7 +216,7 @@ def cd_diagram(avg: pd.Series, cd: float, path: Path) -> None:
     ax.text(1 + cd / 2, k + 1.1, f"CD = {cd:.2f}", ha="center", fontsize=8)
     ax.axis("off")
     fig.tight_layout()
-    fig.savefig(path)
+    fig.savefig(path, metadata=PDF_META)
     plt.close(fig)
 
 

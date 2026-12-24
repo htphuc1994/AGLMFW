@@ -19,6 +19,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+# No creation date in the saved PDFs: it would carry the local time zone into the anonymised
+# copy of this repository, and the files stay byte-identical when their data do not change.
+PDF_META = {"CreationDate": None}
+
 METRICS = ["ACC", "NMI", "Purity", "Fscore", "Precision", "ARI"]
 
 
@@ -58,7 +62,7 @@ def lambda_plot(summ: pd.DataFrame, out: Path) -> None:
     handles, labels = axes.ravel()[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=7, fontsize=8, frameon=False)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
-    fig.savefig(out / "lambda_sensitivity.pdf")
+    fig.savefig(out / "lambda_sensitivity.pdf", metadata=PDF_META)
     plt.close(fig)
 
 
@@ -99,7 +103,7 @@ def cd_diagram(avg: pd.Series, cd: float, path: Path) -> None:
     ax.text(lo + cd / 2, k + 1.0, f"CD = {cd:.2f}", ha="center", fontsize=8)
     ax.axis("off")
     fig.tight_layout()
-    fig.savefig(path)
+    fig.savefig(path, metadata=PDF_META)
     plt.close(fig)
 
 
