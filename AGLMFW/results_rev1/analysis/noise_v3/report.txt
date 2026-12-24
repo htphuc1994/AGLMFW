@@ -25,7 +25,7 @@ Configurations chosen
      NUS         Hedge lam=100 Quadratic lam=1 EntropyAdaptive lam=100        Tempered lam=3
      ORL EntropyAdaptive lam=1 Quadratic lam=1         Quadratic lam=1      Quadratic lam=10
    Scene      Quadratic lam=30 Quadratic lam=1   EntropyAdaptive lam=1         Entropy lam=3
-    Yale          Power lam=10 Dirichlet lam=1         Quadratic lam=3 InverseResidual lam=1
+    Yale      Sparsemax lam=10   Entropy lam=1         Quadratic lam=3 InverseResidual lam=1
 
 Spearman correlation between each criterion and mean ACC across configurations (positive = the criterion prefers more accurate configurations)
  dataset  stability   ncut  ncut_alpha

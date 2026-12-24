@@ -13,12 +13,15 @@ function [y_idx, info] = AGLMFW(Ss, Fs, opts, lambda)
 %   legacy = true the code as submitted.
 %
 %   Inputs
-%     Ss{v}   n-by-n normalised similarity graph of view v (A_v = Ss{v} with zero diagonal)
+%     Ss{v}   n-by-n normalised similarity graph of view v (A_v = Ss{v} with zero diagonal,
+%             row-normalised under the default target 'rownorm')
 %     Fs{v}   n-by-k warm start for F_v (spectral embedding of view v)
 %     lambda  weight of the factorisation term
 %     opts    struct; fields (defaults):
 %       k          number of clusters (required)
-%       weight     weighting rule ('Dirichlet'); see funs/view_weights.m for the list
+%       weight     weighting rule ('Dirichlet'); see funs/view_weights.m for the list. The descent
+%                  guarantee of the manuscript (Proposition 3.2) covers 'Uniform', 'Entropy',
+%                  'Quadratic', 'Sparsemax' and 'Entmax15', not the default
 %       legacy     run the originally submitted implementation (false)
 %       maxIter    maximum outer iterations (100; legacy 60)
 %       tol        relative objective change to stop (1e-6; legacy 1e-8)
@@ -34,6 +37,10 @@ function [y_idx, info] = AGLMFW(Ss, Fs, opts, lambda)
 %       viewScale  'energy': each view's loss is divided by ||A_v||_F^2, so that the weights
 %                  compare how well the shared embedding explains each view rather than how much
 %                  edge energy each graph has; or 'none' ('energy')
+%       updateGraph  learn the graphs (true); false keeps M_v = A_v, for the ablation study
+%       sparseGraph  restrict each learned row to the edges of the input graph, as in the
+%                  manuscript (true); false solves the rows over all off-diagonal entries
+%                  (not used in the manuscript)
 %
 %   Outputs
 %     labels  n-by-1 cluster labels, arg-max of each row of H (one-step: no k-means)
@@ -92,7 +99,8 @@ for it = 1:opts.maxIter
     R{v} = U * W';
   end
 
-  % (c) graphs M_v: one majorise-minimise (IRLS) step of Eq. (32), all rows at once
+  % (c) graphs M_v: one majorise-minimise (IRLS) step of Eq. (6) of the manuscript (Eq. (32) of
+  %     the AGLMF paper), all rows at once
   %     (opts.updateGraph = false keeps the initial graphs fixed, for the ablation study)
   for v = 1:V
     if ~opts.updateGraph
@@ -147,7 +155,7 @@ for v = 1:V
   [I{v}, J{v}, a{v}] = find(sparse(Ss{v} - diag(diag(Ss{v}))));
   if strcmpi(opts.target, 'rownorm')
     % The rows of M_v must lie on the simplex, but the rows of a symmetrically normalised graph
-    % sum to anything from about 0.5 to 2. With the 'symmetric' target the l1 term, and hence
+    % sum to anything from about 0.3 to 3 on our data. With the 'symmetric' target the l1 term, and hence
     % the view weights, mostly measure that unavoidable row-sum gap, not view quality.
     rs = accumarray(I{v}, a{v}, [n 1]);
     a{v} = a{v} ./ rs(I{v});

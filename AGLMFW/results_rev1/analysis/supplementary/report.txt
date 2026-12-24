@@ -12,13 +12,13 @@
    3sources             Hedge     1 0.724   | guaranteed:    Uniform     1 0.721
    BRCA             Sparsemax    10 0.694   | guaranteed:  Sparsemax    10 0.694
    CESC               Uniform     3 0.768   | guaranteed:    Uniform     3 0.768
-   COIL20           Dirichlet     3 0.793   | guaranteed:    Entropy     3 0.793
+   COIL20             Entropy     3 0.793   | guaranteed:    Entropy     3 0.793
    NGs               Entmax15     3 0.976   | guaranteed:   Entmax15     3 0.976
    NUS              Quadratic     1 0.255   | guaranteed:  Quadratic     1 0.255
    ORL              Quadratic     1 0.851   | guaranteed:  Quadratic     1 0.851
    Scene            Quadratic     1 0.676   | guaranteed:  Quadratic     1 0.676
    Yale             Dirichlet     1 0.704   | guaranteed:  Sparsemax     1 0.708
-   chosen rule without the guarantee on 3 of 9: 3sources, COIL20, Yale
+   chosen rule without the guarantee on 2 of 9: 3sources, Yale
 2/3. noise: all 13 rules mean ACC 0.715; guaranteed rules only (Uniform, Entropy, Quadratic, Sparsemax, Entmax15) 0.714
    3sources             Hedge     1 0.741   | guaranteed:  Quadratic     1 0.734
    BRCA                 Power     3 0.714   | guaranteed:    Entropy     3 0.715
@@ -28,8 +28,8 @@
    NUS              Quadratic     1 0.254   | guaranteed:  Quadratic     1 0.254
    ORL              Quadratic     1 0.862   | guaranteed:  Quadratic     1 0.862
    Scene            Quadratic     1 0.667   | guaranteed:  Quadratic     1 0.667
-   Yale             Dirichlet     1 0.704   | guaranteed:    Entropy     1 0.704
-   chosen rule without the guarantee on 4 of 9: 3sources, BRCA, COIL20, Yale
+   Yale               Entropy     1 0.704   | guaranteed:    Entropy     1 0.704
+   chosen rule without the guarantee on 3 of 9: 3sources, BRCA, COIL20
 
 4. clean: Spearman(-Ncut, ACC) over the configurations: mean 0.747, min 0.18 (NUS), max 0.98 (NGs); positive on 9 of 9
 4. noise: Spearman(-Ncut, ACC) over the configurations: mean 0.693, min 0.02 (NUS), max 0.97 (NGs); positive on 9 of 9

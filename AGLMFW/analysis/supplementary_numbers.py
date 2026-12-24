@@ -33,9 +33,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_tables import BASE, DATASETS, MAIN_RULES, method_runs, runs  # noqa: E402
-from select_and_test import friedman_nemenyi  # noqa: E402
+from select_and_test import COVERED, friedman_nemenyi, pick  # noqa: E402
 
-GUARANTEED = ["Uniform", "Entropy", "Quadratic", "Sparsemax", "Entmax15"]   # Proposition 3.2
+GUARANTEED = COVERED   # uniform weights and the rules of Proposition 3.1, covered by Proposition 3.2
 LABEL_COLS = ["dataset", "method", "rule", "lambda", "seed", "noiseView", "hyper", "labels"]
 
 
@@ -48,12 +48,13 @@ def labels(R: Path, pattern: str) -> pd.DataFrame:
 
 
 def select(summary: pd.DataFrame, rules=None) -> pd.DataFrame:
-    """The configuration with the smallest normalised cut among the non-degenerate ones (Algorithm 3.2)."""
-    s = summary[~summary["degenerate"].astype(bool)]
+    """The configuration with the smallest normalised cut among the non-degenerate ones (Algorithm 3.2),
+    with the tie rule of select_and_test.pick."""
+    s = summary.assign(degenerate=summary["degenerate"].astype(bool))
     if rules is not None:
         s = s[s.rule.isin(rules)]
-    return s.loc[s.groupby("dataset")["ncut"].idxmin(), ["dataset", "rule", "lambda", "ACC_mean"]].set_index(
-        "dataset")
+    rows = [pick(g, "ncut") for _, g in s.groupby("dataset")]
+    return pd.DataFrame(rows)[["dataset", "rule", "lambda", "ACC_mean"]].set_index("dataset")
 
 
 def main() -> None:

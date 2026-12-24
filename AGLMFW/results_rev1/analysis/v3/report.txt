@@ -17,15 +17,15 @@ Mean ACC: original AGLMF, uniform weights at lambda=1, each criterion's choice, 
 
 Configurations chosen
  dataset      stability_choice      ncut_choice       ncut_alpha_choice          oracle_choice
-3sources InverseResidual lam=1      Hedge lam=1             Power lam=1       Quadratic lam=10
+3sources         Uniform lam=1      Hedge lam=1             Power lam=1       Quadratic lam=10
     BRCA       Quadratic lam=3 Sparsemax lam=10  EntropyAdaptive lam=10        Quadratic lam=3
     CESC          Power lam=30    Uniform lam=3         Quadratic lam=3      Sparsemax lam=100
-  COIL20 EntropyAdaptive lam=1  Dirichlet lam=3         Dirichlet lam=3 EntropyAdaptive lam=10
+  COIL20 EntropyAdaptive lam=1    Entropy lam=3         Dirichlet lam=3 EntropyAdaptive lam=10
      NGs        Entmax15 lam=3   Entmax15 lam=3   EntropyAdaptive lam=1        Quadratic lam=1
      NUS       Quadratic lam=3  Quadratic lam=1 EntropyAdaptive lam=100          Uniform lam=1
      ORL             UCB lam=1  Quadratic lam=1         Quadratic lam=1  EntropyAdaptive lam=3
    Scene      Quadratic lam=10  Quadratic lam=1   EntropyAdaptive lam=1      EntropyAdam lam=3
-    Yale      Dirichlet lam=10  Dirichlet lam=1         Quadratic lam=3        Tempered lam=30
+    Yale        Entropy lam=10  Dirichlet lam=1         Quadratic lam=3        Tempered lam=30
 
 Spearman correlation between each criterion and mean ACC across configurations (positive = the criterion prefers more accurate configurations)
  dataset  stability   ncut  ncut_alpha

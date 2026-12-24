@@ -1,5 +1,6 @@
 function X = simplex_rows(P, Q)
-%SIMPLEX_ROWS Solve every row of the graph sub-problem (paper Eq. 32) at once.
+%SIMPLEX_ROWS Solve every row of the graph sub-problem (Eq. (32) of the AGLMF paper, Eq. (6) of
+%   the manuscript) at once.
 %   X = SIMPLEX_ROWS(P, Q) returns the n-by-n matrix whose i-th row solves
 %
 %       min_x  0.5 * x' * diag(Q(i,:)) * x - P(i,:) * x

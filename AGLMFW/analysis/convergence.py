@@ -10,7 +10,7 @@ Reports:
   * per rule, the largest relative rise of the objective J between consecutive iterations over
     all datasets and lambdas. For the variational rules (Uniform, Entropy, Sparsemax, Quadratic,
     Entmax15) every block update is an exact minimiser or a majorise-minimise step, so J should
-    never rise (Proposition 2); for EntropyAdaptive this holds once its temperature is frozen
+    never rise (Proposition 3.2); for EntropyAdaptive this holds once its temperature is frozen
     (from iteration adaptIters + 1 = 11). The heuristic and online rules carry no such guarantee.
   * per rule, the share of runs (all seeds) that stop before the iteration cap, and the median
     number of iterations.

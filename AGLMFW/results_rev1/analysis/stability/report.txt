@@ -8,7 +8,7 @@ Stability of the partitions and spread of the weights (clean data, 10 seeds).
     CESC  AGLMF                            0.751            0.684              NaN        4
     CESC AGLMFW    Uniform lam=3           0.815            0.783            4.000        4
   COIL20  AGLMF                            0.886            0.860              NaN        3
-  COIL20 AGLMFW  Dirichlet lam=3           0.932            0.928            2.997        3
+  COIL20 AGLMFW    Entropy lam=3           0.932            0.928            2.997        3
      NGs  AGLMF                            1.000            0.934              NaN        3
      NGs AGLMFW   Entmax15 lam=3           1.000            0.896            2.999        3
      NUS  AGLMF                            0.615            0.754              NaN        6

@@ -12,7 +12,10 @@ Label-free criteria, computed for every (dataset, rule, lambda) over the seeds:
   ncut_alpha  the same on the run's own alpha-weighted input graph (lower is better).
 For both Ncut criteria an empty cluster counts as fully cut (adds 1), so merging clusters is
 never rewarded. Configurations whose partitions use fewer than half of the k clusters (on
-average) are treated as degenerate and are never selected.
+average) are treated as degenerate and are never selected. Ties, which arise when rules give
+identical partitions, go to uniform weights or a rule of Proposition 3.1 (the rules covered by the
+descent guarantee of Proposition 3.2), then to the first rule name in alphabetical order, then to
+the smallest lambda.
 
 Usage (from the AGLMFW folder):
     python3 analysis/select_and_test.py --prefix rn [--criterion ncut]
@@ -128,12 +131,24 @@ def criteria_table(lab: pd.DataFrame, runs: pd.DataFrame, results: Path, k_of: d
     return st
 
 
+# Uniform weights and the rules of Proposition 3.1: the rules that the descent guarantee of
+# Proposition 3.2 covers. They win ties in a label-free criterion (see pick).
+COVERED = ["Uniform", "Entropy", "Quadratic", "Sparsemax", "Entmax15"]
+
+
 def pick(g: pd.DataFrame, crit: str):
-    """The configuration a label-free criterion selects (None if it cannot select one)."""
+    """The configuration a label-free criterion selects (None if it cannot select one).
+
+    Rules that give identical partitions have equal criteria (to rounding). Such ties go to a
+    covered rule (COVERED), then to the first rule name in alphabetical order, then to the
+    smallest lambda, so the choice does not depend on the order of the rows."""
     ok = g[~g["degenerate"]].dropna(subset=[crit])
     if ok.empty:
         return None
-    return ok.loc[ok[crit].idxmax() if CRITERIA[crit] == "max" else ok[crit].idxmin()]
+    best = ok[crit].max() if CRITERIA[crit] == "max" else ok[crit].min()
+    tied = ok[np.isclose(ok[crit], best, rtol=1e-9, atol=0.0)]
+    order = tied.assign(_uncovered=~tied["rule"].isin(COVERED)).sort_values(["_uncovered", "rule", "lambda"])
+    return ok.loc[order.index[0]]
 
 
 def agreement(g: pd.DataFrame, crit: str) -> float:

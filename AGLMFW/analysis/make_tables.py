@@ -161,13 +161,13 @@ def table_metrics(R: Path, A: Path, out: Path) -> None:
     mets = [("ACC", "ACC"), ("NMI", "NMI"), ("Purity", "Purity"), ("Fscore", "F-score"),
             ("Precision", "Precision"), ("ARI", "ARI")]
     caption = ("Six clustering metrics on clean data (mean over ten seeds, with the standard deviation below it) "
-               "and three stability measures, for the original AGLMF and AGLMFW configured without labels "
+               "and three label-free measures, for the original AGLMF and AGLMFW configured without labels "
                "(Table~\\ref{tab:main}). Seeds: mean NMI between the partitions of different seeds. Noise: mean "
                "NMI between the partitions without and with the appended noise view, same configuration and seed. "
                "Views: effective number of views, $\\exp(-\\sum_v\\alpha^{(v)}\\log\\alpha^{(v)})$, out of $n_v$ "
                "(the AGLMF code does not report its weights). Table~\\ref{tab:clust_metrics} defines each measure.")
     rows = [f" & & \\multicolumn{{{len(mets)}}}{{c}}{{Agreement with the classes}} & "
-            "\\multicolumn{3}{c}{Stability} \\\\",
+            "\\multicolumn{3}{c}{Without labels} \\\\",
             f"\\cmidrule(lr){{3-{2 + len(mets)}}}\\cmidrule(lr){{{3 + len(mets)}-{5 + len(mets)}}}",
             "Data set & Method & " + " & ".join(m for _, m in mets) + " & Seeds & Noise & Views \\\\",
             "\\midrule"]
