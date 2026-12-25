@@ -17,9 +17,10 @@ large loss and gets a small weight. The figure holds no data.
 Fig. 3 draws AGLMF (Section 2.3) in the same boxes, at the same places, and stops at the dashed
 frame, since AGLMF has no label-free configuration: graphs fitted to S_v, the factorisation
 residuals r_v, the inverse-residual weights w_v, the consensus, the labels and the loop through
-the embeddings. Hollow grey markers (1) to (3) stand where Fig. 4 has its red ones, at the parts
-that AGLMFW changes. Its bars sketch residuals that are about equal, so the noise view keeps about
-its share of the weight (0.91 times in Table 10). This figure holds no data either.
+the embeddings. It carries no markers: Fig. 3 comes first in the paper and describes AGLMF
+alone, and the caption of Fig. 4 names the parts that AGLMFW changes, at its markers (1) to (3).
+The bars of Fig. 3 sketch residuals that are about equal, so the noise view keeps about its share
+of the weight (0.91 times in Table 10). This figure holds no data either.
 
 Drawn at the printed size (the 5-inch text width), so the lettering prints at 7 to 7.5 pt, with
 black text on white and the accent colour of the other figures (matplotlib's "hot" map). Every box
@@ -100,9 +101,10 @@ class Sketch:
                      color=INK, zorder=6)
 
 
-# The two figures share one layout: Fig. 4 draws AGLMFW, Fig. 3 draws AGLMF in the same boxes, so
-# that a reader can compare them box by box. Fig. 3 stops at the dashed frame (AGLMF has no
-# label-free configuration) and marks with grey markers the places where AGLMFW changes the method.
+# The two figures share one layout: Fig. 3 draws AGLMF and Fig. 4 draws AGLMFW in the same boxes,
+# so that a reader can compare them box by box. Fig. 3 stops at the dashed frame (AGLMF has no
+# label-free configuration) and has no markers; Fig. 4's markers (1) to (3) stand at the parts that
+# AGLMFW changes.
 AGLMFW = {
     "row": [("Views", []),
             ("Graphs $M^{(v)}$", ["fitted to $A^{(v)}$,", "rows sum to 1"]),
@@ -115,7 +117,7 @@ AGLMFW = {
     "losses": [10, 12, 14, 27], "weights": [29, 22, 17, 4],
     "loop": (r"repeat the four updates of $M^{(v)}$, $\alpha$, $H$ and $F^{(v)}$",
              "for the regularised rules and uniform weights, $J$ never rises"),
-    "below": True, "grey": False, "file": "overview.pdf",
+    "below": True, "file": "overview.pdf",
 }
 AGLMF = {
     "row": [("Views", []),
@@ -131,16 +133,9 @@ AGLMF = {
     # cycle is H, F, M, w, the order of the loop drawn here; "four updates" belongs to Algorithm 3.1
     "loop": (r"repeat the updates of $M^{(v)}$, $w$, $H$ and $F^{(v)}$",
              "the inverse-residual weights carry no descent guarantee"),
-    "below": False, "grey": True, "file": "aglmf_overview.pdf",
+    "below": False, "file": "aglmf_overview.pdf",
 }
 CROP = 142                                      # Fig. 3 keeps only the part above this height
-
-
-def grey_marker(k, x, y, n):
-    """A hollow grey marker: where AGLMFW changes AGLMF (the red markers of Fig. 4)."""
-    k.ax.add_patch(Circle((x, y), 12, fc="white", ec="0.6", lw=1.1, zorder=5))
-    k.ax.text(x, y - 0.5, str(n), ha="center", va="center", fontsize=TEXT, fontweight="bold", color="0.45",
-              zorder=6)
 
 
 def draw(spec) -> None:
@@ -207,14 +202,10 @@ def draw(spec) -> None:
     ya1 = ya2 + 24
     ax.text(lx, ya1, l1, ha="center", va="center", fontsize=TEXT, color=INK)
     ax.text(lx, ya2, l2, ha="center", va="center", fontsize=TEXT, color=INK)
-    # marker 3 sits left of the wider loop text of the two figures, so it is in the same place in both
-    m3 = (lx - max(k.width(s, TEXT) for s in AGLMFW["loop"] + AGLMF["loop"]) / 2 - 22, (ya1 + ya2) / 2)
-    marks = [((xs[1], y + h), 1), ((xs[2], y + h), 1), ((xs[3], y + h), 2), (m3, 3)]
-    if not spec["below"]:
-        for (mx, my), n in marks:
-            grey_marker(k, mx, my, n)
+    if not spec["below"]:                       # Fig. 3 ends at the frame, without markers
         save(k, spec["file"])
         return
+    m3 = (lx - max(k.width(l1, TEXT), k.width(l2, TEXT)) / 2 - 22, (ya1 + ya2) / 2)
 
     # below the frame, the label-free configuration (contribution 4) repeats the run for every
     # candidate configuration and keeps one. The text gives no protocol numbers (Section 4.3 of the
@@ -244,7 +235,8 @@ def draw(spec) -> None:
     ax.text(W / 2, 37 - LINE / 2, gl2, ha="center", va="center", fontsize=TEXT, color=INK)
     k.arrow([(gc, gy0 - 2), (gc, 70)])
 
-    for (mx, my), n in marks + [((tx - 22, 105), 4), (((W - gw) / 2, 70), 5)]:
+    for (mx, my), n in [((xs[1], y + h), 1), ((xs[2], y + h), 1), ((xs[3], y + h), 2), (m3, 3),
+                        ((tx - 22, 105), 4), (((W - gw) / 2, 70), 5)]:
         k.marker(mx, my, n)
     save(k, spec["file"])
 
