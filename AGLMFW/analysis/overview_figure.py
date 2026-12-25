@@ -1,4 +1,4 @@
-"""Overview figure of the manuscript (Fig. 2): the AGLMFW method, with its five contributions marked.
+"""Overview figure of the manuscript (Fig. 4): the AGLMFW method, with its five contributions marked.
 
 Inside the dashed frame is one run of Algorithm 3.1, for one weighting rule, one value of lambda and
 one seed: views, per-view graphs fitted to row-normalised targets (contribution 1), view losses

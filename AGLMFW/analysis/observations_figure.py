@@ -2,7 +2,7 @@
 weights, self-weighted rules and deep or contrastive models set the influence of each view.
 
 Each panel shows three informative views (1 to 3) and a pure-noise view (hatched), as in the
-overview figure (Fig. 2). (a) Equal or fixed weights give every view the same share, the noise view
+overview figure (Fig. 4). (a) Equal or fixed weights give every view the same share, the noise view
 included; any protection must come from other parts of the model. (b) A self-weighted rule makes a
 view's weight inversely proportional to its loss, so a noise view with a small loss gets the
 largest weight; with the loss transcribed from AGLMF, the entropy, quadratic and Hedge rules did
