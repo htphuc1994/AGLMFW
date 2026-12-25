@@ -1,6 +1,7 @@
-"""Overview figure of the manuscript (Fig. 4): the AGLMFW method, with its five contributions marked.
+"""Figs. 3 and 4 of the manuscript: AGLMF, and the AGLMFW method with its five contributions marked,
+drawn in one layout so that a reader can compare them box by box.
 
-Inside the dashed frame is one run of Algorithm 3.1, for one weighting rule, one value of lambda and
+Fig. 4. Inside the dashed frame is one run of Algorithm 3.1, for one weighting rule, one value of lambda and
 one seed: views, per-view graphs fitted to row-normalised targets (contribution 1), view losses
 scaled by the graph energies (contribution 1), weights from the regularised problem
 (contribution 2), the consensus embedding and the labels. The loop returns through the update of
@@ -13,12 +14,20 @@ practical guidance (contribution 5). Small bars in the losses and weights boxes 
 one weight per view; the hatched view, loss and weight belong to a view of pure noise, which has a
 large loss and gets a small weight. The figure holds no data.
 
-Drawn at its printed size (the 5-inch text width), so the lettering prints at 7 to 7.5 pt, with
+Fig. 3 draws AGLMF (Section 2.3) in the same boxes, at the same places, and stops at the dashed
+frame, since AGLMF has no label-free configuration: graphs fitted to S_v, the factorisation
+residuals r_v, the inverse-residual weights w_v, the consensus, the labels and the loop through
+the embeddings. Hollow grey markers (1) to (3) stand where Fig. 4 has its red ones, at the parts
+that AGLMFW changes. Its bars sketch residuals that are about equal, so the noise view keeps about
+its share of the weight (0.91 times in Table 10). This figure holds no data either.
+
+Drawn at the printed size (the 5-inch text width), so the lettering prints at 7 to 7.5 pt, with
 black text on white and the accent colour of the other figures (matplotlib's "hot" map). Every box
-is sized from its measured text.
+is as wide as the wider of its two texts, AGLMF's and AGLMFW's, measured.
 
 Usage (from the AGLMFW folder):  python3 analysis/overview_figure.py
-Output: results_rev1/analysis/overview/overview.pdf (copied into the manuscript by make_tables.py)
+Output: results_rev1/analysis/overview/overview.pdf (Fig. 4) and aglmf_overview.pdf (Fig. 3),
+copied into the manuscript by make_tables.py
 """
 from pathlib import Path
 
@@ -38,7 +47,7 @@ EDGE, INK, SUB = "0.35", "0.0", "0.25"          # outlines, titles, secondary te
 TITLE, TEXT = 7.5, 7.0                          # points, at the printed size
 ROUND = "round,pad=0,rounding_size=9"
 W, H = 1000, 522                                # drawing units; 1 unit = 0.005 inch
-PAD, LINE, GAP = 13, 23, 30                     # inner margin, line pitch, gap between boxes
+PAD, LINE, GAP = 13, 23, 26                     # inner margin, line pitch, gap between boxes
 
 
 class Sketch:
@@ -91,17 +100,62 @@ class Sketch:
                      color=INK, zorder=6)
 
 
-def main() -> None:
+# The two figures share one layout: Fig. 4 draws AGLMFW, Fig. 3 draws AGLMF in the same boxes, so
+# that a reader can compare them box by box. Fig. 3 stops at the dashed frame (AGLMF has no
+# label-free configuration) and marks with grey markers the places where AGLMFW changes the method.
+AGLMFW = {
+    "row": [("Views", []),
+            ("Graphs $M^{(v)}$", ["fitted to $A^{(v)}$,", "rows sum to 1"]),
+            ("View losses", [r"$\ell_v=\mathcal{L}^{(v)}/\,(c_v\, s)$"]),
+            (r"Weights $\alpha$", [r"$\min\ \Sigma_v\, \alpha^{(v)}\ell_v+\gamma R(\alpha)$"]),
+            ("Consensus $H$", ["view $v$ counts", r"$\propto \alpha^{(v)}/\,c_v$"])],
+    "frame": r"one run: one rule, one value of $\lambda$, one seed",
+    # small bars per view, as in the Views box: losses (the noise view's is largest) and weights
+    # (the noise view's is smallest)
+    "losses": [10, 12, 14, 27], "weights": [29, 22, 17, 4],
+    "loop": (r"repeat the four updates of $M^{(v)}$, $\alpha$, $H$ and $F^{(v)}$",
+             "for the regularised rules and uniform weights, $J$ never rises"),
+    "below": True, "grey": False, "file": "overview.pdf",
+}
+AGLMF = {
+    "row": [("Views", []),
+            ("Graphs $M^{(v)}$", ["fitted to $S^{(v)}$,", "rows sum to 1"]),
+            (r"Residuals $r_v$", [r"$\|M^{(v)}-HF^{(v)\top}\|_F$"]),
+            (r"Weights $w_v$", [r"$w_v\propto 1/\,r_v$"]),
+            ("Consensus $H$", ["view $v$ counts", r"$\propto w_v$"])],
+    "frame": r"one run: one value of $\lambda$, one seed",
+    # residuals about equal, the noise view's slightly larger, so the inverse-residual weights give the
+    # noise view about its share (0.91 times in Table 10 of the manuscript); a sketch, not data
+    "losses": [14, 13, 15, 16], "weights": [27, 29, 25, 24],
+    # AGLMF alternates three updates (H, F, M) and then sets w from the residuals: in its code the
+    # cycle is H, F, M, w, the order of the loop drawn here; "four updates" belongs to Algorithm 3.1
+    "loop": (r"repeat the updates of $M^{(v)}$, $w$, $H$ and $F^{(v)}$",
+             "the inverse-residual weights carry no descent guarantee"),
+    "below": False, "grey": True, "file": "aglmf_overview.pdf",
+}
+CROP = 142                                      # Fig. 3 keeps only the part above this height
+
+
+def grey_marker(k, x, y, n):
+    """A hollow grey marker: where AGLMFW changes AGLMF (the red markers of Fig. 4)."""
+    k.ax.add_patch(Circle((x, y), 12, fc="white", ec="0.6", lw=1.1, zorder=5))
+    k.ax.text(x, y - 0.5, str(n), ha="center", va="center", fontsize=TEXT, fontweight="bold", color="0.45",
+              zorder=6)
+
+
+def draw(spec) -> None:
     k = Sketch()
     ax = k.ax
+    if not spec["below"]:                       # Fig. 3: the same coordinates, cropped below the frame
+        k.fig.set_size_inches(W / 200, (H - CROP) / 200)
+        ax.set_ylim(CROP, H)
+        k.renderer = FigureCanvasAgg(k.fig).get_renderer()
 
-    # one run, left to right; the boxes are as wide as their text
-    row = [("Views", []),
-           ("Graphs $M^{(v)}$", ["fitted to $A^{(v)}$,", "rows sum to 1"]),
-           ("View losses", [r"$\ell_v=\mathcal{L}^{(v)}/\,(c_v\, s)$"]),
-           (r"Weights $\alpha$", [r"$\min\ \Sigma_v\, \alpha^{(v)}\ell_v+\gamma R(\alpha)$"]),
-           ("Consensus $H$", ["view $v$ counts", r"$\propto \alpha^{(v)}/\,c_v$"])]
-    widths = [max(k.box_width(t, ls), 74) for t, ls in row]
+    # one run, left to right; each box is as wide as the wider of its two texts, AGLMFW's and AGLMF's,
+    # so that the two figures share their geometry
+    row = spec["row"]
+    widths = [max(k.box_width(t, ls), k.box_width(t2, ls2), 74)
+              for (t, ls), (t2, ls2) in zip(AGLMFW["row"], AGLMF["row"])]
     x0 = (W - sum(widths) - GAP * (len(row) - 1)) / 2
     xs = [x0 + sum(widths[:i]) + GAP * i for i in range(len(row))]
     y, h = 252, 100
@@ -110,7 +164,7 @@ def main() -> None:
     fb = 150                                    # bottom of the frame
     ax.add_patch(FancyBboxPatch((6, fb), W - 12, H - 6 - fb, boxstyle="round,pad=0,rounding_size=14",
                                 fc="none", ec="0.45", lw=0.8, ls=(0, (4, 3))))
-    ax.text(22, fb + 18, r"one run: one rule, one value of $\lambda$, one seed", ha="left", va="center",
+    ax.text(22, fb + 18, spec["frame"], ha="left", va="center",
             fontsize=TEXT, color=SUB)
 
     for (title, lines), x, w in zip(row, xs, widths):
@@ -125,10 +179,9 @@ def main() -> None:
                                        hatch="//////" if noise else None))
         else:
             k.box(x, y, w, h, title, lines)
-    # small bars per view, as in the Views box: losses (the noise view's is largest) and weights
-    # (the noise view's is smallest)
-    k.bars(xs[2] + widths[2] / 2, y + 11, [10, 12, 14, 27], "0.72")
-    k.bars(xs[3] + widths[3] / 2, y + 11, [29, 22, 17, 4], "0.42")
+    # small bars per view, as in the Views box: losses (or residuals) and weights
+    k.bars(xs[2] + widths[2] / 2, y + 11, spec["losses"], "0.72")
+    k.bars(xs[3] + widths[3] / 2, y + 11, spec["weights"], "0.42")
     for i in range(len(row) - 1):
         k.arrow([(xs[i] + widths[i], y + h / 2), (xs[i + 1], y + h / 2)])
 
@@ -149,13 +202,19 @@ def main() -> None:
     k.arrow([(cx, y + h), (cx, yl), (fx + fw, yl)], color=ACCENT, lw=1.0)
     k.arrow([(fx, yl), (gx, yl), (gx, y + h)], color=ACCENT, lw=1.0)
     lx = (gx + cx) / 2
-    l1 = r"repeat the four updates of $M^{(v)}$, $\alpha$, $H$ and $F^{(v)}$"
-    l2 = "for the regularised rules and uniform weights, $J$ never rises"
+    l1, l2 = spec["loop"]
     ya2 = yl + fh / 2 + 20
     ya1 = ya2 + 24
     ax.text(lx, ya1, l1, ha="center", va="center", fontsize=TEXT, color=INK)
     ax.text(lx, ya2, l2, ha="center", va="center", fontsize=TEXT, color=INK)
-    m3 = (lx - max(k.width(l1, TEXT), k.width(l2, TEXT)) / 2 - 22, (ya1 + ya2) / 2)
+    # marker 3 sits left of the wider loop text of the two figures, so it is in the same place in both
+    m3 = (lx - max(k.width(s, TEXT) for s in AGLMFW["loop"] + AGLMF["loop"]) / 2 - 22, (ya1 + ya2) / 2)
+    marks = [((xs[1], y + h), 1), ((xs[2], y + h), 1), ((xs[3], y + h), 2), (m3, 3)]
+    if not spec["below"]:
+        for (mx, my), n in marks:
+            grey_marker(k, mx, my, n)
+        save(k, spec["file"])
+        return
 
     # below the frame, the label-free configuration (contribution 4) repeats the run for every
     # candidate configuration and keeps one. The text gives no protocol numbers (Section 4.3 of the
@@ -185,14 +244,21 @@ def main() -> None:
     ax.text(W / 2, 37 - LINE / 2, gl2, ha="center", va="center", fontsize=TEXT, color=INK)
     k.arrow([(gc, gy0 - 2), (gc, 70)])
 
-    for (mx, my), n in [((xs[1], y + h), 1), ((xs[2], y + h), 1), ((xs[3], y + h), 2), (m3, 3),
-                        ((tx - 22, 105), 4), (((W - gw) / 2, 70), 5)]:
+    for (mx, my), n in marks + [((tx - 22, 105), 4), (((W - gw) / 2, 70), 5)]:
         k.marker(mx, my, n)
+    save(k, spec["file"])
 
+
+def save(k, name) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    k.fig.savefig(OUT / "overview.pdf", metadata=PDF_META)
+    k.fig.savefig(OUT / name, metadata=PDF_META)
     plt.close(k.fig)
-    print("wrote", OUT / "overview.pdf")
+    print("wrote", OUT / name)
+
+
+def main() -> None:
+    draw(AGLMFW)                                # Fig. 4
+    draw(AGLMF)                                 # Fig. 3
 
 
 if __name__ == "__main__":

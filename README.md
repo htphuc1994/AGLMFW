@@ -153,8 +153,8 @@ python3 analysis/stability.py                                   # stability of t
 python3 analysis/select_and_test.py --prefix aloi100            # ALOI-100
 python3 analysis/noise_influence.py                             # noise view's weight in the update of H
 python3 analysis/observations_figure.py                         # the three observations (Fig. 1)
-python3 analysis/pipelines_figure.py                            # spectral clustering and AGLMF (Figs. 2 and 3)
-python3 analysis/overview_figure.py                             # the overview figure (Fig. 4)
+python3 analysis/spectral_figure.py                             # spectral clustering (Fig. 2)
+python3 analysis/overview_figure.py                             # AGLMF and the overview figure (Figs. 3 and 4)
 python3 analysis/make_tables.py --out <manuscript>/tables --figures <manuscript>/figures/rev1
 python3 analysis/supplementary_numbers.py                       # numbers quoted in the text
 ```
@@ -174,9 +174,10 @@ and not in the repository; its output is) and reports the noise view's weight in
 `w_v ~ alpha_v / c_v`, which can differ from its weight `alpha_v`. `make_tables.py` writes every
 results table of the manuscript as a LaTeX fragment from the per-run CSVs and the outputs above,
 and copies the seven figures. `observations_figure.py` draws the first, a sketch of how related
-methods weight their views, `pipelines_figure.py` the second and third, sketches of spectral
-clustering and of AGLMF, and `overview_figure.py` the fourth, a diagram of the method that
-marks where each of the five contributions acts; none of them holds data.
+methods weight their views, `spectral_figure.py` the second, a sketch of spectral clustering,
+and `overview_figure.py` the third and fourth: a diagram of the method that marks where each of
+the five contributions acts, and AGLMF drawn in the same layout, with grey markers where AGLMFW
+changes it, so that the two can be compared box by box; none of them holds data.
 `supplementary_numbers.py` computes the numbers that the text quotes but no table shows: the
 ranks with one configuration fixed in advance, the label-free choice restricted to the rules with
 a descent guarantee, run-time totals, and how often small values of lambda change the partition
