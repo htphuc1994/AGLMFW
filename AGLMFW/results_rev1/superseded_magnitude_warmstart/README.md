@@ -2,9 +2,9 @@
 
 The first revision built the warm start of every view from the k eigenvectors of its normalised
 graph with the largest **absolute** eigenvalues. That is what `svds` returns, and AGLMF's own code
-(`AGLMF_main.m`) uses it. The spectral embedding of Eq. (3) takes the k **largest** eigenvalues
-instead. The two choices differ only where a negative eigenvalue is larger in magnitude than the
-k-th largest eigenvalue. On the revision's data that happens in these views:
+(`AGLMF_main.m`) uses it. The spectral embedding of Eq. (2) of the revised manuscript takes the k
+**largest** eigenvalues instead. The two choices differ only where a negative eigenvalue is larger
+in magnitude than the k-th largest eigenvalue. On the revision's data that happens in these views:
 
 | Data set | View | Negative eigenvalues selected |
 | --- | --- | --- |

@@ -54,16 +54,16 @@ AGLMFW (ncut-selected) minus the original AGLMF, paired over seeds (two-sided Wi
 significant at 0.05: 7 wins, 2 losses, 0 no difference
 
 A. Rules at lambda = 1
-Friedman over 9 datasets, 15 methods: chi2 = 29.68, p = 0.00845; Nemenyi CD = 7.15
+Friedman over 9 datasets, 15 methods: chi2 = 29.78, p = 0.00819; Nemenyi CD = 7.15
   AGLMFW (ncut-selected)               average rank 3.89
   Quadratic (lambda=1)                 average rank 6.11
   Entmax15 (lambda=1)                  average rank 6.44
   Hedge (lambda=1)                     average rank 6.72
-  Dirichlet (lambda=1)                 average rank 7.06
-  Entropy (lambda=1)                   average rank 7.39
+  Dirichlet (lambda=1)                 average rank 6.94
+  Entropy (lambda=1)                   average rank 7.44
   EntropyAdam (lambda=1)               average rank 7.50
   Sparsemax (lambda=1)                 average rank 8.00
-  UCB (lambda=1)                       average rank 8.06
+  UCB (lambda=1)                       average rank 8.11
   InverseResidual (lambda=1)           average rank 8.28
   Tempered (lambda=1)                  average rank 8.28
   Power (lambda=1)                     average rank 8.44
@@ -77,28 +77,28 @@ Holm post-hoc against AGLMFW (ncut-selected) (alpha = 0.05)
   Power (lambda=1)                     rank difference +4.56  p = 0.0307  threshold 0.0045  not significant
   InverseResidual (lambda=1)           rank difference +4.39  p = 0.0374  threshold 0.0050  not significant
   Tempered (lambda=1)                  rank difference +4.39  p = 0.0374  threshold 0.0056  not significant
-  UCB (lambda=1)                       rank difference +4.17  p = 0.0481  threshold 0.0063  not significant
+  UCB (lambda=1)                       rank difference +4.22  p = 0.0452  threshold 0.0063  not significant
   Sparsemax (lambda=1)                 rank difference +4.11  p = 0.0512  threshold 0.0071  not significant
   EntropyAdam (lambda=1)               rank difference +3.61  p = 0.0867  threshold 0.0083  not significant
-  Entropy (lambda=1)                   rank difference +3.50  p = 0.0969  threshold 0.0100  not significant
-  Dirichlet (lambda=1)                 rank difference +3.17  p = 0.133  threshold 0.0125  not significant
+  Entropy (lambda=1)                   rank difference +3.56  p = 0.0917  threshold 0.0100  not significant
+  Dirichlet (lambda=1)                 rank difference +3.06  p = 0.147  threshold 0.0125  not significant
   Hedge (lambda=1)                     rank difference +2.83  p = 0.179  threshold 0.0167  not significant
   Entmax15 (lambda=1)                  rank difference +2.56  p = 0.225  threshold 0.0250  not significant
   Quadratic (lambda=1)                 rank difference +2.22  p = 0.292  threshold 0.0500  not significant
 
 B. Rules with lambda chosen by ncut
-Friedman over 9 datasets, 14 methods: chi2 = 28.16, p = 0.0086; Nemenyi CD = 6.61
+Friedman over 9 datasets, 14 methods: chi2 = 28.19, p = 0.00851; Nemenyi CD = 6.61
   Entropy (ncut lambda)                average rank 5.22
-  Dirichlet (ncut lambda)              average rank 5.39
+  Dirichlet (ncut lambda)              average rank 5.33
   Quadratic (ncut lambda)              average rank 5.44
-  EntropyAdam (ncut lambda)            average rank 6.11
+  EntropyAdam (ncut lambda)            average rank 6.17
   Hedge (ncut lambda)                  average rank 6.22
   Power (ncut lambda)                  average rank 6.44
   Sparsemax (ncut lambda)              average rank 6.94
   Entmax15 (ncut lambda)               average rank 7.39
   InverseResidual (ncut lambda)        average rank 7.56
-  Tempered (ncut lambda)               average rank 8.22
+  Tempered (ncut lambda)               average rank 8.28
   Uniform (ncut lambda)                average rank 8.50
-  UCB (ncut lambda)                    average rank 8.89
+  UCB (ncut lambda)                    average rank 8.83
   AGLMF (original)                     average rank 10.22
   EntropyAdaptive (ncut lambda)        average rank 12.44

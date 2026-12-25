@@ -133,7 +133,8 @@ def table_main(A: Path, out: Path) -> None:
                "chosen; with the noise view the choice is made again, on the data that include it. "
                f"{UP} and {DOWN}: AGLMFW significantly more or less accurate than AGLMF (paired two-sided "
                "Wilcoxon test over the seeds, $p<0.05$, not adjusted for multiple comparisons). Oracle: the best "
-               "configuration in hindsight, an upper bound that uses the labels.")
+               "configuration in hindsight, an upper bound that uses the labels. "
+               f"Wins/ties/losses: data sets with {UP}, without a marker and with {DOWN}.")
     rows = [" & \\multicolumn{4}{c}{Clean data} & \\multicolumn{3}{c}{With the noise view} \\\\",
             "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}",
             "Data set & AGLMF & AGLMFW & Configuration & Oracle & AGLMF & AGLMFW & Configuration \\\\", "\\midrule"]
@@ -224,8 +225,8 @@ def table_ablation(R: Path, A: Path, out: Path) -> None:
                "that the update changes significantly at each $\\lambda$ (paired Wilcoxon test over ten seeds, "
                "$p<0.05$, not adjusted for multiple comparisons, so the counts are descriptive). With the update "
                "off, $\\lambda$ cancels (Section~\\ref{subsec:ablation}), so one set of runs serves every "
-               "$\\lambda$. Bottom: mean ACC for three rules with the update switched off (off), and switched on "
-               "with $\\lambda$ chosen by Ncut (on).")
+               "$\\lambda$. Bottom: mean ACC of the original AGLMF (Table~\\ref{tab:main}), for reference, and of "
+               "three rules with the update switched off (off) and switched on with $\\lambda$ chosen by Ncut (on).")
     top = ["$\\lambda$ & " + " & ".join(str(c[0]) for c in counts) + " \\\\", "\\midrule",
            "Better with the update & " + " & ".join(str(c[1]) for c in counts) + " \\\\",
            "Worse with the update & " + " & ".join(str(c[2]) for c in counts) + " \\\\",
@@ -240,7 +241,7 @@ def table_ablation(R: Path, A: Path, out: Path) -> None:
         bottom.append(f"{label} & " + " & ".join(f3(t.loc[idx, d]) for d in DATASETS)
                       + f" & {f3(t.loc[idx, 'mean'])} \\\\")
     # both panels in one box, so the class's \tbl sets them, and the caption, in the same 8 pt
-    content = "\n".join(["\\begin{tabular}{@{}c@{}}", tabular("lrrrrr", top), "\\\\[8pt]",
+    content = "\n".join(["\\begin{tabular}{@{}c@{}}", tabular("lrrrrr", top), "\\\\ \\noalign{\\vskip 8pt}",
                          tabular("l" + "r" * (len(DATASETS) + 1), bottom), "\\end{tabular}"])
     write(out, "tab_ablation.tex", tbl(caption, "tab:ablation", content))
 
@@ -438,8 +439,9 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
     for i, c in enumerate(sorted(others, key=lambda c: pval[c])):
         rejecting = rejecting and pval[c] <= 0.05 / (len(others) - i)
         holm[c] = rejecting
-    caption = ("Mean ACC over ten seeds on clean data of the compared methods, each with its authors' default "
-               "setting, and of AGLMFW configured without labels. Co-reg.: co-regularised clustering. "
+    caption = ("Mean ACC over ten seeds on clean data of the compared methods, each with the setting of "
+               "Section~\\ref{subsec:baselines}, fixed in advance, and of AGLMFW configured without labels. "
+               "Co-reg.: co-regularised clustering. "
                f"{UP}/{DOWN}: significantly more/less accurate than AGLMFW (paired Wilcoxon test over the seeds, "
                "$p<0.05$, not adjusted for multiple comparisons); the best result per data set is in bold. Last column: average rank of the Friedman test "
                f"($\\chi^2={chi2:.1f}$, $p" + (f"={p:.2g}" if p >= 0.001 else "<0.001") + f"$, Nemenyi critical "
@@ -470,7 +472,7 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
     # appendix: ACC and NMI with their standard deviations
     caption = ("ACC and NMI of the compared methods on clean data: mean over ten seeds, with the standard "
                "deviation below it. Co-reg.: co-regularised clustering. "
-               "GMC, MVGL and LMVSC are deterministic, so their standard deviation is zero.")
+               "GMC and MVGL are deterministic and LMVSC fixes its seed, so their standard deviation is zero.")
     lines = ["Method & Metric & " + " & ".join(DS_NAME[d] for d in DATASETS) + " \\\\", "\\midrule"]
     for m in methods:
         for met in ["ACC", "NMI"]:
@@ -558,7 +560,7 @@ def table_aglmf_eq(R: Path, A: Path, out: Path) -> None:
     for k, name in zip("aew", ["AGLMF", "AGLMF-eq", "AGLMFW"]):
         bottom.append(f"{name} & " + " & ".join(num(100 * (t[('clean', ds)][k] - t[('noise', ds)][k])) for ds in DATASETS)
                       + f" & {num(100 * (mean[('clean', k)] - mean[('noise', k)]))} \\\\")
-    content = "\n".join(["\\begin{tabular}{@{}c@{}}", tabular("l" + "c" * 6, top, "3pt"), "\\\\[8pt]",
+    content = "\n".join(["\\begin{tabular}{@{}c@{}}", tabular("l" + "c" * 6, top, "3pt"), "\\\\ \\noalign{\\vskip 8pt}",
                          tabular("l" + "r" * (len(DATASETS) + 1), bottom, "3pt"), "\\end{tabular}"])
     write(out, "tab_aglmf_eq.tex", tbl(caption, "tab:aglmf_eq", content))
 

@@ -7,15 +7,16 @@ function run_baselines(cfg)
 %     methods    cell of method names, each with an adapter baselines/adapt_<name>.m [required]
 %     seeds      random seeds [1:10]; the seed is set before each run (k-means and other random
 %                initialisations)
-%     params     struct of per-method parameter structs, e.g. params.AMGL = struct(...) [authors'
-%                defaults, set in each adapter]
+%     params     struct of per-method parameter structs, e.g. params.AMGL = struct(...) [the
+%                settings fixed in each adapter: the authors' defaults where they exist]
 %     tag        experiment label [baselines]
 %     outDir     output folder [<this folder>/results_rev1]
 %
 %   Adapter contract (baselines/adapt_<name>.m):
 %     [labels, info] = adapt_<name>(fea, k, seed, params)
-%   fea is a 1-by-V cell of n-by-d_v feature matrices as loaded (each adapter applies the
-%   preprocessing of the authors' own demo code), k the number of clusters. info may carry
+%   fea is a 1-by-V cell of n-by-d_v feature matrices as loaded (each adapter applies AGLMF's
+%   per-sample standardisation, NormalizeData, except GMC, which applies its own), k the number of
+%   clusters. info may carry
 %   .weights (learned view weights), .iters and .params (the parameters used, for the CSV).
 %   The third-party code is not part of this repository: baselines/fetch_baselines.sh downloads
 %   it from the authors' repositories into ../baselines_src/.

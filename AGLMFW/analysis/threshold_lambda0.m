@@ -1,8 +1,8 @@
 function threshold_lambda0()
-%THRESHOLD_LAMBDA0 The threshold lambda_0 of Proposition 3.4, measured at convergence (Remark 3.3(iii)).
+%THRESHOLD_LAMBDA0 The threshold lambda_0 of Proposition 3.4, measured at the last iterate (Remark 3.3(iii)).
 %   For each of the nine data sets and each of the 13 weighting rules, runs AGLMFW at lambda = 1
 %   with seed 1, on the cached graphs and warm starts of the main experiment, with the defaults of
-%   AGLMFW.m. At convergence it takes, for every view v, B = A_v - H F_v' (A_v the row-normalised
+%   AGLMFW.m. At the last iterate it takes, for every view v, B = A_v - H F_v' (A_v the row-normalised
 %   target, zero diagonal), the range rho_i of B over the edges of each row i, and
 %   lambda_0^(v) = 1 / max_i rho_i.
 %   Writes results_rev1/analysis/threshold/lambda0.csv (one row per data set, rule and view) and
@@ -53,7 +53,7 @@ for di = 1:numel(datasets)
 end
 fclose(fid);
 rep = fopen(fullfile(out, 'report.txt'), 'w');
-fprintf(rep, ['lambda_0^(v) = 1 / max_i rho_i at convergence of AGLMFW, lambda = %g, seed %d, the 13 rules, ' ...
+fprintf(rep, ['lambda_0^(v) = 1 / max_i rho_i at the last iterate of AGLMFW, lambda = %g, seed %d, the 13 rules, ' ...
               'the nine data sets, every view (%d values): between %.2f and %.2f; below 1 in %d of them.\n'], ...
         lambda, seed, numel(allL0), min(allL0), max(allL0), sum(allL0 < 1));
 fprintf(rep, 'smallest lambda_0 per data set (over rules and views):');

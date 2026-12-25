@@ -87,18 +87,18 @@ Holm post-hoc against AGLMFW (ncut-selected) (alpha = 0.05)
   Entmax15 (lambda=1)                  rank difference +1.56  p = 0.461  threshold 0.0500  not significant
 
 B. Rules with lambda chosen by ncut
-Friedman over 9 datasets, 14 methods: chi2 = 39.38, p = 0.000174; Nemenyi CD = 6.61
-  Tempered (ncut lambda)               average rank 5.39
+Friedman over 9 datasets, 14 methods: chi2 = 39.56, p = 0.000163; Nemenyi CD = 6.61
+  Tempered (ncut lambda)               average rank 5.22
   InverseResidual (ncut lambda)        average rank 5.44
-  Entropy (ncut lambda)                average rank 5.67
   Uniform (ncut lambda)                average rank 5.67
+  Entropy (ncut lambda)                average rank 5.78
   Dirichlet (ncut lambda)              average rank 5.94
   UCB (ncut lambda)                    average rank 6.06
   Entmax15 (ncut lambda)               average rank 6.44
-  EntropyAdam (ncut lambda)            average rank 6.56
+  EntropyAdam (ncut lambda)            average rank 6.61
   Hedge (ncut lambda)                  average rank 7.33
   Quadratic (ncut lambda)              average rank 7.61
   Sparsemax (ncut lambda)              average rank 8.78
   AGLMF (original)                     average rank 9.56
-  EntropyAdaptive (ncut lambda)        average rank 12.00
-  Power (ncut lambda)                  average rank 12.56
+  EntropyAdaptive (ncut lambda)        average rank 12.06
+  Power (ncut lambda)                  average rank 12.50

@@ -119,7 +119,7 @@ all reported times are wall-clock times.
 | `run_aloi100.sh` | revised model on ALOI-100 with sparse graphs: the seven main-text rules, lambda in {1, 3, 10}, 10 seeds (`aloi100_<rule>`) |
 | `run_aglmf_noise.sh`, `run_aglmf_noise_large.sh` | original AGLMF with the noise view (`aglmfnoise_`) |
 | `run_temperature_sweep.sh` | revised model at lambda = 1, temperature of Entropy, Quadratic, Entmax15 and Hedge over {0.01, ..., 3}, clean and with the noise view (`tsens_v3_`, `tsens_noise_v3_`) |
-| `run_baselines_all.sh` | the compared methods that run in Octave: AMGL, AWP, co-regularised and co-training spectral clustering and AASC with seeds 1-10; GMC, MVGL and LMVSC once, as they are deterministic (`base_<method>`) |
+| `run_baselines_all.sh` | the compared methods that run in Octave: AMGL, AWP, co-regularised and co-training spectral clustering and AASC with seeds 1-10; GMC and MVGL once, as they are deterministic, and LMVSC once, as its code fixes its random seed (`base_<method>`) |
 | `run_mflvc_all.sh`, `run_mflvc_large.sh` | MFLVC in Python on the CPU, then scored by `baselines/score_labels.m` with the same metrics code (`base_MFLVC_<part>`) |
 | `rerun_round2.sh` | after the switch of the warm start to the k largest eigenvalues: every experiment of the affected settings again (clean NGs and ORL; 3sources, COIL20, NGs, NUS, ORL and Yale with the noise view), AWP on NGs and ORL, the cap-300 check (`cap300_<ds>`), and AGLMF-eq on all nine data sets (`aglmfeq_<ds>`, `aglmfeqnoise_<ds>`) |
 
@@ -128,9 +128,11 @@ run, so `run_aglmf_noise_large.sh` runs at most four such processes at a time.
 
 **Compared methods.** Their code is not redistributed here, because most of it carries no
 licence. `bash baselines/fetch_baselines.sh` downloads it from the authors' repositories into
-`baselines_src/` at the repository root. Each method has an adapter, `baselines/adapt_<name>.m`,
-that applies the preprocessing of its authors' demo code, and `baselines/shims/` supplies four
-MATLAB functions that Octave lacks. `run_baselines.m` writes the same CSV format as
+`baselines_src/` at the repository root. Each method that runs in Octave has an adapter,
+`baselines/adapt_<name>.m`, that applies AGLMF's per-sample standardisation (GMC applies its own)
+and the method's settings; MFLVC runs in Python (`baselines/run_mflvc.py`) on min-max scaled
+views, as in its authors' data loaders. `baselines/shims/` supplies four MATLAB functions that
+Octave lacks. `run_baselines.m` writes the same CSV format as
 `run_experiments.m`, so the analysis scripts read both:
 
 ```matlab
@@ -223,11 +225,16 @@ Other options:
 | `maxIter`, `tol`, `epsIRLS` | 100, 1e-6, 1e-6 | stopping rule and l1 smoothing |
 | `legacy` | false | the originally submitted implementation |
 
-For the variational rules the joint objective `info.obj` is non-increasing with every combination
-of these options. With the default (row-normalised) target, the graph update leaves the input
-graph unchanged until lambda exceeds a data-dependent threshold (about 1 to 2.6 on the nine
-datasets), so every lambda <= 1 gives the same result. `info.model` reports the target, smoothing
-and view scaling used.
+With `legacy = false`, the joint objective `info.obj` did not rise in any recorded trace of uniform
+weights and the `Entropy`, `Quadratic`, `Sparsemax` and `Entmax15` rules, in every model version
+and with the graphs fixed; the manuscript's descent guarantee covers these rules and assumes exact
+block updates. `legacy = true` has no such guarantee, and its objective can rise. With the default
+(row-normalised) target, the graph update barely moves the input graph until lambda exceeds a
+data-dependent threshold (1.00 to 2.55 on the nine datasets, measured at the last iterate). For
+the seven rules of the manuscript's main text, the runs at lambda = 0.01 and 0.1 (1,260 in all)
+gave the same partitions as at lambda = 1; switching the update off at lambda = 1 changed 3 of
+the 1,170 partitions of the 13 rules (on NUS). `info.model` reports the target, smoothing and view
+scaling used.
 
 ## Determinism and seeds
 

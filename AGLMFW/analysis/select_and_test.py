@@ -164,7 +164,19 @@ def agreement(g: pd.DataFrame, crit: str) -> float:
     return float(stats.spearmanr(score, ok["ACC_mean"]).correlation)
 
 
+RANK_DECIMALS = 5
+
+
+def tie_aware(table: pd.DataFrame) -> pd.DataFrame:
+    """Accuracies rounded to RANK_DECIMALS before ranking. Each run's ACC is a count of correct
+    samples divided by n, stored with six decimals, so two methods with the same total count can
+    still differ in the seventh decimal of their mean; rounding lets them share an average rank, as
+    they do when the ranks are recomputed from a printed table. Six decimals still split one pair."""
+    return table.round(RANK_DECIMALS)
+
+
 def friedman_nemenyi(table: pd.DataFrame, alpha: float = 0.05):
+    table = tie_aware(table)
     n_data, k = table.shape
     ranks = table.rank(axis=1, ascending=False)
     avg = ranks.mean().sort_values()
@@ -178,7 +190,7 @@ def holm_vs_control(table: pd.DataFrame, control: str, alpha: float = 0.05) -> l
     """Friedman post-hoc test of every method against one control: z test on the average ranks with
     Holm's step-down correction (Demsar 2006, Sec. 3.2.2), more powerful than all-pairs Nemenyi."""
     n_data, k = table.shape
-    avg = table.rank(axis=1, ascending=False).mean()
+    avg = tie_aware(table).rank(axis=1, ascending=False).mean()
     se = math.sqrt(k * (k + 1) / (6.0 * n_data))
     others = [c for c in table.columns if c != control]
     pval = {c: float(2 * stats.norm.sf(abs(avg[c] - avg[control]) / se)) for c in others}

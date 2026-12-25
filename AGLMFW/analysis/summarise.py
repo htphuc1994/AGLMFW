@@ -69,7 +69,7 @@ def lambda_plot(summ: pd.DataFrame, out: Path) -> None:
 def friedman_nemenyi(summ: pd.DataFrame, lam: float, out: Path, alpha: float = 0.05) -> str:
     sub = summ[(summ["lambda"] == lam) | (summ["method_rule"] == "AGLMF (original)")]
     table = sub.pivot_table(index="dataset", columns="method_rule", values="ACC_mean")
-    table = table.dropna(axis=1)
+    table = table.dropna(axis=1).round(5)    # equal hit counts share a rank (select_and_test.tie_aware)
     n_data, k = table.shape
     ranks = table.rank(axis=1, ascending=False)            # rank 1 = best ACC
     avg = ranks.mean().sort_values()

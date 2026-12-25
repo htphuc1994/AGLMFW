@@ -1,2 +1,2 @@
-lambda_0^(v) = 1 / max_i rho_i at convergence of AGLMFW, lambda = 1, seed 1, the 13 rules, the nine data sets, every view (442 values): between 1.00 and 2.55; below 1 in 0 of them.
+lambda_0^(v) = 1 / max_i rho_i at the last iterate of AGLMFW, lambda = 1, seed 1, the 13 rules, the nine data sets, every view (442 values): between 1.00 and 2.55; below 1 in 0 of them.
 smallest lambda_0 per data set (over rules and views): 3sources 1.13 BRCA 1.26 CESC 1.80 COIL20 1.66 NGs 1.00 NUS 1.27 ORL 1.34 Scene 1.14 Yale 1.56
