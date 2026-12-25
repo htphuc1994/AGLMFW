@@ -11,7 +11,8 @@ outputs of the other analysis scripts (results_rev1/analysis/*), which must be r
     python3 analysis/stability.py                             # needs the labels_*.csv files
     python3 analysis/select_and_test.py --prefix aloi100      # after run_aloi100.sh
     python3 analysis/noise_influence.py                       # the noise view's weight in the update of H
-    python3 analysis/overview_figure.py                       # the overview figure (Fig. 1); it holds no data
+    python3 analysis/observations_figure.py                   # the three observations (Fig. 1); no data
+    python3 analysis/overview_figure.py                       # the overview figure (Fig. 2); it holds no data
     python3 analysis/make_tables.py --out <manuscript>/tables --figures <manuscript>/figures/rev1
     python3 analysis/supplementary_numbers.py                 # numbers quoted in the text
 
@@ -487,8 +488,10 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
 
 def copy_figures(A: Path, figs: Path) -> None:
     figs.mkdir(parents=True, exist_ok=True)
-    # only the figures the manuscript includes (Figs. 1-4; Fig. 1 is drawn by overview_figure.py)
-    for src, dst in [("overview/overview.pdf", "overview.pdf"),
+    # only the figures the manuscript includes (Figs. 1-5; Figs. 1 and 2 are drawn by
+    # observations_figure.py and overview_figure.py)
+    for src, dst in [("observations/observations.pdf", "observations.pdf"),
+                     ("overview/overview.pdf", "overview.pdf"),
                      ("temperature_v3/accuracy_vs_sharpness.pdf", "accuracy_vs_sharpness.pdf"),
                      ("convergence_v3/objective_traces.pdf", "objective_traces.pdf"),
                      ("convergence_v3/weight_trajectories_noise.pdf", "weight_trajectories_noise.pdf")]:
