@@ -5,14 +5,14 @@ Fig. 4. Inside the dashed frame is one run of Algorithm 3.1, for one weighting r
 one seed: views, per-view graphs fitted to row-normalised targets (contribution 1), view losses
 scaled by the graph energies (contribution 1), weights from the regularised problem
 (contribution 2), the consensus embedding and the labels. The loop returns through the update of
-the embeddings F_v (orthogonal Procrustes), so it passes the four updates of Algorithm 3.1 in their
-order (graphs, weights, consensus, embeddings); its label states the descent guarantee with its
+the embeddings F_v (orthogonal Procrustes), so it passes the four updates of Algorithm 3.1 in the
+same cyclic order (the algorithm starts the cycle at the consensus); its label states the descent guarantee with its
 scope, the regularised rules and uniform weights (contribution 3). Below the frame, the label-free
 configuration of Algorithm 3.2 repeats the run over the rules, values of lambda and seeds and keeps
 the configuration with the smallest Ncut (contribution 4); the results give the
 practical guidance (contribution 5). Small bars in the losses and weights boxes sketch one loss and
 one weight per view; the hatched view, loss and weight belong to a view of pure noise, which has a
-large loss and gets a small weight. The figure holds no data.
+large loss and gets less than its uniform share of the weight. The figure holds no data.
 
 Fig. 3 draws AGLMF (Section 2.3) in the same boxes, at the same places, and stops at the dashed
 frame, since AGLMF has no label-free configuration: graphs fitted to S_v, the factorisation
@@ -20,7 +20,8 @@ residuals r_v, the inverse-residual weights w_v, the consensus, the labels and t
 the embeddings. It carries no markers: Fig. 3 comes first in the paper and describes AGLMF
 alone, and the caption of Fig. 4 names the parts that AGLMFW changes, at its markers (1) to (3).
 The bars of Fig. 3 sketch residuals that are about equal, so the noise view keeps about its share
-of the weight (0.91 times in Table 10). This figure holds no data either.
+of the weight (0.91 of it on average over the nine data sets in Table 10; more than its share on
+3Sources and NGs, 1.01 and 1.06). This figure holds no data either.
 
 Drawn at the printed size (the 5-inch text width), so the lettering prints at 7 to 7.5 pt, with
 black text on white and the accent colour of the other figures (matplotlib's "hot" map). Every box
@@ -227,8 +228,8 @@ def draw(spec) -> None:
     k.arrow([(gc, fb), (gc, gy0 + 5 * (s + g) - g + 2)])
 
     # practical guidance from the results (contribution 5)
-    gl1 = "practical guidance (on these data sets):"
-    gl2 = "sharpness matters more than the regulariser; the temperature is easy to set"
+    gl1 = r"practical guidance (on these data sets, at $\lambda=1$):"
+    gl2 = "sharpness matters more than the regulariser; a wide range of temperatures works"
     gw = max(k.width(gl1, TEXT), k.width(gl2, TEXT)) + 2 * PAD
     k.ax.add_patch(FancyBboxPatch(((W - gw) / 2, 4), gw, 66, boxstyle=ROUND, fc="white", ec=EDGE, lw=0.7))
     ax.text(W / 2, 37 + LINE / 2, gl1, ha="center", va="center", fontsize=TEXT, color=INK)
@@ -236,7 +237,7 @@ def draw(spec) -> None:
     k.arrow([(gc, gy0 - 2), (gc, 70)])
 
     for (mx, my), n in [((xs[1], y + h), 1), ((xs[2], y + h), 1), ((xs[3], y + h), 2), (m3, 3),
-                        ((tx - 22, 105), 4), (((W - gw) / 2, 70), 5)]:
+                        ((tx - 22, 105), 4), (((W - gw) / 2, 37), 5)]:
         k.marker(mx, my, n)
     save(k, spec["file"])
 

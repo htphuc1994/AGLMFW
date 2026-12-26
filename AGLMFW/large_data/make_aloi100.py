@@ -1,7 +1,7 @@
 """Build ALOI100.mat, the large-scale multi-view test set for the revision (reviewer comment R11.3).
 
 Source: ELKI multi-view feature files for the Amsterdam Library of Object Images (ALOI),
-Zenodo record 10.5281/zenodo.6355684 (CC BY 4.0). Download the five files below into one folder:
+Zenodo record 10.5281/zenodo.6355684 (CC BY 4.0). Download the four files below into one folder:
 
     for f in aloi-125d.csv.gz aloi-hsb-4x4x4.csv.gz aloi-haralick-1.csv.gz \
              aloi-colorsim77.arff.gz; do

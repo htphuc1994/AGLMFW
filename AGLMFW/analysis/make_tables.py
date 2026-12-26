@@ -250,10 +250,10 @@ def table_ablation(R: Path, A: Path, out: Path) -> None:
 
 def table_noise(R: Path, out: Path) -> None:
     """Noise-view weight share and ACC lost, lambda = 1, three model versions, from the raw runs; and, for the
-    revised model, the noise view's weight in the update of H (analysis/noise_influence.py)."""
+    corrected model, the noise view's weight in the update of H (analysis/noise_influence.py)."""
     versions = [("Symmetric target", "runs_grid_*.csv", "runs_noise_sym_*.csv"),
                 ("Row-normalised target", "runs_rn_*.csv", "runs_noise_rn_*.csv"),
-                ("Revised model", "runs_v3_*.csv", "runs_noise_v3_*.csv")]
+                ("Corrected model", "runs_v3_*.csv", "runs_noise_v3_*.csv")]
     share, lost = {}, {}
     for name, clean_pat, noise_pat in versions:
         cl = runs(R, clean_pat); no = runs(R, noise_pat)
@@ -275,15 +275,15 @@ def table_noise(R: Path, out: Path) -> None:
     w_share = infl.groupby(["rule", "dataset"])["w_share"].mean().groupby("rule").mean()
     caption = ("A 100-dimensional pure-noise view appended to every data set ($\\lambda=1$, mean over the nine "
                "data sets and ten seeds). Left: the noise view's weight $\\alpha$ as a multiple of its uniform share "
-               "(1 = equal weights), and, for the revised model, its weight $w$ in the update of $H$, "
+               "(1 = equal weights), and, for the corrected model, its weight $w$ in the update of $H$, "
                "$w_v\\propto\\alpha^{(v)}/c_v$ (in the other two models $w=\\alpha$). Right: accuracy lost to the "
                "noise view, in points. Symmetric target: the loss of AGLMF transcribed directly; row-normalised "
-               "target: correction (a) only; revised model: corrections (a) to (c) of "
+               "target: correction (a) only; corrected model: corrections (a) to (c) of "
                "Section~\\ref{subsec:variational}.")
     rows = [" & \\multicolumn{4}{c}{Noise-view weight / uniform share} & \\multicolumn{3}{c}{ACC lost (points)} \\\\",
             "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}",
             " & \\multicolumn{3}{c}{$\\alpha$} & $w$ & & & \\\\",
-            "Rule & Symmetric & Row-norm. & Revised & Revised & Symmetric & Row-norm. & Revised \\\\", "\\midrule"]
+            "Rule & Symmetric & Row-norm. & Corrected & Corrected & Symmetric & Row-norm. & Corrected \\\\", "\\midrule"]
     for r in MAIN_RULES + OTHER_RULES:
         if r == OTHER_RULES[0]:
             rows.append("\\midrule")

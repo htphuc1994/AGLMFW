@@ -10,8 +10,8 @@ non-negative consensus embedding H (one-step: no k-means).
 
 ## Requirements
 
-- MATLAB R2016b or later, **or** GNU Octave 8 or later (tested with Octave 11.3.0 on macOS,
-  Apple M4 Pro, 48 GB RAM). No toolboxes are needed.
+- GNU Octave 8 or later (tested with Octave 11.3.0 on macOS, Apple M4 Pro, 48 GB RAM). The code
+  is written to run in MATLAB R2016b or later too, but that is untested. No toolboxes are needed.
 - Install Octave on macOS with `brew install octave`.
 - For the statistics, tables and figures in `analysis/`: Python 3 with numpy, scipy, pandas,
   matplotlib and scikit-learn.
@@ -140,7 +140,11 @@ run_baselines(struct('datasets', {{'CESC'}}, 'methods', {{'AMGL', 'GMC'}}, 'seed
                      'tag', 'base_demo'))
 ```
 
-**Analysis** (Python, from the code folder; outputs in `results_rev1/analysis/`):
+**Analysis** (Python, from the code folder; outputs in `results_rev1/analysis/`). Each command reads
+the files `runs_<prefix>_*.csv` (and `labels_<prefix>_*.csv`) of `results_rev1/`, so the stored runs
+are analysed, not the `runs_<tag>.csv` of the examples above; to analyse runs of your own, give them
+tags of the form `<prefix>_<name>` with a prefix that the stored results do not use (for example
+`'tag', 'mine_all'` and then `--prefix mine`):
 
 ```sh
 python3 analysis/select_and_test.py --prefix v3                  # label-free selection, tests
@@ -160,7 +164,10 @@ python3 analysis/supplementary_numbers.py                       # numbers quoted
 ```
 
 `select_and_test.py` chooses each dataset's configuration without labels, by the normalised cut
-of its partitions on the average input graph, and reports paired Wilcoxon tests against the
+of its partitions on the average input graph (it needs the partitions `labels_*.csv` and the graph
+caches `results_rev1/cache/`, which `run_experiments.m` writes but which are not in the repository,
+so on a fresh clone it runs only after the experiments have been repeated; the Ncut values and the
+choices it wrote are in `results_rev1/analysis/`), and reports paired Wilcoxon tests against the
 original AGLMF over seeds and Friedman tests with Nemenyi and Holm post-hoc procedures.
 `temperature_sensitivity.py` reports accuracy, weight entropy and the noise view's weight against
 each rule's temperature, and the accuracy when the temperature is also chosen by the normalised cut.
@@ -304,7 +311,9 @@ and its method in the CSV is `AGLMF-eq`.
 AGLMFW/            code (entry points: run_experiments.m, AGLMFW.m, AGLMF_main.m, run.m)
   funs/            solvers and weighting rules (simplex_rows.m, view_weights.m, ...)
   utils/           data loading and normalisation
-  ClusteringMeasure/  ACC, NMI, purity, F-score, precision, recall, ARI
+  ClusteringMeasure/  ACC, NMI, purity, F-score, precision, recall, ARI (funs/ClusteringMeasure.m and
+                   utils/getFourMetrics.m are legacy files of the original release, with another NMI
+                   normalisation; they produce no reported number)
   tests/           unit and pipeline tests
   analysis/        Python: label-free selection, statistical tests, robustness, ablation, temperature,
                    convergence, stability and the manuscript's tables

@@ -1,7 +1,8 @@
 """Fig. 2 of the manuscript: spectral clustering in two steps (Section 2.2).
 
-Samples, their nearest-neighbour graph W, its normalisation S = D^-1/2 W D^-1/2, the spectral
-embedding F of the k largest eigenvectors, k-means or spectral rotation, and the labels. Three
+Samples, their nearest-neighbour graph W, its normalisation S = D^-1/2 W D^-1/2 (which keeps the
+zero pattern of W), the spectral embedding F (the eigenvectors of the k largest eigenvalues of S),
+k-means or spectral rotation, and the labels, one row per sample throughout. Three
 groups of samples are drawn throughout, with three markers and three greys. The glyphs sketch the
 ideas; the figure holds no data. AGLMF (Fig. 3) is drawn by overview_figure.py, in the layout of
 the overview figure (Fig. 4).
@@ -69,31 +70,34 @@ class Panels(Sketch):
                 self.ax.add_patch(Circle((cx + ox, cy + oy), 19, fc="none", ec="0.35", lw=0.7, ls=(0, (3, 2))))
 
     def heat(self, x0, y0, cell=10, jitter=0, faint=0.14):
-        """A 9 x 9 graph with three diagonal 3 x 3 blocks (zero diagonal) and a few weak links between them."""
+        """A 9 x 9 graph with three diagonal 3 x 3 blocks (zero diagonal) and a few weak links between them.
+
+        The weak links are symmetric and do not depend on the jitter, so W and S share their zero
+        pattern, as D^-1/2 W D^-1/2 does; the jitter and the faint level only change the shades."""
         for i in range(9):
             for j in range(9):
                 if i == j:
                     continue
                 same = i // 3 == j // 3
-                a = 0.85 - 0.25 * ((i + j + jitter) % 3 == 0) if same else (faint if (i * 5 + j * 3 + jitter) % 7 == 0 else 0)
+                a = 0.85 - 0.25 * ((i + j + jitter) % 3 == 0) if same else (faint if (5 * min(i, j) + 3 * max(i, j)) % 7 == 0 else 0)
                 if a:
                     self.ax.add_patch(Rectangle((x0 + j * cell, y0 + (8 - i) * cell), cell - 1.2, cell - 1.2,
                                                 fc="0.25", alpha=a, ec="none", zorder=0.5))
         self.ax.add_patch(Rectangle((x0 - 1, y0 - 1), 9 * cell + 0.8, 9 * cell + 0.8, fc="white", ec=EDGE, lw=0.6,
                                     zorder=0))
 
-    def mat(self, x0, y0, rows=6, cols=3, cw=13, ch=15):
+    def mat(self, x0, y0, rows=9, cols=3, cw=13, ch=10):
         """An n x k embedding: each row is strongest in the column of its group."""
         for i in range(rows):
-            g = i // 2
+            g = i // 3
             for j in range(cols):
                 self.ax.add_patch(Rectangle((x0 + j * cw, y0 + (rows - 1 - i) * ch), cw - 1.5, ch - 1.5,
                                             fc=GROUP[g] if j == g else "0.93", ec="none"))
         self.ax.add_patch(Rectangle((x0 - 1, y0 - 1), cols * cw + 0.5, rows * ch + 0.5, fc="none", ec=EDGE, lw=0.6))
 
     def labels(self, x, y0):
-        for i in range(6):
-            self.ax.add_patch(Rectangle((x - 9, y0 + (5 - i) * 15), 18, 13.5, fc=GROUP[i // 2], ec="none"))
+        for i in range(9):
+            self.ax.add_patch(Rectangle((x - 9, y0 + (8 - i) * 10), 18, 9, fc=GROUP[i // 3], ec="none"))
 
     def arrows(self, y):
         for a, b in zip(X[:-1], X[1:]):
@@ -118,10 +122,10 @@ def spectral() -> None:
     k.arrows(gy)
     ty = gy - 68
     k.label(X[0], ty, "samples")
-    k.label(X[1], ty, "graph W", ["K nearest", "neighbours"])
-    k.label(X[2], ty, "graph S", [r"$D^{-1/2}WD^{-1/2}$", "normalised"])
-    k.label(X[3], ty, "embedding F", ["k largest", "eigenvectors"])
-    k.label(X[4], ty, "k-means", ["or spectral", "rotation"])
+    k.label(X[1], ty, "graph $W$", ["$K$ nearest", "neighbours"])
+    k.label(X[2], ty, "graph $S$", [r"$D^{-1/2}WD^{-1/2}$", "normalised"])
+    k.label(X[3], ty, "embedding $F$", ["top-$k$", "eigenvectors"])
+    k.label(X[4], ty, "$k$-means", ["or spectral", "rotation"])
     k.label(X[5], ty, "labels")
     k.save("spectral_pipeline.pdf")
 

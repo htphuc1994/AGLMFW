@@ -3,10 +3,12 @@ weights, self-weighted rules and deep or contrastive models set the influence of
 
 Each panel shows three informative views (1 to 3) and a pure-noise view (hatched), as in the
 overview figure (Fig. 4). (a) Equal or fixed weights give every view the same share, the noise view
-included; any protection must come from other parts of the model. (b) A self-weighted rule makes a
-view's weight inversely proportional to its loss, so a noise view with a small loss gets the
-largest weight; with the loss transcribed from AGLMF, the entropy, quadratic and Hedge rules did
-this on two of the nine data sets (Section 3.1 of the manuscript). (c) Deep and contrastive models
+included; any protection must come from other parts of the model. (b) A self-weighted rule gives a
+view with a smaller loss a larger weight, so a noise view with a small loss gets the largest weight;
+with the loss transcribed from AGLMF, the entropy, quadratic and Hedge rules gave a pure-noise view up
+to almost all of the weight on two of the nine data sets (Section 3.1 of the manuscript), whereas
+AGLMF's own inverse-residual rule kept it near its uniform share (0.91 of it on average; 1.01 and
+1.06 on those two). (c) Deep and contrastive models
 train their networks by gradient descent; several report convergence curves, but no proof covers
 the whole training. The bars and the curve sketch the ideas; the figure holds no data.
 
@@ -117,20 +119,20 @@ def main() -> None:
     k.row_label(x0, WEIGHT_Y + 32, "weight")
     k.note(x0, ["protection elsewhere:", "error terms, low rank"])
 
-    # (b) the weight is inversely proportional to the loss, so a noise view with a small loss gets
-    # the largest weight (the bars sketch the idea; they are not data)
+    # (b) a smaller loss gives a larger weight (for the sketch, the weight is inversely proportional to
+    # the loss), so a noise view with a small loss gets the largest weight (the bars are not data)
     x0 = X0[1]
     losses = [34, 30, 38, 13]
     inv = [1 / v for v in losses]
     weights = [UNIT * v / sum(inv) for v in inv]
     k.bars(x0, LOSS_Y, losses, "0.72", "0.4")
     k.row_label(x0, LOSS_Y + 21, "loss")
-    k.rule(x0, r"weight $\propto$ 1/loss")
+    k.rule(x0, r"loss $\downarrow$, weight $\uparrow$")
     for dx, wv in zip(COL, weights):
         k.arrow([(x0 + dx, RULE_Y - 2), (x0 + dx, WEIGHT_Y + wv + 6)])
     k.bars(x0, WEIGHT_Y, weights, "0.42", ACCENT)
     k.row_label(x0, WEIGHT_Y + 32, "weight")
-    k.note(x0, ["not tested against", "a noise view"])
+    k.note(x0, ["not tested against", "an added noise view"])
 
     # (c) a network trained by gradient descent; its training loss falls with wiggles, and curves
     # like it are reported without a proof that the whole training converges
@@ -165,9 +167,9 @@ def main() -> None:
             color=ACCENT)
 
     # every line of text must fit its box or its panel
-    for s in [r"weight $1/n_v$ each", r"weight $\propto$ 1/loss"]:
+    for s in [r"weight $1/n_v$ each", r"loss $\downarrow$, weight $\uparrow$"]:
         k.fits(s, TITLE, 254 - 26, bold=True)
-    for s in ["protection elsewhere:", "error terms, low rank", "not tested against", "a noise view"]:
+    for s in ["protection elsewhere:", "error terms, low rank", "not tested against", "an added noise view"]:
         k.fits(s, TEXT, 254 - 26)
     k.fits("no convergence proof", TEXT, 244, bold=True)
 

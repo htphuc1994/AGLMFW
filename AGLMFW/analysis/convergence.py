@@ -46,7 +46,7 @@ RULES = VARIATIONAL + HEURISTIC + ONLINE
 ADAPT_ITERS = 10          # EntropyAdaptive re-targets its temperature during these iterations
 MAX_ITER = 100
 # names as the paper writes them, for the figures
-SHOW = {"Uniform": "Uniform", "Entropy": "Entropy", "Quadratic": r"Squared $\ell_2$", "Entmax15": "Tsallis-1.5",
+SHOW = {"Uniform": "Uniform", "Entropy": "Entropy", "Quadratic": "Quadratic", "Entmax15": "Tsallis-1.5",
         "Hedge": "Hedge"}
 DS_SHOW = {"3sources": "3Sources", "COIL20": "COIL-20"}
 NAME = re.compile(r"^(?P<tag>.+?)_(?P<ds>" + "|".join(DATASETS) + r")_(?P<rule>[A-Za-z0-9]+)"
