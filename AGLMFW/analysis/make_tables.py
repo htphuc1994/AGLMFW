@@ -136,10 +136,10 @@ def table_main(A: Path, out: Path) -> None:
                f"{UP} and {DOWN}: AGLMFW significantly more or less accurate than AGLMF (paired two-sided "
                "Wilcoxon test over the seeds, $p<0.05$, not adjusted for multiple comparisons). Oracle: the best "
                "configuration in hindsight, an upper bound that uses the labels. "
-               f"Wins/ties/losses: data sets with {UP}, without a marker and with {DOWN}.")
+               f"Wins/ties/losses: datasets with {UP}, without a marker and with {DOWN}.")
     rows = [" & \\multicolumn{4}{c}{Clean data} & \\multicolumn{3}{c}{With the noise view} \\\\",
             "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}",
-            "Data set & AGLMF & AGLMFW & Configuration & Oracle & AGLMF & AGLMFW & Configuration \\\\", "\\midrule"]
+            "Dataset & AGLMF & AGLMFW & Configuration & Oracle & AGLMF & AGLMFW & Configuration \\\\", "\\midrule"]
     for ds in DATASETS:
         a, b = c.loc[ds], n.loc[ds]
         rows.append(f"{DS_NAME[ds]} & {stk(a.ag, a.ag_sd)} & {stk(a.w, a.w_sd, mark(a['diff'], a.p))} & "
@@ -172,7 +172,7 @@ def table_metrics(R: Path, A: Path, out: Path) -> None:
     rows = [f" & & \\multicolumn{{{len(mets)}}}{{c}}{{Agreement with the classes}} & "
             "\\multicolumn{3}{c}{Without labels} \\\\",
             f"\\cmidrule(lr){{3-{2 + len(mets)}}}\\cmidrule(lr){{{3 + len(mets)}-{5 + len(mets)}}}",
-            "Data set & Method & " + " & ".join(m for _, m in mets) + " & Seeds & Noise & Views \\\\",
+            "Dataset & Method & " + " & ".join(m for _, m in mets) + " & Seeds & Noise & Views \\\\",
             "\\midrule"]
     for ds in DATASETS:
         rule, lam = sel.loc[ds, "ncut_choice"].split(" lam=")
@@ -223,7 +223,7 @@ def table_ablation(R: Path, A: Path, out: Path) -> None:
                 worse += int(p < 0.05 and d < 0)
         counts.append((lam, better, worse, cells))
     t = pd.read_csv(A / "ablation_v3" / "ablation_table.csv", index_col=0)
-    caption = ("Ablation of the graph update. Top: rule-and-data-set results (13 rules $\\times$ 9 data sets) "
+    caption = ("Ablation of the graph update. Top: rule-and-dataset results (13 rules $\\times$ 9 datasets) "
                "that the update changes significantly at each $\\lambda$ (paired Wilcoxon test over ten seeds, "
                "$p<0.05$, not adjusted for multiple comparisons, so the counts are descriptive). With the update "
                "off, $\\lambda$ cancels (Section~\\ref{subsec:ablation}), so one set of runs serves every "
@@ -273,8 +273,8 @@ def table_noise(R: Path, out: Path) -> None:
     infl = pd.read_csv(R / "analysis" / "noise_influence" / "runs.csv")
     infl = infl[infl["lambda"] == 1]
     w_share = infl.groupby(["rule", "dataset"])["w_share"].mean().groupby("rule").mean()
-    caption = ("A 100-dimensional pure-noise view appended to every data set ($\\lambda=1$, mean over the nine "
-               "data sets and ten seeds). Left: the noise view's weight $\\alpha$ as a multiple of its uniform share "
+    caption = ("A 100-dimensional pure-noise view appended to every dataset ($\\lambda=1$, mean over the nine "
+               "datasets and ten seeds). Left: the noise view's weight $\\alpha$ as a multiple of its uniform share "
                "(1 = equal weights), and, for the corrected model, its weight $w$ in the update of $H$, "
                "$w_v\\propto\\alpha^{(v)}/c_v$ (in the other two models $w=\\alpha$). Right: accuracy lost to the "
                "noise view, in points. Symmetric target: the loss of AGLMF transcribed directly; row-normalised "
@@ -293,7 +293,7 @@ def table_noise(R: Path, out: Path) -> None:
 
 
 def table_temperature(A: Path, out: Path) -> None:
-    """Mean ACC over the nine data sets by temperature, lambda = 1, clean and with the noise view."""
+    """Mean ACC over the nine datasets by temperature, lambda = 1, clean and with the noise view."""
     temps = [0.01, 0.03, 0.1, 0.3, 1.0, 3.0]
     fam = [("Entropy", "Entropy ($\\tau$)"), ("Quadratic", "Squared $\\ell_2$ ($\\gamma$)"),
            ("Entmax15", "Tsallis-1.5 ($\\tau$)"), ("Hedge", "Hedge ($\\eta$)")]
@@ -306,8 +306,8 @@ def table_temperature(A: Path, out: Path) -> None:
         for r, label in fam:
             g = d[d.rule == r].set_index("temp")["mean"]
             rows.append(f"{label} & " + " & ".join(f3(g.get(t, np.nan)) for t in temps) + " \\\\")
-    caption = ("Temperature sensitivity of the three rule families and Hedge ($\\lambda=1$): mean ACC over the nine data "
-               "sets and ten seeds, on clean data and with the noise view. For Hedge the parameter is a learning "
+    caption = ("Temperature sensitivity of the three rule families and Hedge ($\\lambda=1$): mean ACC over the nine datasets "
+               "and ten seeds, on clean data and with the noise view. For Hedge the parameter is a learning "
                f"rate, so larger values give sharper weights. Uniform weights: {f3(uni['Clean data'])} (clean) "
                f"and {f3(uni['With the noise view'])} (noise view).")
     write(out, "tab_temperature.tex", tbl(caption, "tab:temperature", tabular("l" + "r" * len(temps), rows, "3.5pt")))
@@ -375,7 +375,7 @@ def table_ranks(A: Path, out: Path) -> None:
     order = list(res["clean"]["avg"].sort_values().index)
     pf = lambda p: f"={p:.2g}" if p >= 0.001 else "<0.001"
     c, n = res["clean"], res["noise"]
-    caption = ("Average ranks of the Friedman test over the nine data sets (1 = best): the 13 rules at "
+    caption = ("Average ranks of the Friedman test over the nine datasets (1 = best): the 13 rules at "
                "$\\lambda=1$, AGLMFW configured without labels and the original AGLMF. "
                f"Clean data: $\\chi^2={c['chi2']:.1f}$, $p{pf(c['p'])}$; with the noise view: "
                f"$\\chi^2={n['chi2']:.1f}$, $p{pf(n['p'])}$; Nemenyi critical difference {c['cd']:.2f}. "
@@ -445,7 +445,7 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
                "Section~\\ref{subsec:baselines}, fixed in advance, and of AGLMFW configured without labels. "
                "Co-reg.: co-regularised clustering. "
                f"{UP}/{DOWN}: significantly more/less accurate than AGLMFW (paired Wilcoxon test over the seeds, "
-               "$p<0.05$, not adjusted for multiple comparisons); the best result per data set is in bold. Last column: average rank of the Friedman test "
+               "$p<0.05$, not adjusted for multiple comparisons); the best result per dataset is in bold. Last column: average rank of the Friedman test "
                f"($\\chi^2={chi2:.1f}$, $p" + (f"={p:.2g}" if p >= 0.001 else "<0.001") + f"$, Nemenyi critical "
                f"difference {cd:.2f}); $^{{*}}$: significantly worse than AGLMFW after Holm's correction. Standard "
                "deviations and NMI are given in Table~\\ref{tab:baselines_sd}."
@@ -489,22 +489,24 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
 
 def copy_figures(A: Path, figs: Path) -> None:
     figs.mkdir(parents=True, exist_ok=True)
-    # only the figures the manuscript includes (Figs. 1-7; Figs. 1 to 4 are drawn by
-    # observations_figure.py, spectral_figure.py and overview_figure.py)
-    for src, dst in [("observations/observations.pdf", "observations.pdf"),
-                     ("spectral/spectral_pipeline.pdf", "spectral_pipeline.pdf"),
-                     ("overview/aglmf_overview.pdf", "aglmf_overview.pdf"),
-                     ("overview/overview.pdf", "overview.pdf"),
-                     ("temperature_v3/accuracy_vs_sharpness.pdf", "accuracy_vs_sharpness.pdf"),
-                     ("convergence_v3/objective_traces.pdf", "objective_traces.pdf"),
-                     ("convergence_v3/weight_trajectories_noise.pdf", "weight_trajectories_noise.pdf")]:
+    # only the files the manuscript includes (Figs. 1-7; Figs. 1 to 4 are drawn by
+    # observations_figure.py, spectral_figure.py and overview_figure.py). Figs. 1, 5, 6 and 7 come as
+    # one file per panel, set side by side in the manuscript with LaTeX sub-captions.
+    panels = ([(f"observations/observations_{c}.pdf", f"observations_{c}.pdf") for c in "abc"]
+              + [(f"temperature_v3/accuracy_vs_sharpness_{c}.pdf", f"accuracy_vs_sharpness_{c}.pdf") for c in "ab"]
+              + [(f"convergence_v3/objective_traces_{c}.pdf", f"objective_traces_{c}.pdf") for c in "abcd"]
+              + [(f"convergence_v3/weight_trajectories_noise_{c}.pdf", f"weight_trajectories_noise_{c}.pdf")
+                 for c in ("a", "b", "c", "legend")])
+    for src, dst in panels + [("spectral/spectral_pipeline.pdf", "spectral_pipeline.pdf"),
+                              ("overview/aglmf_overview.pdf", "aglmf_overview.pdf"),
+                              ("overview/overview.pdf", "overview.pdf")]:
         if (A / src).exists():
             shutil.copyfile(A / src, figs / dst)
             print("copied", figs / dst)
 
 
 def selected_runs(R: Path, A: Path, prefix: str) -> dict:
-    """Per-seed ACC of AGLMFW configured by the normalised cut, per data set (prefix v3 or noise_v3)."""
+    """Per-seed ACC of AGLMFW configured by the normalised cut, per dataset (prefix v3 or noise_v3)."""
     sel = pd.read_csv(A / prefix / "selection.csv").set_index("dataset")
     w = runs(R, f"runs_{prefix}_*.csv")
     out = {}
@@ -553,7 +555,7 @@ def table_aglmf_eq(R: Path, A: Path, out: Path) -> None:
                "lost to the noise view, in points.")
     top = [" & \\multicolumn{3}{c}{Clean data} & \\multicolumn{3}{c}{With the noise view} \\\\",
            "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
-           "Data set & AGLMF & AGLMF-eq & AGLMFW & AGLMF & AGLMF-eq & AGLMFW \\\\",
+           "Dataset & AGLMF & AGLMF-eq & AGLMFW & AGLMF & AGLMF-eq & AGLMFW \\\\",
            "\\midrule"]
     for ds in DATASETS:
         c, n = t[("clean", ds)], t[("noise", ds)]
@@ -561,7 +563,7 @@ def table_aglmf_eq(R: Path, A: Path, out: Path) -> None:
                    f"{f3(n['a'])} & {f3(n['e'])} & {f3(n['w'])}\\rlap{{{n['m']}}} \\\\")
     mean = {(p, k): np.mean([t[(p, ds)][k] for ds in DATASETS]) for p in parts for k in "aew"}
     top += ["\\midrule", "Mean & " + " & ".join(f3(mean[(p, k)]) for p in parts for k in "aew") + " \\\\"]
-    # the drops, with the data sets across, as in the bottom panel of Table 9
+    # the drops, with the datasets across, as in the bottom panel of Table 9
     bottom = ["Drop (points) & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Mean \\\\", "\\midrule"]
     for k, name in zip("aew", ["AGLMF", "AGLMF-eq", "AGLMFW"]):
         bottom.append(f"{name} & " + " & ".join(num(100 * (t[('clean', ds)][k] - t[('noise', ds)][k])) for ds in DATASETS)

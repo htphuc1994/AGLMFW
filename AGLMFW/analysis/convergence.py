@@ -93,16 +93,21 @@ def iteration_stats(prefix: str) -> pd.DataFrame:
                          "median iterations": g.median()}).reindex(RULES)
 
 
-def plot_objective(tr: pd.DataFrame, path: Path) -> None:
+def plot_objective(tr: pd.DataFrame, out: Path) -> None:
+    """Fig. 6: the relative decrease of J per iteration, one file per dataset (objective_traces_a.pdf to
+    _d.pdf), set two by two in the manuscript with LaTeX sub-captions that name the datasets. Each panel
+    is drawn at its printed size (0.49 of the 5-inch text width) with the same axes box and the same
+    axis limits (the union of the four, as shared axes gave in one figure); the y label is on the left
+    column, the x label on every panel and the legend in the first panel."""
     shown = ["3sources", "CESC", "COIL20", "Scene"]
     rules = ["Uniform", "Entropy", "Quadratic", "Entmax15"]
     hot = matplotlib.colormaps["hot"]        # same colours as in temperature_sensitivity.py
     styles = {"Uniform": ("0.5", "-"), "Entropy": (hot(0.18), "--"), "Quadratic": (hot(0.34), "-."),
               "Entmax15": (hot(0.60), ":")}
-    # drawn at its printed size (the 5-inch text width), so the lettering prints at 7-8 pt
-    fig, axes = plt.subplots(2, 2, figsize=(5.0, 3.9), sharex=True, sharey=True)
-    axes = axes.ravel()
-    for ax, ds in zip(axes, shown):
+    panels = []
+    for ds in shown:
+        fig = plt.figure(figsize=(2.45, 1.8))
+        ax = fig.add_axes((0.21, 0.2, 0.76, 0.76))
         for rule in rules:
             r = tr[(tr["dataset"] == ds) & (tr["rule"] == rule) & (tr["lambda"] == 10.0) & (tr["noise"] == 0)]
             if r.empty:
@@ -116,44 +121,66 @@ def plot_objective(tr: pd.DataFrame, path: Path) -> None:
         ax.axhline(1e-6, color="0.3", lw=0.7, ls=":")
         ax.text(0.03, 1.3e-6, "stopping tolerance", transform=ax.get_yaxis_transform(), ha="left",
                 va="bottom", fontsize=6.5)            # bottom left, where no curve reaches
-        ax.set_title(DS_SHOW.get(ds, ds), fontsize=8)
         ax.tick_params(labelsize=7)
-    for ax in axes[2:]:
+        panels.append((fig, ax))
+    ylo = min(ax.get_ylim()[0] for _, ax in panels); yhi = max(ax.get_ylim()[1] for _, ax in panels)
+    xlo = min(ax.get_xlim()[0] for _, ax in panels); xhi = max(ax.get_xlim()[1] for _, ax in panels)
+    for i, (fig, ax) in enumerate(panels):
+        ax.set_ylim(ylo, yhi)
+        ax.set_xlim(xlo, xhi)
+        if i % 2 == 0:
+            ax.set_ylabel(r"$(J_{t-1} - J_t) / |J_{t-1}|$", fontsize=8)
         ax.set_xlabel("iteration", fontsize=8)
-    for ax in axes[::2]:
-        ax.set_ylabel(r"$(J_{t-1} - J_t) / |J_{t-1}|$", fontsize=8)
-    axes[0].legend(fontsize=7, frameon=False, loc="upper right")
-    fig.tight_layout()
-    fig.savefig(path, metadata=PDF_META)
-    plt.close(fig)
+        if i == 0:
+            ax.legend(fontsize=7, frameon=False, loc="upper right")
+        fig.savefig(out / f"objective_traces_{'abcd'[i]}.pdf", metadata=PDF_META)
+        plt.close(fig)
 
 
-def plot_weights(tr: pd.DataFrame, path: Path, ds: str = "3sources") -> None:
+def plot_weights(tr: pd.DataFrame, out: Path, ds: str = "3sources") -> None:
+    """Fig. 7: the weights over the iterations with the noise view, one file per rule
+    (weight_trajectories_noise_a.pdf to _c.pdf), set side by side in the manuscript with LaTeX
+    sub-captions that name the rules, under a strip with the legend (weight_trajectories_noise_legend.pdf).
+    Each panel is drawn at its printed size (0.32 of the 5-inch text width) with the same axes box and
+    the same y range (the union of the three, as a shared y axis gave in one figure)."""
     rules = ["Entropy", "Quadratic", "Hedge"]
-    fig, axes = plt.subplots(1, len(rules), figsize=(5.0, 2.35), sharey=True)  # printed size, legend row on top
-    for ax, rule in zip(axes, rules):
+    hot = matplotlib.colormaps["hot"]        # real views in hot shades, the noise view black and dashed
+    panels, handles, labels = [], None, None
+    for rule in rules:
         r = tr[(tr["dataset"] == ds) & (tr["rule"] == rule) & (tr["lambda"] == 1.0) & (tr["noise"] == 1)]
         if r.empty:
-            ax.set_visible(False)
+            panels.append(None)
             continue
+        fig = plt.figure(figsize=(1.6, 1.85))
+        ax = fig.add_axes((0.27, 0.22, 0.69, 0.74))
         a = r.iloc[0]["alpha"]
         it = np.arange(1, a.shape[0] + 1)
         V = a.shape[1]
-        hot = matplotlib.colormaps["hot"]    # real views in hot shades, the noise view black and dashed
         for v in range(V - 1):
             ax.plot(it, a[:, v], color=hot(0.18 + 0.42 * v / max(V - 2, 1)), lw=1.4, label=f"view {v + 1}")
         ax.plot(it, a[:, -1], color="black", ls="--", lw=1.6, label="noise view")
         ax.axhline(1.0 / V, color="0.6", lw=0.6, ls=":")
-        ax.set_title(SHOW[rule], fontsize=8)
         ax.set_xlabel("iteration", fontsize=8)
         ax.tick_params(labelsize=7)
-    axes[0].set_ylabel("view weight", fontsize=8)          # the caption names the data set
-    handles, labels = axes[0].get_legend_handles_labels()   # one legend above the panels, off the data
-    fig.legend(handles, labels, loc="upper center", ncol=len(labels), fontsize=6.5, frameon=False,
-               handlelength=1.8, columnspacing=1.2)
-    fig.tight_layout(rect=(0, 0, 1, 0.88))
-    fig.savefig(path, metadata=PDF_META)
-    plt.close(fig)
+        if handles is None:
+            handles, labels = ax.get_legend_handles_labels()
+        panels.append((fig, ax))
+    present = [p for p in panels if p]
+    ylo = min(ax.get_ylim()[0] for _, ax in present); yhi = max(ax.get_ylim()[1] for _, ax in present)
+    for i, p in enumerate(panels):
+        if not p:
+            continue
+        fig, ax = p
+        ax.set_ylim(ylo, yhi)
+        if i == 0:
+            ax.set_ylabel("view weight", fontsize=8)          # the caption names the dataset
+        fig.savefig(out / f"weight_trajectories_noise_{'abc'[i]}.pdf", metadata=PDF_META)
+        plt.close(fig)
+    lf = plt.figure(figsize=(5.0, 0.24))                     # the legend, one strip above the panels
+    lf.legend(handles, labels, loc="center", ncol=len(labels), fontsize=6.5, frameon=False,
+              handlelength=1.8, columnspacing=1.2)
+    lf.savefig(out / "weight_trajectories_noise_legend.pdf", metadata=PDF_META)
+    plt.close(lf)
 
 
 def main() -> None:
@@ -182,8 +209,8 @@ def main() -> None:
               mono.to_string(float_format=lambda x: f"{x:.2e}"), "",
               f"Iterations over all seeds (cap {MAX_ITER}, tolerance 1e-6 on the relative change of J)",
               its.to_string(float_format=lambda x: f"{x:.1f}"), ""]
-    plot_objective(tr, out / "objective_traces.pdf")
-    plot_weights(tr, out / "weight_trajectories_noise.pdf")
+    plot_objective(tr, out)
+    plot_weights(tr, out)
     text = "\n".join(report) + "\n"
     (out / "report.txt").write_text(text)
     print(text)

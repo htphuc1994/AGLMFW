@@ -3,12 +3,14 @@
 Samples, their nearest-neighbour graph W, its normalisation S = D^-1/2 W D^-1/2 (which keeps the
 zero pattern of W), the spectral embedding F (the eigenvectors of the k largest eigenvalues of S),
 k-means or spectral rotation, and the labels, one row per sample throughout. Three
-groups of samples are drawn throughout, with three markers and three greys. The glyphs sketch the
+groups of samples are drawn throughout, with three markers and the views' dark red, red and orange
+from matplotlib's "hot" map; the graphs W and S shade their edges with the same map, light for weak
+edges and dark for strong ones, and white where there is no edge. The glyphs sketch the
 ideas; the figure holds no data. AGLMF (Fig. 3) is drawn by overview_figure.py, in the layout of
 the overview figure (Fig. 4).
 
 Drawn at its printed size (the 5-inch text width) in the style of the overview figure, whose
-constants and helpers it reuses: lettering at 7 to 7.5 pt, black text on white.
+constants and helpers it reuses: lettering at 7 to 7.5 pt, black text.
 
 Usage (from the AGLMFW folder):  python3 analysis/spectral_figure.py
 Output: results_rev1/analysis/spectral/spectral_pipeline.pdf (copied into the manuscript by
@@ -17,7 +19,7 @@ make_tables.py)
 from pathlib import Path
 
 # the overview figure sets the Agg backend and TrueType fonts before pyplot is imported
-from overview_figure import EDGE, INK, PDF_META, SUB, TEXT, TITLE, W, Sketch
+from overview_figure import EDGE, FILL, FRAME, HOT, INK, PDF_META, SUB, TEXT, TITLE, VIEW, W, Sketch
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: E402
 from matplotlib.patches import Circle, Rectangle  # noqa: E402
@@ -25,7 +27,7 @@ from matplotlib.patches import Circle, Rectangle  # noqa: E402
 OUT = Path(__file__).resolve().parents[1] / "results_rev1" / "analysis" / "spectral"
 X = (80, 248, 416, 584, 752, 920)               # centres of the six stages (drawing units, as W)
 SLOT = 160                                      # widest text a stage may carry
-GROUP = ("0.12", "0.45", "0.72")                # three groups, three greys that also print in black and white
+GROUP = VIEW                                    # three groups in the views' dark red, red and orange (Figs. 1, 3, 4)
 DOTS = [(-26, 14, 0), (-16, 24, 0), (-32, 2, 0), (18, 20, 1), (30, 10, 1), (14, 6, 1),
         (-8, -22, 2), (6, -30, 2), (-16, -32, 2)]
 
@@ -67,7 +69,7 @@ class Panels(Sketch):
             self.marker(cx + dx, cy + dy, g, 5.2)
         if rings:
             for ox, oy in [(-25, 13), (21, 12), (-6, -28)]:
-                self.ax.add_patch(Circle((cx + ox, cy + oy), 19, fc="none", ec="0.35", lw=0.7, ls=(0, (3, 2))))
+                self.ax.add_patch(Circle((cx + ox, cy + oy), 19, fc="none", ec=FRAME, lw=0.7, ls=(0, (3, 2))))
 
     def heat(self, x0, y0, cell=10, jitter=0, faint=0.14):
         """A 9 x 9 graph with three diagonal 3 x 3 blocks (zero diagonal) and a few weak links between them.
@@ -82,7 +84,7 @@ class Panels(Sketch):
                 a = 0.85 - 0.25 * ((i + j + jitter) % 3 == 0) if same else (faint if (5 * min(i, j) + 3 * max(i, j)) % 7 == 0 else 0)
                 if a:
                     self.ax.add_patch(Rectangle((x0 + j * cell, y0 + (8 - i) * cell), cell - 1.2, cell - 1.2,
-                                                fc="0.25", alpha=a, ec="none", zorder=0.5))
+                                                fc=HOT(0.95 - 0.8 * a), ec="none", zorder=0.5))
         self.ax.add_patch(Rectangle((x0 - 1, y0 - 1), 9 * cell + 0.8, 9 * cell + 0.8, fc="white", ec=EDGE, lw=0.6,
                                     zorder=0))
 
@@ -92,7 +94,7 @@ class Panels(Sketch):
             g = i // 3
             for j in range(cols):
                 self.ax.add_patch(Rectangle((x0 + j * cw, y0 + (rows - 1 - i) * ch), cw - 1.5, ch - 1.5,
-                                            fc=GROUP[g] if j == g else "0.93", ec="none"))
+                                            fc=GROUP[g] if j == g else FILL, ec="none"))
         self.ax.add_patch(Rectangle((x0 - 1, y0 - 1), cols * cw + 0.5, rows * ch + 0.5, fc="none", ec=EDGE, lw=0.6))
 
     def labels(self, x, y0):

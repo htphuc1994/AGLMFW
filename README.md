@@ -180,11 +180,13 @@ not in the repository; its output is). `noise_influence.py` rebuilds each view's
 and not in the repository; its output is) and reports the noise view's weight in the update of H,
 `w_v ~ alpha_v / c_v`, which can differ from its weight `alpha_v`. `make_tables.py` writes every
 results table of the manuscript as a LaTeX fragment from the per-run CSVs and the outputs above,
-and copies the seven figures. `observations_figure.py` draws the first, a sketch of how related
-methods weight their views, `spectral_figure.py` the second, a sketch of spectral clustering,
-and `overview_figure.py` the third and fourth: a diagram of the method that marks where each of
-the five contributions acts, and AGLMF drawn in the same layout, with grey markers where AGLMFW
-changes it, so that the two can be compared box by box; none of them holds data.
+and copies the seven figures; Figs. 1, 5, 6 and 7 come as one file per panel, which the
+manuscript sets side by side with LaTeX sub-captions. `observations_figure.py` draws the first, a
+sketch of how related methods weight their views, `spectral_figure.py` the second, a sketch of
+spectral clustering, and `overview_figure.py` the third and fourth: AGLMF, and a diagram of the
+method in the same layout that marks where each of the five contributions acts, so that the two
+can be compared box by box; none of them holds data. The four sketches take their colours from
+matplotlib's "hot" map, like the plots.
 `supplementary_numbers.py` computes the numbers that the text quotes but no table shows: the
 ranks with one configuration fixed in advance, the label-free choice restricted to the rules with
 a descent guarantee, run-time totals, and how often small values of lambda change the partition

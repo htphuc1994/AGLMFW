@@ -20,11 +20,12 @@ residuals r_v, the inverse-residual weights w_v, the consensus, the labels and t
 the embeddings. It carries no markers: Fig. 3 comes first in the paper and describes AGLMF
 alone, and the caption of Fig. 4 names the parts that AGLMFW changes, at its markers (1) to (3).
 The bars of Fig. 3 sketch residuals that are about equal, so the noise view keeps about its share
-of the weight (0.91 of it on average over the nine data sets in Table 10; more than its share on
+of the weight (0.91 of it on average over the nine datasets in Table 10; more than its share on
 3Sources and NGs, 1.01 and 1.06). This figure holds no data either.
 
 Drawn at the printed size (the 5-inch text width), so the lettering prints at 7 to 7.5 pt, with
-black text on white and the accent colour of the other figures (matplotlib's "hot" map). Every box
+black text, the views in the dark red, red and orange of the other figures and light warm box fills,
+all from matplotlib's "hot" map. Every box
 is as wide as the wider of its two texts, AGLMF's and AGLMFW's, measured.
 
 Usage (from the AGLMFW folder):  python3 analysis/overview_figure.py
@@ -44,8 +45,22 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: E402
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "results_rev1" / "analysis" / "overview"
-ACCENT = matplotlib.colormaps["hot"](0.18)      # the dark red of the entropy rule in the other figures
-EDGE, INK, SUB = "0.35", "0.0", "0.25"          # outlines, titles, secondary text
+HOT = matplotlib.colormaps["hot"]
+ACCENT = HOT(0.18)                              # the dark red of the entropy rule in the other figures
+# the three informative views (and the three groups of Fig. 2) in the shades that Figs. 5 to 7 give the
+# entropy, quadratic and Tsallis-1.5 rules; dark red to orange also stays apart in black and white
+VIEW = (HOT(0.18), HOT(0.34), HOT(0.60))
+
+
+def tint(c, white=0.88):
+    """The colour c mixed with white: the light fills of boxes, chips and grid cells."""
+    return tuple((1 - white) * ch + white for ch in c[:3])
+
+
+FILL = tint(HOT(0.60))                          # light warm fill of the boxes
+EDGE, INK, SUB = "#5c4a42", "0.0", "0.25"       # warm dark-grey outlines, black titles, dark-grey text
+FRAME = "#8a776d"                               # dashed frames and notes, warm grey
+NOISE_EDGE = "0.15"                             # hatching of the pure-noise view
 TITLE, TEXT = 7.5, 7.0                          # points, at the printed size
 ROUND = "round,pad=0,rounding_size=9"
 W, H = 1000, 522                                # drawing units; 1 unit = 0.005 inch
@@ -71,7 +86,7 @@ class Sketch:
     def box_width(self, title, lines) -> float:
         return max([self.width(title, TITLE, True)] + [self.width(s, TEXT) for s in lines]) + 2 * PAD
 
-    def box(self, x, y, w, h, title, lines=(), fill="0.97"):
+    def box(self, x, y, w, h, title, lines=(), fill=FILL):
         ax = self.ax
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=ROUND, fc=fill, ec=EDGE, lw=0.7))
         top = y + h - 20
@@ -86,15 +101,15 @@ class Sketch:
         self.ax.add_patch(FancyArrowPatch(pts[-2], pts[-1], arrowstyle="-|>", mutation_scale=7, lw=lw,
                                           color=color, shrinkA=0, shrinkB=0))
 
-    def bars(self, cx, base, heights, fill):
-        """Four small bars centred at cx, one per view; the last, hatched, is the pure-noise view.
-        They sketch the idea (the noise view has a large loss and gets a small weight); they are not data."""
+    def bars(self, cx, base, heights):
+        """Four small bars centred at cx, one per view in its colour; the last, hatched, is the pure-noise
+        view. They sketch the idea (the noise view has a large loss and gets a small weight); they are not data."""
         bw, bg = 13, 6
         left = cx - (len(heights) * bw + (len(heights) - 1) * bg) / 2
         for i, hb in enumerate(heights):
             noise = i == len(heights) - 1
-            self.ax.add_patch(Rectangle((left + i * (bw + bg), base), bw, hb, fc="white" if noise else fill,
-                                        ec="0.4" if noise else "none", lw=0.5, hatch="//////" if noise else None))
+            self.ax.add_patch(Rectangle((left + i * (bw + bg), base), bw, hb, fc="white" if noise else VIEW[i],
+                                        ec=NOISE_EDGE if noise else "none", lw=0.5, hatch="//////" if noise else None))
 
     def marker(self, x, y, n):
         self.ax.add_patch(Circle((x, y), 12, fc="white", ec=ACCENT, lw=1.3, zorder=5))
@@ -159,25 +174,25 @@ def draw(spec) -> None:
     # the dashed frame holds one run (Algorithm 3.1) and nothing else
     fb = 150                                    # bottom of the frame
     ax.add_patch(FancyBboxPatch((6, fb), W - 12, H - 6 - fb, boxstyle="round,pad=0,rounding_size=14",
-                                fc="none", ec="0.45", lw=0.8, ls=(0, (4, 3))))
+                                fc="none", ec=FRAME, lw=0.8, ls=(0, (4, 3))))
     ax.text(22, fb + 18, spec["frame"], ha="left", va="center",
             fontsize=TEXT, color=SUB)
 
     for (title, lines), x, w in zip(row, xs, widths):
         if title == "Views":
-            ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=ROUND, fc="0.97", ec=EDGE, lw=0.7))
+            ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=ROUND, fc=FILL, ec=EDGE, lw=0.7))
             ax.text(x + w / 2, y + h - 20, title, ha="center", va="center", fontsize=TITLE,
                     fontweight="bold", color=INK)
             for i in range(4):                  # three views and a hatched pure-noise view
                 noise = i == 3
-                ax.add_patch(Rectangle((x + 12, y + 54 - 13 * i), w - 24, 9, fc="white" if noise else "0.72",
-                                       ec="0.4" if noise else "none", lw=0.5,
+                ax.add_patch(Rectangle((x + 12, y + 54 - 13 * i), w - 24, 9, fc="white" if noise else VIEW[i],
+                                       ec=NOISE_EDGE if noise else "none", lw=0.5,
                                        hatch="//////" if noise else None))
         else:
             k.box(x, y, w, h, title, lines)
     # small bars per view, as in the Views box: losses (or residuals) and weights
-    k.bars(xs[2] + widths[2] / 2, y + 11, spec["losses"], "0.72")
-    k.bars(xs[3] + widths[3] / 2, y + 11, spec["weights"], "0.42")
+    k.bars(xs[2] + widths[2] / 2, y + 11, spec["losses"])
+    k.bars(xs[3] + widths[3] / 2, y + 11, spec["weights"])
     for i in range(len(row) - 1):
         k.arrow([(xs[i] + widths[i], y + h / 2), (xs[i + 1], y + h / 2)])
 
@@ -220,7 +235,7 @@ def draw(spec) -> None:
     for i in range(13):
         for j in range(5):
             ax.add_patch(Rectangle((gx0 + i * (s + g), gy0 + j * (s + g)), s, s,
-                                   fc=ACCENT if (i, j) == (3, 3) else "0.78", ec="none"))
+                                   fc=ACCENT if (i, j) == (3, 3) else tint(VIEW[2], 0.55), ec="none"))
     tx = gx0 + gwid + 44
     ax.text(tx, 116, c1, ha="left", va="center", fontsize=TEXT, color=INK)
     ax.text(tx, 94, c2, ha="left", va="center", fontsize=TEXT, color=SUB)
@@ -228,10 +243,10 @@ def draw(spec) -> None:
     k.arrow([(gc, fb), (gc, gy0 + 5 * (s + g) - g + 2)])
 
     # practical guidance from the results (contribution 5)
-    gl1 = r"practical guidance (on these data sets, at $\lambda=1$):"
+    gl1 = r"practical guidance (on these datasets, at $\lambda=1$):"
     gl2 = "sharpness matters more than the regulariser; a wide range of temperatures works"
     gw = max(k.width(gl1, TEXT), k.width(gl2, TEXT)) + 2 * PAD
-    k.ax.add_patch(FancyBboxPatch(((W - gw) / 2, 4), gw, 66, boxstyle=ROUND, fc="white", ec=EDGE, lw=0.7))
+    k.ax.add_patch(FancyBboxPatch(((W - gw) / 2, 4), gw, 66, boxstyle=ROUND, fc=FILL, ec=EDGE, lw=0.7))
     ax.text(W / 2, 37 + LINE / 2, gl1, ha="center", va="center", fontsize=TEXT, color=INK)
     ax.text(W / 2, 37 - LINE / 2, gl2, ha="center", va="center", fontsize=TEXT, color=INK)
     k.arrow([(gc, gy0 - 2), (gc, 70)])
