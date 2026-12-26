@@ -33,6 +33,7 @@ matplotlib.rcParams["pdf.fonttype"] = 42   # embed TrueType fonts, not Type 3, i
 # figures stay byte-identical when their data do not change.
 PDF_META = {"CreationDate": None}
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import MultipleLocator  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy.io import loadmat  # noqa: E402
@@ -98,7 +99,9 @@ def plot_objective(tr: pd.DataFrame, out: Path) -> None:
     _d.pdf), set two by two in the manuscript with LaTeX sub-captions that name the datasets. Each panel
     is drawn at its printed size (0.49 of the 5-inch text width) with the same axes box and the same
     axis limits (the union of the four, as shared axes gave in one figure); the y label is on the left
-    column, the x label on every panel and the legend in the first panel."""
+    column, the x label on every panel and the legend in the first panel. The y axis shows log10 of the
+    relative decrease, for display only, so that its ticks are plain integers (-6 is the stopping
+    tolerance of 1e-6); the plotted values are the same as on a log scale."""
     shown = ["3sources", "CESC", "COIL20", "Scene"]
     rules = ["Uniform", "Entropy", "Quadratic", "Entmax15"]
     hot = matplotlib.colormaps["hot"]        # same colours as in temperature_sensitivity.py
@@ -117,11 +120,14 @@ def plot_objective(tr: pd.DataFrame, out: Path) -> None:
             it = np.arange(2, len(obj) + 1)
             keep = dec > 0
             colour, ls = styles[rule]
-            ax.semilogy(it[keep], dec[keep], color=colour, ls=ls, lw=1.4, label=SHOW[rule])
-        ax.axhline(1e-6, color="0.3", lw=0.7, ls=":")
-        ax.text(0.03, 1.3e-6, "stopping tolerance", transform=ax.get_yaxis_transform(), ha="left",
+            ax.plot(it[keep], np.log10(dec[keep]), color=colour, ls=ls, lw=1.4, label=SHOW[rule])
+        ax.axhline(-6, color="0.3", lw=0.7, ls=":")
+        ax.text(0.03, np.log10(1.3e-6), "stopping tolerance", transform=ax.get_yaxis_transform(), ha="left",
                 va="bottom", fontsize=6.5)            # bottom left, where no curve reaches
         ax.tick_params(labelsize=7)
+        ax.yaxis.set_major_locator(MultipleLocator(1))      # one tick per power of ten: -6, -5, ..., -1
+        ax.grid(axis="y", color="0.9", lw=0.5)
+        ax.set_axisbelow(True)
         panels.append((fig, ax))
     ylo = min(ax.get_ylim()[0] for _, ax in panels); yhi = max(ax.get_ylim()[1] for _, ax in panels)
     xlo = min(ax.get_xlim()[0] for _, ax in panels); xhi = max(ax.get_xlim()[1] for _, ax in panels)
@@ -129,7 +135,7 @@ def plot_objective(tr: pd.DataFrame, out: Path) -> None:
         ax.set_ylim(ylo, yhi)
         ax.set_xlim(xlo, xhi)
         if i % 2 == 0:
-            ax.set_ylabel(r"$(J_{t-1} - J_t) / |J_{t-1}|$", fontsize=8)
+            ax.set_ylabel(r"$\log_{10}$ relative decrease", fontsize=8)
         ax.set_xlabel("iteration", fontsize=8)
         if i == 0:
             ax.legend(fontsize=7, frameon=False, loc="upper right")
