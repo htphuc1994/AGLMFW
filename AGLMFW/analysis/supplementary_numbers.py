@@ -67,17 +67,17 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     L = []
 
-    # 1. fixed configurations against the compared methods (same inputs as Table 13)
+    # 1. fixed configurations against the compared methods (same inputs as tab_baselines.tex)
     M = method_runs(R, A)
     others = [m for m in ["AGLMF"] + BASE if m in M and len(M[m]) == len(DATASETS)]
     acc = pd.DataFrame({m: {ds: M[m][ds]["ACC"].mean() for ds in DATASETS} for m in others})
     v3 = runs(R, "runs_v3_*.csv")
     v3 = v3[v3["noiseView"] == 0]
-    L.append("1. Average rank among the 11 methods (Table 13 inputs) with AGLMFW fixed in advance")
+    L.append("1. Average rank among the 11 methods (inputs of tab_baselines.tex) with AGLMFW fixed in advance")
     t = acc.copy()
     t["AGLMFW"] = {ds: M["AGLMFW"][ds]["ACC"].mean() for ds in DATASETS}
     avg = friedman_nemenyi(t)[3]
-    L.append(f"   label-free choice (Table 13): rank {avg['AGLMFW']:.2f}, place "
+    L.append(f"   label-free choice (tab_baselines.tex): rank {avg['AGLMFW']:.2f}, place "
              f"{list(avg.index).index('AGLMFW') + 1} of {len(avg)}")
     for r in MAIN_RULES:
         t = acc.copy()
@@ -267,7 +267,7 @@ def main() -> None:
                  f"less accurate on {len(less)} of 9 ({', '.join(less)}), more accurate on {len(more)}"
                  + (f" ({', '.join(more)})" if more else ""))
 
-    # 13. inverse residual and tempered inverse loss at lambda = 1 (Section 3.1, Appendix A)
+    # 13. inverse residual and tempered inverse loss at lambda = 1 (Section 3.1 and the appendix on further weighting rules)
     lb = labels(R, "labels_v3_*.csv")
     x = lb[(lb["lambda"] == 1) & (lb["noiseView"] == 0) & lb["rule"].isin(["InverseResidual", "Tempered"])]
     pv = x.pivot_table(index=["dataset", "seed"], columns="rule", values="labels", aggfunc="first")

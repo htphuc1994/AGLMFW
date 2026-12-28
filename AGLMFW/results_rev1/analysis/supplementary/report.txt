@@ -1,5 +1,5 @@
-1. Average rank among the 11 methods (Table 13 inputs) with AGLMFW fixed in advance
-   label-free choice (Table 13): rank 2.89, place 1 of 11
+1. Average rank among the 11 methods (inputs of tab_baselines.tex) with AGLMFW fixed in advance
+   label-free choice (tab_baselines.tex): rank 2.89, place 1 of 11
    Uniform          lambda=1: mean ACC 0.715, rank 3.00, place 1 of 11 (best other: AGLMF 3.11)
    InverseResidual  lambda=1: mean ACC 0.716, rank 2.89, place 1 of 11 (best other: AGLMF 3.11)
    Entropy          lambda=1: mean ACC 0.717, rank 2.56, place 1 of 11 (best other: AGLMF 3.33)

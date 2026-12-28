@@ -43,7 +43,7 @@ w at or above the uniform share (>= 0.995): 3sources InverseResidual 1.11, 3sour
 w of every adaptive rule at most that of uniform alpha, on every data set: True
 uniform alpha: w from 0.83 to 1.19
 
-Mean over the nine data sets (the Table 10 column):
+Mean over the nine data sets (the Corrected columns of tab_noise.tex):
                  alpha     w
 rule                        
 Uniform           1.00  0.96

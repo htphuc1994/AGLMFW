@@ -296,7 +296,7 @@ The corrected implementation (default) fixes these issues of the submitted code,
    embedding explains the view, which can give a pure-noise view the largest weight.
 
 The released AGLMF code (`AGLMF.m`, unchanged here and identical to its authors' release) departs
-from the equations of its paper in five places (Appendix B of the manuscript): it divides the
+from the equations of its paper in five places (see the manuscript's appendix on the compared methods): it divides the
 weighted consensus by the number of views a second time; it fits the graph to the rows of `F*H'`
 instead of `H*F'`; it adds lambda/2 to one entry of the quadratic term instead of lambda to every
 entry; it shares the reweighting vector of each row across the views; and it monitors an objective

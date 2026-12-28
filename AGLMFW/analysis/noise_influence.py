@@ -88,7 +88,7 @@ def main() -> None:
               + (", ".join(f"{ds} {r} {x:.2f}" for ds, r, x in above) if above else "none"),
               f"w of every adaptive rule at most that of uniform alpha, on every data set: {below_unif}",
               f"uniform alpha: w from {w['Uniform'].min():.2f} to {w['Uniform'].max():.2f}",
-              "", "Mean over the nine data sets (the Table 10 column):",
+              "", "Mean over the nine data sets (the Corrected columns of tab_noise.tex):",
               pd.DataFrame({"alpha": a.mean(), "w": w.mean()}).round(2).to_string()]
     (out / "report.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))

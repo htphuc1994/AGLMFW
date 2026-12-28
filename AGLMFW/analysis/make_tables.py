@@ -518,8 +518,8 @@ def selected_runs(R: Path, A: Path, prefix: str) -> dict:
 
 
 def main_table_means(A: Path, prefix: str) -> dict:
-    """The means of AGLMF and of the label-free AGLMFW exactly as Table 5 shows them (same source), so
-    that a mean that falls on a rounding tie is printed alike in both tables."""
+    """The means of AGLMF and of the label-free AGLMFW exactly as tab_main.tex shows them (same
+    source), so that a mean that falls on a rounding tie is printed alike in both tables."""
     sel = pd.read_csv(A / prefix / "selection.csv").set_index("dataset")
     summ = pd.read_csv(A / prefix / "summary_with_criteria.csv")
     out = {}
@@ -533,7 +533,7 @@ def main_table_means(A: Path, prefix: str) -> dict:
 def table_aglmf_eq(R: Path, A: Path, out: Path) -> None:
     """AGLMF as released, AGLMF-eq (the released code brought into line with the equations of its paper,
     AGLMF_eq.m) and AGLMFW configured without labels, clean and with the noise view. The means of AGLMF
-    and AGLMFW are those of Table 5; the tests use the per-seed results."""
+    and AGLMFW are those of tab_main.tex; the tests use the per-seed results."""
     per = lambda d, ds: d[d.dataset == ds].drop_duplicates(subset=["seed"]).set_index("seed")["ACC"].sort_index()
     parts = {"clean": (runs(R, "runs_aglmfeq_*.csv"), selected_runs(R, A, "v3"), main_table_means(A, "v3")),
              "noise": (runs(R, "runs_aglmfeqnoise_*.csv"), selected_runs(R, A, "noise_v3"),
@@ -563,7 +563,7 @@ def table_aglmf_eq(R: Path, A: Path, out: Path) -> None:
                    f"{f3(n['a'])} & {f3(n['e'])} & {f3(n['w'])}\\rlap{{{n['m']}}} \\\\")
     mean = {(p, k): np.mean([t[(p, ds)][k] for ds in DATASETS]) for p in parts for k in "aew"}
     top += ["\\midrule", "Mean & " + " & ".join(f3(mean[(p, k)]) for p in parts for k in "aew") + " \\\\"]
-    # the drops, with the datasets across, as in the bottom panel of Table 9
+    # the drops, with the datasets across, as in the bottom panel of tab_ablation.tex
     bottom = ["Drop (points) & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Mean \\\\", "\\midrule"]
     for k, name in zip("aew", ["AGLMF", "AGLMF-eq", "AGLMFW"]):
         bottom.append(f"{name} & " + " & ".join(num(100 * (t[('clean', ds)][k] - t[('noise', ds)][k])) for ds in DATASETS)

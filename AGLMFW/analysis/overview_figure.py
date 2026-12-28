@@ -20,7 +20,7 @@ residuals r_v, the inverse-residual weights w_v, the consensus, the labels and t
 the embeddings. It carries no markers: Fig. 3 comes first in the paper and describes AGLMF
 alone, and the caption of Fig. 4 names the parts that AGLMFW changes, at its markers (1) to (3).
 The bars of Fig. 3 sketch residuals that are about equal, so the noise view keeps about its share
-of the weight (0.91 of it on average over the nine datasets in Table 10; more than its share on
+of the weight (0.91 of it on average over the nine datasets in tab_noise.tex; more than its share on
 3Sources and NGs, 1.01 and 1.06). This figure holds no data either.
 
 Drawn at the printed size (the 5-inch text width), so the lettering prints at 7 to 7.5 pt, with
@@ -143,7 +143,7 @@ AGLMF = {
             ("Consensus $H$", ["view $v$ counts", r"$\propto w_v$"])],
     "frame": r"one run: one value of $\lambda$, one seed",
     # residuals about equal, the noise view's slightly larger, so the inverse-residual weights give the
-    # noise view about its share (0.91 times in Table 10 of the manuscript); a sketch, not data
+    # noise view about its share (0.91 times in the manuscript's tab_noise.tex); a sketch, not data
     "losses": [14, 13, 15, 16], "weights": [27, 29, 25, 24],
     # AGLMF alternates three updates (H, F, M) and then sets w from the residuals: in its code the
     # cycle is H, F, M, w, the order of the loop drawn here; "four updates" belongs to Algorithm 3.1
