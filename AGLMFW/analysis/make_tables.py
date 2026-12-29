@@ -277,8 +277,8 @@ def table_noise(R: Path, out: Path) -> None:
                "datasets and ten seeds). Left: the noise view's weight $\\alpha$ as a multiple of its uniform share "
                "(1 = equal weights), and, for the corrected model, its weight $w$ in the update of $H$, "
                "$w_v\\propto\\alpha^{(v)}/c_v$ (in the other two models $w=\\alpha$). Right: accuracy lost to the "
-               "noise view, in points. Symmetric target: the loss of AGLMF transcribed directly; row-normalised "
-               "target: correction (a) only; corrected model: corrections (a) to (c) of "
+               "noise view, in points. Symmetric: the loss of AGLMF transcribed directly; Row-norm.: the "
+               "row-normalised target, correction (a) only; Corrected: corrections (a) to (c) of "
                "Section~\\ref{subsec:variational}.")
     rows = [" & \\multicolumn{4}{c}{Noise-view weight / uniform share} & \\multicolumn{3}{c}{ACC lost (points)} \\\\",
             "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}",
