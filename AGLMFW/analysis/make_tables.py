@@ -279,10 +279,13 @@ def table_noise(R: Path, out: Path) -> None:
                "$w_v\\propto\\alpha^{(v)}/c_v$ (in the other two models $w=\\alpha$). Right: accuracy lost to the "
                "noise view, in points. Symmetric: the loss of AGLMF transcribed directly; Row-norm.: the "
                "row-normalised target, correction (a) only; Corrected: corrections (a) to (c) of "
-               "Section~\\ref{subsec:variational}.")
+               "Section~\\ref{subsec:variational}. Below the line: the further rules of \\ref{app:rules}. The power rule gives "
+               "the worst view zero weight, a real view on clean data, so the noise view, which takes that zero "
+               "weight instead, raises its accuracy (negative loss).")
     rows = [" & \\multicolumn{4}{c}{Noise-view weight / uniform share} & \\multicolumn{3}{c}{ACC lost (points)} \\\\",
             "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}",
-            " & \\multicolumn{3}{c}{$\\alpha$} & $w$ & & & \\\\",
+            " & \\multicolumn{3}{c}{$\\alpha$} & \\multicolumn{1}{c}{$w$} & & & \\\\",
+            "\\cmidrule(lr){2-4}\\cmidrule(lr){5-5}",
             "Rule & Symmetric & Row-norm. & Corrected & Corrected & Symmetric & Row-norm. & Corrected \\\\", "\\midrule"]
     for r in MAIN_RULES + OTHER_RULES:
         if r == OTHER_RULES[0]:
