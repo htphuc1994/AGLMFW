@@ -74,10 +74,12 @@ def stk(m, s, marker: str = "") -> str:
 
 
 def tabular(colspec: str, rows: list, sep: str = "3pt") -> str:
-    """A booktabs tabular with its own column gap and no outer padding (@{} at both ends), so that its
-    width is that of its columns; rows are the lines between the rules."""
-    return "\n".join([f"\\setlength{{\\tabcolsep}}{{{sep}}}%", f"\\begin{{tabular}}{{@{{}}{colspec}@{{}}}}", "\\toprule",
-                      *rows, "\\bottomrule", "\\end{tabular}"])
+    """A booktabs tabular as wide as the text, so that every table and its caption span the page: sep is
+    the smallest gap between columns, and the spare width is spread evenly between them
+    (\\extracolsep{\\fill}); no outer padding (@{} at both ends). Rows are the lines between the rules."""
+    return "\n".join([f"\\setlength{{\\tabcolsep}}{{{sep}}}%",
+                      f"\\begin{{tabular*}}{{\\textwidth}}{{@{{\\extracolsep{{\\fill}}}}{colspec}@{{}}}}", "\\toprule",
+                      *rows, "\\bottomrule", "\\end{tabular*}"])
 
 
 def tbl(caption: str, label: str, content: str) -> str:
@@ -292,7 +294,7 @@ def table_noise(R: Path, out: Path) -> None:
             rows.append("\\midrule")
         rows.append(f"{SHORT[r]} & " + " & ".join(f"{share[(n, r)]:.2f}" for n in names)
                     + f" & {w_share.get(r, np.nan):.2f} & " + " & ".join(num(lost[(n, r)]) for n in names) + " \\\\")
-    write(out, "tab_noise.tex", tbl(caption, "tab:noise", tabular("lrrrrrrr", rows)))
+    write(out, "tab_noise.tex", tbl(caption, "tab:noise", tabular("lrrrrrrr", rows, "1.8pt")))
 
 
 def table_temperature(A: Path, out: Path) -> None:
