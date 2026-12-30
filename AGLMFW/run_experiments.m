@@ -105,8 +105,10 @@ end
 
 % =============================================================================================
 function [Ss, F0, gt] = cached_views(root, cfg, name)
-% Graphs and warm starts are deterministic (full eigendecomposition plus sign convention), so
-% they are computed once per dataset and reused by every rule, lambda and seed.
+% Graphs and warm starts are computed once per dataset (full eigendecomposition plus sign
+% convention) and reused by every rule, lambda and seed. A new decomposition may return another basis
+% of a repeated eigenvalue (COIL20, view 3 of NGs, view 2 of ALOI-100), so the stored results need
+% the stored cache.
 % Parallel jobs may share the cache: it is written to a temporary file and renamed into place,
 % so a reader never sees a half-written file, and an unreadable cache is rebuilt.
 % With prep = 'sparse' the graphs stay sparse throughout (large data sets).

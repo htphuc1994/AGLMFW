@@ -10,15 +10,18 @@ non-negative consensus embedding H (one-step: no k-means).
 
 ## Requirements
 
-- GNU Octave 8 or later (tested with Octave 11.3.0 on macOS, Apple M4 Pro, 48 GB RAM). The code
-  is written to run in MATLAB R2016b or later too, but that is untested. No toolboxes are needed.
+- GNU Octave 8 or later (tested with Octave 11.3.0 and OpenBLAS 0.3.34 on macOS, Apple M4 Pro,
+  48 GB RAM). The code is written to run in MATLAB R2016b or later too, but that is untested. No
+  toolboxes are needed.
 - Install Octave on macOS with `brew install octave`.
 - For the statistics, tables and figures in `analysis/`: Python 3 with numpy, scipy, pandas,
-  matplotlib and scikit-learn.
+  matplotlib and scikit-learn (we used Python 3.14.5, numpy 2.4.2, scipy 1.17.0, pandas 2.3.3,
+  matplotlib 3.10.8 and scikit-learn 1.8.0).
 - For the compared methods (`run_baselines.m`): the Octave statistics package
-  (`octave-cli --eval "pkg install -forge datatypes; pkg install -forge statistics"`) and, for
-  MFLVC, Python 3.12 with PyTorch in `.venv-mflvc` at the repository root
-  (`python3.12 -m venv .venv-mflvc && .venv-mflvc/bin/pip install torch scikit-learn scipy numpy`).
+  (`octave-cli --eval "pkg install -forge datatypes; pkg install -forge statistics"`; we used
+  statistics 2.1.4 and datatypes 1.6.3) and, for MFLVC, Python 3.12 with PyTorch in `.venv-mflvc`
+  at the repository root (`python3.12 -m venv .venv-mflvc && .venv-mflvc/bin/pip install
+  torch==2.16.0 numpy==2.5.5 scipy==1.18.1 scikit-learn==1.10.0`, the versions we used).
 
 ## Data
 
@@ -100,7 +103,10 @@ run_experiments(struct('hyper', struct('legacy', true), 'tag', 'legacy_demo'))
 ```
 
 The `hyper` column of every results CSV records the model used (`target`, `smoothing`,
-`viewScale`), followed by any other overrides.
+`viewScale`), followed by any other overrides. Files of the first runs carry shorter strings:
+`default` in `runs_grid_*` means `target=symmetric`, `smoothing=standard` and `viewScale=none`, the
+default at that time, and `target=rownorm` or `target=symmetric` alone implies `smoothing=standard`
+and `viewScale=none`.
 
 From a shell: `octave-cli -q --eval "run_experiments(struct('tag','main'))"`.
 
@@ -121,14 +127,33 @@ all reported times are wall-clock times.
 | `run_temperature_sweep.sh` | revised model at lambda = 1, temperature of Entropy, Quadratic, Entmax15 and Hedge over {0.01, ..., 3}, clean and with the noise view (`tsens_v3_`, `tsens_noise_v3_`) |
 | `run_baselines_all.sh` | the compared methods that run in Octave: AMGL, AWP, co-regularised and co-training spectral clustering and AASC with seeds 1-10; GMC and MVGL once, as they are deterministic, and LMVSC once, as its code fixes its random seed (`base_<method>`) |
 | `run_mflvc_all.sh`, `run_mflvc_large.sh` | MFLVC in Python on the CPU, then scored by `baselines/score_labels.m` with the same metrics code (`base_MFLVC_<part>`) |
-| `rerun_round2.sh` | after the switch of the warm start to the k largest eigenvalues: every experiment of the affected settings again (clean NGs and ORL; 3sources, COIL20, NGs, NUS, ORL and Yale with the noise view), AWP on NGs and ORL, the cap-300 check (`cap300_<ds>`), and AGLMF-eq on all nine data sets (`aglmfeq_<ds>`, `aglmfeqnoise_<ds>`) |
+| `rerun_round2.sh` | after the switch of the warm start to the k largest eigenvalues: every experiment of the affected settings again (clean NGs and ORL; 3sources, COIL20, NGs, NUS, ORL and Yale with the noise view), AWP on NGs and ORL, the cap-300 check (`cap300_<ds>`), and AGLMF-eq on all nine datasets (`aglmfeq_<ds>`, `aglmfeqnoise_<ds>`) |
 
-The dense original AGLMF needs about 1 GB per process on NUS and Scene and 30 to 45 minutes per
+The dense original AGLMF needs about 1 GB per process on NUS and Scene and 30 to 55 minutes per
 run, so `run_aglmf_noise_large.sh` runs at most four such processes at a time.
 
+Two further experiments have no script: the main-text rules at lambda = 0.01 and 0.1, and LMVSC on
+ALOI-100:
+
+```matlab
+% once per dataset
+run_experiments(struct('datasets', {{'CESC'}}, 'lambdas', [0.01 0.1], 'tag', 'lamchk_CESC', 'rules', ...
+    {{'Uniform', 'InverseResidual', 'Entropy', 'Quadratic', 'Sparsemax', 'Entmax15', 'Hedge'}}))
+
+run_baselines(struct('datasets', {{'ALOI100'}}, 'methods', {{'LMVSC'}}, 'seeds', 1, ...
+                     'tag', 'base_aloi100_LMVSC'))
+```
+
+**Before rerunning an experiment,** move its stored files (for example `runs_v3_*.csv` and
+`labels_v3_*.csv`) out of `results_rev1/`. The scripts append to the stored file of the same tag, and
+the analysis keeps the first row of a repeated configuration, so a rerun on top of the stored files
+leaves every table unchanged (the analysis warns when two such rows differ in accuracy). Keep
+`results_rev1/cache/`: it holds the graphs and warm starts that were used (see Determinism and
+seeds).
+
 **Compared methods.** Their code is not redistributed here, because most of it carries no
-licence. `bash baselines/fetch_baselines.sh` downloads it from the authors' repositories into
-`baselines_src/` at the repository root. Each method that runs in Octave has an adapter,
+licence. `bash baselines/fetch_baselines.sh` downloads it from the public repositories, at the
+commits we ran, into `baselines_src/` at the repository root. Each method that runs in Octave has an adapter,
 `baselines/adapt_<name>.m`, that applies AGLMF's per-sample standardisation (GMC applies its own)
 and the method's settings; MFLVC runs in Python (`baselines/run_mflvc.py`) on min-max scaled
 views, as in its authors' data loaders. `baselines/shims/` supplies four MATLAB functions that
@@ -150,6 +175,10 @@ tags of the form `<prefix>_<name>` with a prefix that the stored results do not 
 python3 analysis/select_and_test.py --prefix v3                  # label-free selection, tests
 python3 analysis/select_and_test.py --prefix noise_v3 --baseline aglmfnoise
 python3 analysis/noise_and_ablation.py --prefix v3              # noise-view weights, ablation
+python3 analysis/select_and_test.py --prefix grid               # the two earlier model versions,
+python3 analysis/select_and_test.py --prefix rn                 # clean and with the noise view,
+python3 analysis/select_and_test.py --prefix noise_sym --baseline aglmfnoise    # for the next line
+python3 analysis/select_and_test.py --prefix noise_rn --baseline aglmfnoise
 python3 analysis/compare_versions.py                            # model versions side by side
 python3 analysis/temperature_sensitivity.py                     # temperature sweep
 python3 analysis/convergence.py --prefix v3                     # monotone descent, iterations
@@ -162,24 +191,28 @@ python3 analysis/overview_figure.py                             # AGLMF and the 
 python3 analysis/comparison_figure.py                           # AGLMFW against AGLMF (Fig. 5)
 python3 analysis/make_tables.py --out <manuscript>/tables --figures <manuscript>/figures/rev1
 python3 analysis/supplementary_numbers.py                       # numbers quoted in the text
+octave-cli -q --eval "addpath('analysis'); threshold_lambda0"   # threshold of the graph update
 ```
 
+The partitions (`labels_*.csv`) and the seed-1 traces (`trace/`) that `run_experiments.m` writes are
+not in the repository, because of their size. On a fresh clone, `select_and_test.py`,
+`stability.py`, `convergence.py` and `supplementary_numbers.py` therefore need the experiments to be
+repeated first, and `temperature_sensitivity.py` keeps its stored report. What all of them wrote for
+the manuscript is in `results_rev1/analysis/`, and `make_tables.py` needs no more than that.
+
 `select_and_test.py` chooses each dataset's configuration without labels, by the normalised cut
-of its partitions on the average input graph (it needs the partitions `labels_*.csv` and the graph
-caches `results_rev1/cache/`, which `run_experiments.m` writes but which are not in the repository,
-so on a fresh clone it runs only after the experiments have been repeated; the Ncut values and the
-choices it wrote are in `results_rev1/analysis/`), and reports paired Wilcoxon tests against the
+of its partitions on the average input graph, and reports paired Wilcoxon tests against the
 original AGLMF over seeds and Friedman tests with Nemenyi and Holm post-hoc procedures.
+`paired_test.py` holds the Wilcoxon test: where differences are zero or tie, it enumerates all sign
+patterns instead of using the null distribution for untied data.
 `temperature_sensitivity.py` reports accuracy, weight entropy and the noise view's weight against
 each rule's temperature, and the accuracy when the temperature is also chosen by the normalised cut;
 it plots the accuracy against the temperature (Fig. 6) and against the sharpness of the weights (Fig. 7).
 `convergence.py` checks from the saved traces that the objective never rises for the variational
 rules, reports iteration counts, and plots objective decreases and weight trajectories.
 `stability.py` measures how much the partitions change between seeds and when the noise view is
-appended, and how evenly the weights are spread (it reads the `labels_*.csv` files, which are
-not in the repository; its output is). `noise_influence.py` rebuilds each view's energy
-`c_v = ||A_v||_F^2` from the cached graphs (`results_rev1/cache/`, written by `run_experiments.m`
-and not in the repository; its output is) and reports the noise view's weight in the update of H,
+appended, and how evenly the weights are spread. `noise_influence.py` rebuilds each view's energy
+`c_v = ||A_v||_F^2` from the cached graphs and reports the noise view's weight in the update of H,
 `w_v ~ alpha_v / c_v`, which can differ from its weight `alpha_v`. `make_tables.py` writes every
 results table of the manuscript as a LaTeX fragment from the per-run CSVs and the outputs above,
 and copies the nine figures; Figs. 1 and 5 to 9 come as one file per panel, which the
@@ -191,11 +224,10 @@ can be compared box by box; none of them holds data. The four sketches take thei
 matplotlib's "hot" map, like the plots. `comparison_figure.py` draws the fifth, the accuracy of
 AGLMFW minus that of the original AGLMF on each dataset, from the differences and p-values that
 `select_and_test.py` wrote and that the table of the same comparison (`tab_main.tex`) uses.
-`supplementary_numbers.py` computes the numbers that the text quotes but no table shows: the
+`supplementary_numbers.py` computes most of the numbers that the text quotes but no table shows: the
 ranks with one configuration fixed in advance, the label-free choice restricted to the rules with
 a descent guarantee, run-time totals, and how often small values of lambda change the partition
-(like `stability.py`, it reads the `labels_*.csv` files for this; the runs tagged `lamchk_*` repeat
-the main-text rules at lambda 0.01 and 0.1). Its report is in the repository.
+(the runs tagged `lamchk_*` repeat the main-text rules at lambda 0.01 and 0.1).
 
 **Tests**
 
@@ -203,6 +235,7 @@ the main-text rules at lambda 0.01 and 0.1). Its report is in the repository.
 octave-cli -q tests/test_weights.m      # weighting rules and the graph solver
 octave-cli -q tests/test_pipeline.m     # legacy regression, objective descent, lambda effect
 octave-cli -q tests/test_warm_start.m   # warm start: largest eigenvalues by default, svds only for legacy
+octave-cli -q tests/test_graph_ties.m   # tied neighbours get no edge, except in the submitted version
 ```
 
 **Reproduce the submitted version.** `run` (`run.m`) calls `AGLMF_main` with six arguments, which
@@ -248,7 +281,7 @@ weights and the `Entropy`, `Quadratic`, `Sparsemax` and `Entmax15` rules, in eve
 and with the graphs fixed; the manuscript's descent guarantee covers these rules and assumes exact
 block updates. `legacy = true` has no such guarantee, and its objective can rise. With the default
 (row-normalised) target, the graph update barely moves the input graph until lambda exceeds a
-data-dependent threshold (1.00 to 2.55 on the nine datasets, measured at the last iterate). For
+data-dependent threshold (1.05 to 2.55 on the nine datasets, measured at the last iterate). For
 the seven rules of the manuscript's main text, the runs at lambda = 0.01 and 0.1 (1,260 in all)
 gave the same partitions as at lambda = 1; switching the update off at lambda = 1 changed 3 of
 the 1,170 partitions of the 13 rules (on NUS). `info.model` reports the target, smoothing and view
@@ -257,12 +290,23 @@ scaling used.
 ## Determinism and seeds
 
 - Graphs: probabilistic 10-nearest-neighbour graphs on per-sample z-scored features, with
-  symmetric normalisation (`prepare_views.m`).
+  symmetric normalisation (`prepare_views.m`). A neighbour that ties with the eleventh has weight
+  zero, so it is not an edge. Until 30 December 2026, rounding error left such pairs weights of about
+  1e-15 (288 entries, in two views of NGs), which the graph update could then raise for lambda >= 3.
+  They are now set to zero, and every NGs experiment that the manuscript reports was run again;
+  the earlier results are in `results_rev1/superseded_ngs_ties/`.
 - Warm start: the eigenvectors of the k largest eigenvalues from a full eigendecomposition
   (`spectral_warm_start.m`), with the largest-magnitude entry of each eigenvector made positive.
-  Eigenvectors are only defined up to sign, and the result depends on the sign. Until December 2026
+  Eigenvectors are only defined up to sign, and the result depends on the sign. Where an eigenvalue
+  is repeated they are only defined up to a rotation: this holds for the eigenvalue 1 of the three
+  COIL20 graphs, of view 3 of NGs and of view 2 of ALOI-100, which are disconnected. A new
+  eigendecomposition can therefore give other partitions there, so `results_rev1/cache/` holds the
+  graphs and warm starts that were used, and `run_experiments.m` reads them. (AWP computes its own
+  embeddings, on COIL20 in another basis.) On CESC, seeds 2 and 3 of AGLMF and seed 2 of AGLMFW pass
+  through a rank-deficient Procrustes step, whose result can depend on the linear-algebra library;
+  repeated runs with the versions listed above are identical. Until December 2026
   the warm start took the k largest **absolute** eigenvalues, as `svds` does in AGLMF's code. That
-  differs for one view of NGs, two of ORL and the appended noise view of five data sets. Those
+  differs for one view of NGs, two of ORL and the appended noise view of five datasets. Those
   settings were rerun (`rerun_round2.sh`); their earlier results are in
   `results_rev1/superseded_magnitude_warmstart/`, whose README explains the change.
   `prepare_views.m` uses this warm start by default (`eigSolver = 'eig'`, `eigOrder = 'algebraic'`).
@@ -290,8 +334,9 @@ The corrected implementation (default) fixes these issues of the submitted code,
 5. Exact Procrustes update via a thin SVD, deterministic warm starts, and losses normalised by a
    fixed scale.
 6. Sparse model: the learned graphs are restricted to the edges of the kNN input graphs, which
-   makes each iteration linear in the number of samples (40 to 85 times faster than the dense
-   model on these datasets).
+   makes each iteration linear in the number of samples (in the stored timings about 30 to 55 times
+   faster per iteration than the dense model on COIL20 and Scene, three times on BRCA, and no gain on
+   3Sources, CESC and Yale).
 
 7. Revised model (the default since the revision): the row-normalised target, the shifted
    smoothing and per-view energy scaling (`target`, `smoothing`, `viewScale`; see Method options).
@@ -326,8 +371,10 @@ AGLMFW/            code (entry points: run_experiments.m, AGLMFW.m, AGLMF_main.m
   baselines/       adapters for the compared methods, Octave shims, fetch and MFLVC scripts
   large_data/      builds ALOI-100 from the ELKI feature files
   *.sh             experiment batches (see Quick start)
-  results_rev1/    revision results (CSV per experiment, logs, traces, cache, analysis outputs)
+  results_rev1/    revision results (CSV per experiment, cached graphs and warm starts, analysis outputs;
+                   the scripts also write partitions, traces and logs here, which are not in the repository)
     superseded_magnitude_warmstart/  earlier results of the settings rerun after the warm-start change
+    superseded_ngs_ties/  earlier NGs results, from graphs with edges of weight about 1e-15
   Res/, maxRes/    results of the submitted version
 datasets/          the nine benchmark datasets
 baselines_src/     code of the compared methods (fetched by baselines/fetch_baselines.sh; not in the repository)

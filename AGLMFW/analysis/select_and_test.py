@@ -26,6 +26,7 @@ import argparse
 import glob
 import itertools
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -37,6 +38,9 @@ from scipy.io import loadmat
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from paired_test import paired_p  # noqa: E402
 
 # No creation date in the saved PDFs: it would carry the local time zone into the anonymised
 # copy of this repository, and the files stay byte-identical when their data do not change.
@@ -80,16 +84,30 @@ def parse_alpha(s) -> np.ndarray | None:
     return np.array([float(x) for x in s.replace(" ", ";").split(";") if x])
 
 
+def first_rows(d: pd.DataFrame, source: str) -> pd.DataFrame:
+    """The first row of every configuration. A configuration can appear twice when a job is split across
+    processes; runs are deterministic, so a difference means that new runs were appended to stored ones."""
+    run = ["dataset", "method", "rule", "lambda", "seed", "noiseView"]
+    key = run + ["hyper"]
+    same = d.groupby(key if "tsens" in source else run, dropna=False)["ACC"]   # a sweep varies the options
+    n = int((same.nunique(dropna=False) > 1).sum())
+    if n:
+        print(f"warning: {source}: {n} configurations appear twice with different ACC; the first row of each is used",
+              file=sys.stderr)
+    return d.drop_duplicates(subset=key)
+
+
 def read_many(results: Path, pattern: str) -> pd.DataFrame:
     files = sorted(glob.glob(str(results / pattern)))
     frames = [f for f in (pd.read_csv(x) for x in files) if not f.empty]
     if not frames:
         return pd.DataFrame()
-    # a configuration can appear twice when a job is split across processes; runs are deterministic
-    return pd.concat(frames, ignore_index=True).drop_duplicates(subset=["dataset", "method", "rule", "lambda", "seed", "noiseView", "hyper"])
+    return first_rows(pd.concat(frames, ignore_index=True), pattern)
 
 
 def read_labels(labels_files: list) -> pd.DataFrame:
+    if not labels_files:
+        sys.exit("no partitions (labels_*.csv) of these runs: they are not in the repository; repeat the experiments first")
     rows = []
     for f in labels_files:
         with open(f) as fh:
@@ -203,14 +221,6 @@ def holm_vs_control(table: pd.DataFrame, control: str, alpha: float = 0.05) -> l
     return lines
 
 
-def paired_p(x, y) -> float:
-    """Two-sided Wilcoxon signed-rank p over seeds; seed s gives both methods the same warm start."""
-    d = np.asarray(x, float) - np.asarray(y, float)
-    if len(d) < 5 or np.allclose(d, 0):
-        return np.nan
-    return float(stats.wilcoxon(d).pvalue)
-
-
 def cd_diagram(avg: pd.Series, cd: float, path: Path) -> None:
     k = len(avg)
     fig, ax = plt.subplots(figsize=(8, 0.35 * k + 1.2))
@@ -302,7 +312,7 @@ def main() -> None:
                         & (runs["lambda"] == c["lambda"])][["seed", "ACC"]]
             pair = mine.merge(base[base["dataset"] == ds][["seed", "ACC"]], on="seed", suffixes=("", "_b"))
             row["vs_AGLMF_diff"] = float((pair["ACC"] - pair["ACC_b"]).mean())
-            row["vs_AGLMF_p"] = paired_p(pair["ACC"], pair["ACC_b"])
+            row["vs_AGLMF_p"] = paired_p(pair["ACC"], pair["ACC_b"], ds)
             row["vs_AGLMF_pairs"] = len(pair)
         row["oracle_ACC"] = oracle["ACC_mean"]
         row["oracle_choice"] = f"{oracle['rule']} lam={oracle['lambda']:g}"

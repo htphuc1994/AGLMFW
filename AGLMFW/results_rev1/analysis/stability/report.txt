@@ -10,7 +10,7 @@ Stability of the partitions and spread of the weights (clean data, 10 seeds).
   COIL20  AGLMF                            0.886            0.860              NaN        3
   COIL20 AGLMFW    Entropy lam=3           0.932            0.928            2.997        3
      NGs  AGLMF                            1.000            0.934              NaN        3
-     NGs AGLMFW   Entmax15 lam=3           1.000            0.896            2.999        3
+     NGs AGLMFW    Entropy lam=3           1.000            0.925            2.984        3
      NUS  AGLMF                            0.615            0.754              NaN        6
      NUS AGLMFW  Quadratic lam=1           0.738            0.899            5.456        6
      ORL  AGLMF                            0.982            0.971              NaN        4
@@ -22,7 +22,7 @@ Stability of the partitions and spread of the weights (clean data, 10 seeds).
 
 Means over the nine data sets:
   AGLMF   seed stability 0.871, noise stability 0.833
-  AGLMFW  seed stability 0.885, noise stability 0.895
+  AGLMFW  seed stability 0.885, noise stability 0.899
   AGLMFW less stable across seeds on: BRCA, Scene
   AGLMFW less stable under the noise view on: NGs
-  views minus effective views: 3sources 0.03, BRCA 0.01, CESC 0.00, COIL20 0.00, NGs 0.00, NUS 0.54, ORL 3.00, Scene 0.03, Yale 0.01
+  views minus effective views: 3sources 0.03, BRCA 0.01, CESC 0.00, COIL20 0.00, NGs 0.02, NUS 0.54, ORL 3.00, Scene 0.03, Yale 0.01

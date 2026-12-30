@@ -23,11 +23,15 @@ Each table is written as one .tex fragment for \\input in ws-ijitdm.tex.
 import argparse
 import glob
 import shutil
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.stats import wilcoxon
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from paired_test import paired_p  # noqa: E402
+from select_and_test import first_rows  # noqa: E402
 
 DATASETS = ["3sources", "BRCA", "CESC", "COIL20", "NGs", "NUS", "ORL", "Scene", "Yale"]
 DS_NAME = {"3sources": "3Sources", "BRCA": "BRCA", "CESC": "CESC", "COIL20": "COIL-20", "NGs": "NGs",
@@ -58,8 +62,7 @@ def runs(results: Path, pattern: str) -> pd.DataFrame:
     frames = [f for f in (pd.read_csv(x) for x in files) if not f.empty]
     if not frames:
         return pd.DataFrame()
-    d = pd.concat(frames, ignore_index=True)
-    return d.drop_duplicates(subset=["dataset", "method", "rule", "lambda", "seed", "noiseView", "hyper"])
+    return first_rows(pd.concat(frames, ignore_index=True), pattern)
 
 
 def f3(x) -> str:
@@ -96,16 +99,6 @@ def mark(diff, p) -> str:
     return UP if diff > 0 else DOWN
 
 
-def paired_p(a, b) -> float:
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    if len(a) < 2 or np.allclose(a, b):
-        return 1.0
-    try:
-        return float(wilcoxon(a, b).pvalue)
-    except ValueError:
-        return 1.0
-
-
 def noise_share(alpha: str) -> float:
     w = np.array([float(x) for x in str(alpha).split(";")])
     return w[-1] * len(w)
@@ -138,7 +131,7 @@ def table_main(A: Path, out: Path) -> None:
                "chosen; with the noise view the choice is made again, on the data that include it. "
                f"{UP} and {DOWN}: AGLMFW significantly more or less accurate than AGLMF (paired two-sided "
                "Wilcoxon test over the seeds, $p<0.05$, not adjusted for multiple comparisons). Oracle: the best "
-               "configuration in hindsight, an upper bound that uses the labels. "
+               "mean ACC in hindsight, an upper bound that uses the labels. "
                f"Wins/ties/losses: datasets with {UP}, without a marker and with {DOWN}.")
     rows = [" & \\multicolumn{4}{c}{Clean data} & \\multicolumn{3}{c}{With the noise view} \\\\",
             "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}",
@@ -220,17 +213,17 @@ def table_ablation(R: Path, A: Path, out: Path) -> None:
                 if len(m) < 2:
                     continue
                 cells += 1
-                p = paired_p(m.ACC, m.ACC_off)
+                p = paired_p(m.ACC, m.ACC_off, ds)
                 d = (m.ACC - m.ACC_off).mean()
                 better += int(p < 0.05 and d > 0)
                 worse += int(p < 0.05 and d < 0)
         counts.append((lam, better, worse, cells))
     t = pd.read_csv(A / "ablation_v3" / "ablation_table.csv", index_col=0)
-    caption = ("Ablation of the graph update. Top: rule-and-dataset results (13 rules $\\times$ 9 datasets) "
-               "that the update changes significantly at each $\\lambda$ (paired Wilcoxon test over ten seeds, "
+    caption = ("Ablation of the graph update on clean data. Top: rule-and-dataset results (13 rules $\\times$ 9 datasets) "
+               "that the update changes significantly at each $\\lambda$ (paired two-sided Wilcoxon test over ten seeds, "
                "$p<0.05$, not adjusted for multiple comparisons, so the counts are descriptive). With the update "
                "off, $\\lambda$ cancels (Section~\\ref{subsec:ablation}), so one set of runs serves every "
-               "$\\lambda$. Bottom: mean ACC of the original AGLMF (Table~\\ref{tab:main}), for reference, and of "
+               "$\\lambda$. Bottom: mean ACC (ten seeds) of the original AGLMF (Table~\\ref{tab:main}), for reference, and of "
                "three rules with the update switched off (off) and switched on with $\\lambda$ chosen by Ncut (on).")
     top = ["$\\lambda$ & " + " & ".join(str(c[0]) for c in counts) + " \\\\", "\\midrule",
            "Better with the update & " + " & ".join(str(c[1]) for c in counts) + " \\\\",
@@ -280,16 +273,16 @@ def table_noise(R: Path, out: Path) -> None:
                "datasets and ten seeds). Left: the noise view's weight $\\alpha$ as a multiple of its uniform share "
                "(1 = equal weights), and, for the corrected model, its weight $w$ in the update of $H$, "
                "$w_v\\propto\\alpha^{(v)}/c_v$ (in the other two models $w=\\alpha$). Right: accuracy lost to the "
-               "noise view, in points. Symmetric: the loss of AGLMF transcribed directly; Row-norm.: the "
+               "noise view, in points. Symm.: the loss of AGLMF transcribed directly (symmetric target); Row-norm.: the "
                "row-normalised target, correction (a) only; Corrected: corrections (a) to (c) of "
                "Section~\\ref{subsec:variational}. Below the line: the further rules of \\ref{app:rules}. The power rule gives "
                "the worst view zero weight, a real view on clean data, so the noise view, which takes that zero "
-               "weight instead, raises its accuracy (negative loss).")
+               "weight instead, raises its mean accuracy (negative loss).")
     rows = [" & \\multicolumn{4}{c}{Noise-view weight / uniform share} & \\multicolumn{3}{c}{ACC lost (points)} \\\\",
             "\\cmidrule(lr){2-5}\\cmidrule(lr){6-8}",
             " & \\multicolumn{3}{c}{$\\alpha$} & \\multicolumn{1}{c}{$w$} & & & \\\\",
             "\\cmidrule(lr){2-4}\\cmidrule(lr){5-5}",
-            "Rule & Symmetric & Row-norm. & Corrected & Corrected & Symmetric & Row-norm. & Corrected \\\\", "\\midrule"]
+            "Rule & Symm. & Row-norm. & Corrected & Corrected & Symm. & Row-norm. & Corrected \\\\", "\\midrule"]
     for r in MAIN_RULES + OTHER_RULES:
         if r == OTHER_RULES[0]:
             rows.append("\\midrule")
@@ -336,7 +329,7 @@ def table_aloi(R: Path, A: Path, out: Path) -> None:
     chosen = pd.read_csv(sel).iloc[0]["ncut_choice"] if sel.exists() else ""
     if chosen:
         r_, l_ = chosen.split(" lam=")
-        chosen = f"{RULE_NAME[r_]}, $\\lambda={float(l_):g}$"
+        chosen = f"{SHORT[r_].replace('. ', '.' + chr(92) + ' ')}, $\\lambda={float(l_):g}$"
     lams = sorted(d["lambda"].unique())
     caption = ("ALOI-100 (10,800 samples, four views, 100 clusters): ACC and NMI by rule and $\\lambda$, mean "
                f"over ten seeds with the standard deviation below it. Configuration chosen by Ncut: "
@@ -387,14 +380,15 @@ def table_ranks(A: Path, out: Path) -> None:
     order = list(res["clean"]["avg"].sort_values().index)
     pf = lambda p: f"={p:.2g}" if p >= 0.001 else "<0.001"
     c, n = res["clean"], res["noise"]
-    caption = ("Average ranks of the Friedman test over the nine datasets (1 = best): the 13 rules at "
+    caption = ("Average ranks of the Friedman test on mean ACC over the nine datasets (1 = best; from the unrounded "
+               "means, equal means sharing the average rank): the 13 rules at "
                "$\\lambda=1$, AGLMFW configured without labels and the original AGLMF. "
                f"Clean data: $\\chi^2={c['chi2']:.1f}$, $p{pf(c['p'])}$; with the noise view: "
                f"$\\chi^2={n['chi2']:.1f}$, $p{pf(n['p'])}$; Nemenyi critical difference {c['cd']:.2f}. "
                "$^{*}$: significantly worse than the label-free AGLMFW after Holm's correction at the 0.05 level.")
     rows = ["Method & Clean data & With the noise view \\\\", "\\midrule"]
     for col in order:
-        cell = lambda part: (f"{res[part]['avg'][col]:.2f}" + ("$^{*}$" if res[part]['sig'].get(col) else ""))
+        cell = lambda part: (f"{res[part]['avg'][col]:.2f}" + ("$^{*}$" if res[part]['sig'].get(col) else "\\phantom{$^{*}$}"))
         rows.append(f"{name(col)} & {cell('clean')} & {cell('noise')} \\\\")
     write(out, "tab_ranks.tex", tbl(caption, "tab:ranks", tabular("lrr", rows, "4pt")))
 
@@ -453,10 +447,10 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
     for i, c in enumerate(sorted(others, key=lambda c: pval[c])):
         rejecting = rejecting and pval[c] <= 0.05 / (len(others) - i)
         holm[c] = rejecting
-    caption = ("Mean ACC over ten seeds on clean data of the compared methods, each with the setting of "
-               "Section~\\ref{subsec:baselines}, fixed in advance, and of AGLMFW configured without labels. "
+    caption = ("Mean ACC over ten seeds on clean data of the compared methods, each with the setting fixed in advance in "
+               "Sections~\\ref{subsec:baselines} and~\\ref{subsec:protocol}, and of AGLMFW configured without labels. "
                "Co-reg.: co-regularised clustering. "
-               f"{UP}/{DOWN}: significantly more/less accurate than AGLMFW (paired Wilcoxon test over the seeds, "
+               f"{UP}/{DOWN}: significantly more/less accurate than AGLMFW (paired two-sided Wilcoxon test over the seeds, "
                "$p<0.05$, not adjusted for multiple comparisons); the best result per dataset is in bold. Last column: average rank of the Friedman test "
                f"($\\chi^2={chi2:.1f}$, $p" + (f"={p:.2g}" if p >= 0.001 else "<0.001") + f"$, Nemenyi critical "
                f"difference {cd:.2f}); $^{{*}}$: significantly worse than AGLMFW after Holm's correction. Standard "
@@ -472,12 +466,13 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
             if m != "AGLMFW":
                 a, b = M["AGLMFW"][ds]["ACC"], M[m][ds]["ACC"]
                 pr = pd.concat([a, b], axis=1, keys=["a", "b"]).dropna()
-                pv = paired_p(pr["b"], pr["a"])
-                s += mark(v - acc.loc[ds, "AGLMFW"], pv)
+                pv = paired_p(pr["b"], pr["a"], ds)
+                mk = mark(v - acc.loc[ds, "AGLMFW"], pv)
+                s += f"\\rlap{{{mk}}}" if mk else ""      # zero width, so the numbers stay aligned
             if abs(v - best[ds]) < 1e-12:
                 s = "\\textbf{" + s + "}"
             cells.append(s)
-        rank = f"{avg[m]:.2f}" + ("$^{*}$" if holm.get(m) else "")
+        rank = f"{avg[m]:.2f}" + ("$^{*}$" if holm.get(m) else "\\phantom{$^{*}$}")
         if m == "AGLMFW":
             lines.append("\\midrule")
         lines.append(f"{BASE_NAME[m]} & " + " & ".join(cells) + f" & {rank} \\\\")
@@ -559,7 +554,7 @@ def table_aglmf_eq(R: Path, A: Path, out: Path) -> None:
             common = e.index.intersection(x.index)
             t[(part, ds)] = dict(a=shown[ds][0], e=e.mean(), w=shown[ds][1],
                                  m=mark(x.loc[common].mean() - e.loc[common].mean(),
-                                        paired_p(x.loc[common], e.loc[common])),
+                                        paired_p(x.loc[common], e.loc[common], ds)),
                                  n=len(e))
     caption = ("ACC of AGLMF as released (as in Table~\\ref{tab:main}), of AGLMF-eq, the same code "
                "brought into line with the equations of the AGLMF paper (\\ref{app:baselines}), and of AGLMFW "
@@ -578,7 +573,7 @@ def table_aglmf_eq(R: Path, A: Path, out: Path) -> None:
     mean = {(p, k): np.mean([t[(p, ds)][k] for ds in DATASETS]) for p in parts for k in "aew"}
     top += ["\\midrule", "Mean & " + " & ".join(f3(mean[(p, k)]) for p in parts for k in "aew") + " \\\\"]
     # the drops, with the datasets across, as in the bottom panel of tab_ablation.tex
-    bottom = ["Drop (points) & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Mean \\\\", "\\midrule"]
+    bottom = ["ACC lost (points) & " + " & ".join(DS_NAME[d] for d in DATASETS) + " & Mean \\\\", "\\midrule"]
     for k, name in zip("aew", ["AGLMF", "AGLMF-eq", "AGLMFW"]):
         bottom.append(f"{name} & " + " & ".join(num(100 * (t[('clean', ds)][k] - t[('noise', ds)][k])) for ds in DATASETS)
                       + f" & {num(100 * (mean[('clean', k)] - mean[('noise', k)]))} \\\\")
@@ -604,7 +599,7 @@ def main() -> None:
                 "$\\lambda$ gives the same partitions as the tempered rule of Table~\\ref{tab:rules_other}; quadratic: the "
                 "squared-$\\ell_2$ rule.")
     table_rules(A, out, OTHER_RULES, "tab_rules_other.tex", "tab:rules_other",
-                "Mean ACC of the further weighting rules of \\ref{app:rules} at $\\lambda=1$ on clean data "
+                "Mean ACC of the further rules of \\ref{app:rules} at $\\lambda=1$ on clean data "
                 "(ten seeds).")
     table_ablation(R, A, out)
     table_noise(R, out)

@@ -36,8 +36,10 @@ def nmi(a, b) -> float:
 
 def read_labels(results: Path, pattern: str) -> pd.DataFrame:
     """Label files have no header: the run key, then the labels separated by semicolons."""
-    rows = []
-    for f in sorted(glob.glob(str(results / pattern))):
+    rows, files = [], sorted(glob.glob(str(results / pattern)))
+    if not files:
+        raise SystemExit(f"no partitions ({pattern}): they are not in the repository; repeat the experiments first")
+    for f in files:
         with open(f) as fh:
             for line in fh:
                 p = line.rstrip("\n").split(",", 7)

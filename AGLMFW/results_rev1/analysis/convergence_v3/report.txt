@@ -4,13 +4,13 @@ Monotone descent of the objective J (EntropyAdaptive from iteration 11, after it
                         kind  traces  largest relative rise of J  traces where J ever rises (> 1e-9)
 rule                                                                                                
 Uniform          variational      90                   -7.53e-07                                   0
-Entropy          variational      90                   -7.73e-07                                   0
+Entropy          variational      90                   -7.46e-07                                   0
 Sparsemax        variational      90                   -6.10e-07                                   0
 Quadratic        variational      90                   -6.40e-07                                   0
-Entmax15         variational      90                   -7.92e-07                                   0
+Entmax15         variational      90                   -7.18e-07                                   0
 EntropyAdaptive  variational      90                   -7.04e-07                                   0
 InverseResidual    heuristic      90                   -7.24e-07                                   0
-Power              heuristic      90                    1.67e-03                                  15
+Power              heuristic      90                    1.67e-03                                  16
 Dirichlet          heuristic      90                    7.41e-07                                   1
 Tempered           heuristic      90                   -7.24e-07                                   0
 Hedge                 online      90                   -2.86e-06                                   0
@@ -23,14 +23,14 @@ rule
 Uniform           900                        55.1               91.0
 Entropy           900                        51.3               98.0
 Sparsemax         900                        57.0               89.0
-Quadratic         900                        39.7              100.0
-Entmax15          900                        32.1              100.0
-EntropyAdaptive   900                        29.0              100.0
+Quadratic         900                        39.6              100.0
+Entmax15          900                        32.9              100.0
+EntropyAdaptive   900                        25.8              100.0
 InverseResidual   900                        55.1               92.0
-Power             900                        50.6               98.0
+Power             900                        50.4               98.0
 Dirichlet         900                        49.4              100.0
 Tempered          900                        56.3               91.0
 Hedge             900                         0.0              100.0
-EntropyAdam       900                        38.3              100.0
-UCB               900                        38.0              100.0
+EntropyAdam       900                        37.9              100.0
+UCB               900                        37.4              100.0
 

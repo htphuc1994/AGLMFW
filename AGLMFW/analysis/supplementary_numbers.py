@@ -19,7 +19,10 @@ Every figure is computed from results_rev1, so the text can be checked against t
  14. the composition of the cap-300 sample of item 10, and Hedge's change per data set and lambda;
  15. the runs of each rule that stop before the 100-iteration cap, and Hedge in the temperature
      sweep of Section 4.8 (runs_tsens_*);
- 16. the mean run time and number of iterations by lambda, over the clean runs of the main experiment.
+ 16. the mean run time and number of iterations by lambda, over the clean runs of the main experiment;
+ 17. the statistics quoted in Sections 4.5 and 4.7 and in Appendix C: the F form of the Friedman test, the
+     test on smaller families of methods, AGLMFW against AGLMF over the nine datasets, and AGLMF-eq
+     against the released AGLMF with the noise view.
 
     python3 analysis/supplementary_numbers.py      # after select_and_test.py and make_tables' inputs
 Writes results_rev1/analysis/supplementary/report.txt.
@@ -33,7 +36,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_tables import BASE, DATASETS, MAIN_RULES, method_runs, runs  # noqa: E402
-from select_and_test import COVERED, friedman_nemenyi, pick  # noqa: E402
+from paired_test import paired_p  # noqa: E402
+from select_and_test import COVERED, friedman_nemenyi, holm_vs_control, pick  # noqa: E402
 
 GUARANTEED = COVERED   # uniform weights and the rules of Proposition 3.1, covered by Proposition 3.2
 LABEL_COLS = ["dataset", "method", "rule", "lambda", "seed", "noiseView", "hyper", "labels"]
@@ -42,7 +46,7 @@ LABEL_COLS = ["dataset", "method", "rule", "lambda", "seed", "noiseView", "hyper
 def labels(R: Path, pattern: str) -> pd.DataFrame:
     files = sorted(glob.glob(str(R / pattern)))
     if not files:
-        return pd.DataFrame(columns=LABEL_COLS)
+        sys.exit(f"no partitions ({pattern}): they are not in the repository; repeat the experiments first")
     d = pd.concat([pd.read_csv(f, header=None, names=LABEL_COLS) for f in files], ignore_index=True)
     return d.drop_duplicates(subset=["dataset", "rule", "lambda", "seed", "noiseView"])
 
@@ -261,7 +265,7 @@ def main() -> None:
             y = a[a.dataset == ds].drop_duplicates(subset=["seed"]).set_index("seed")["ACC"].sort_index()
             common = x.index.intersection(y.index)
             d = x.loc[common] - y.loc[common]
-            if (d != 0).any() and wilcoxon(x.loc[common], y.loc[common]).pvalue < 0.05:
+            if paired_p(x.loc[common], y.loc[common], ds) < 0.05:
                 (less if d.mean() < 0 else more).append(ds)
         L.append("12. AGLMF-eq against the released AGLMF, clean data (paired Wilcoxon over the seeds, p < 0.05): "
                  f"less accurate on {len(less)} of 9 ({', '.join(less)}), more accurate on {len(more)}"
@@ -315,6 +319,38 @@ def main() -> None:
     L.append("16. clean runs by lambda (13 rules, nine data sets, ten seeds): "
              + ", ".join(f"lambda {lam:g}: {r.t:.1f} s and {r.it:.0f} iterations on average ({int(r.n)} runs)"
                          for lam, r in g.iterrows()))
+
+    # 17. statistics quoted in the text beside the Friedman test of tab_ranks.tex (same input tables)
+    from scipy.stats import f as f_dist
+    L.append("")
+    control, original = "AGLMFW (ncut-selected)", "AGLMF (original)"
+    main_text = [f"{r} (lambda=1)" for r in MAIN_RULES]
+    for part, prefix, without in [("clean data", "v3", ["Power", "EntropyAdaptive"]),
+                                  ("noise view", "noise_v3", ["EntropyAdaptive"])]:
+        t = pd.read_csv(A / prefix / "acc_fixed_lambda.csv", index_col=0).dropna(axis=1)
+        families = {"all": list(t.columns),
+                    "without " + " and ".join(without): [c for c in t if c.split(" (")[0] not in without],
+                    "main-text rules": main_text + [control, original]}
+        for label, cols in families.items():
+            chi2, p, _, _ = friedman_nemenyi(t[cols])
+            n, k = len(t), len(cols)
+            F = (n - 1) * chi2 / (n * (k - 1) - chi2)
+            holm = [s.split() for s in holm_vs_control(t[cols], control)[1:]]
+            keep = [" ".join(s) for s in holm if s[0] in ("AGLMF", "Uniform")]
+            L.append(f"17. {part}, {label} ({k} methods): Friedman chi2 = {chi2:.1f}, p = {p:.4f}; F form "
+                     f"{F:.3f}, p = {f_dist.sf(F, k - 1, (k - 1) * (n - 1)):.5f}; Holm: " + "; ".join(keep))
+        L.append(f"    {part}: AGLMFW against AGLMF over the nine datasets, two-sided Wilcoxon signed-rank "
+                 f"p = {wilcoxon(t[control], t[original]).pvalue:.4f}")
+    en, an = runs(R, "runs_aglmfeqnoise_*.csv"), runs(R, "runs_aglmfnoise_*.csv")
+    if not en.empty and not an.empty:
+        less, more = [], []
+        for ds in DATASETS:
+            x, y = (d[d.dataset == ds].drop_duplicates(subset=["seed"]).set_index("seed")["ACC"].sort_index()
+                    for d in (en, an))
+            if paired_p(x, y, ds) < 0.05:
+                (less if x.mean() < y.mean() else more).append(ds)
+        L.append(f"    noise view: AGLMF-eq against the released AGLMF: less accurate on {len(less)} of 9 "
+                 f"({', '.join(less)}), more accurate on {len(more)} ({', '.join(more)})")
     (out / "report.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L))
     print("wrote", out / "report.txt")

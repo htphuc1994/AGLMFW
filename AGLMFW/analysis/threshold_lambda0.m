@@ -1,6 +1,6 @@
 function threshold_lambda0()
 %THRESHOLD_LAMBDA0 The threshold lambda_0 of Proposition 3.4, measured at the last iterate (Remark 3.3(iii)).
-%   For each of the nine data sets and each of the 13 weighting rules, runs AGLMFW at lambda = 1
+%   For each of the nine datasets and each of the 13 weighting rules, runs AGLMFW at lambda = 1
 %   with seed 1, on the cached graphs and warm starts of the main experiment, with the defaults of
 %   AGLMFW.m. At the last iterate it takes, for every view v, B = A_v - H F_v' (A_v the row-normalised
 %   target, zero diagonal), the range rho_i of B over the edges of each row i, and

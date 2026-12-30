@@ -377,8 +377,11 @@ def main() -> None:
     plot_temperature(clean, noisy, dsets, OUT)
     plot_sharpness(clean, noisy, dsets, OUT)
     text = "\n".join(report) + "\n"
-    (OUT / "report.txt").write_text(text)
     print(text)
+    if (OUT / "report.txt").exists() and not list(RESULTS.glob("labels_tsens_v3_*.csv")):
+        print("no partitions (labels_tsens_v3_*.csv), so the stored report.txt, which includes the choice by Ncut, is kept")
+    else:
+        (OUT / "report.txt").write_text(text)
     print(f"outputs in {OUT}")
 
 

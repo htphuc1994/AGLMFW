@@ -10,10 +10,13 @@ function Ft = spectral_warm_start(St, k, order, signFix)
 %              The original AGLMF code (AGLMF_main.m) and the first revision used this order. The
 %              two agree unless St has a negative eigenvalue whose magnitude exceeds its k-th
 %              largest eigenvalue. In the revision's data this happens for one view of NGs, two
-%              views of ORL and the appended noise view of five data sets.
+%              views of ORL and the appended noise view of five datasets.
 %     signFix  make the largest-magnitude entry of each eigenvector positive (default true).
 %              Eigenvectors are defined only up to sign, and the result of AGLMF and AGLMFW
-%              depends on the sign through H = max(sum_v w_v M_v F_v, 0).
+%              depends on the sign through H = max(sum_v w_v M_v F_v, 0). For a repeated
+%              eigenvalue (a disconnected graph) they are defined only up to a rotation, so
+%              another linear-algebra library can return another basis; run_experiments.m
+%              therefore reads the warm starts stored in results_rev1/cache/.
 if nargin < 3 || isempty(order), order = 'algebraic'; end
 if nargin < 4 || isempty(signFix), signFix = true; end
 [Vv, Dv] = eig(full((St + St') / 2));

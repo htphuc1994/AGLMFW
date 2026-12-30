@@ -2,10 +2,13 @@ function [Ss, F0] = prepare_views(fea, k, opts)
 %PREPARE_VIEWS Per-view normalised kNN graphs and spectral warm starts.
 %   [Ss, F0] = PREPARE_VIEWS(fea, k, opts) follows the original AGLMF_main.m:
 %   per-sample z-scoring, a probabilistic kNN graph (constructgraph.m), symmetric normalisation
-%   D^-1/2 A D^-1/2, and the top-k eigenvectors as the warm start for F_v.
+%   D^-1/2 A D^-1/2, and the top-k eigenvectors as the warm start for F_v. A neighbour that ties
+%   with the (K+1)-th has weight zero and is no edge; rounding error (weights near 1e-15) is removed,
+%   except with opts.legacy = true, which keeps the submitted behaviour.
 %
 %   opts.knnGraph   neighbours in the graph (10, as submitted)
-%   opts.eigSolver  'eig' (default: deterministic full decomposition, see spectral_warm_start.m)
+%   opts.eigSolver  'eig' (default: full decomposition, see spectral_warm_start.m; the basis of a
+%                   repeated eigenvalue depends on the linear-algebra library)
 %                   or 'svds' (as submitted). opts.legacy = true, the call of run.m through
 %                   AGLMF_main.m, defaults to 'svds' so that it keeps reproducing the submission.
 %   opts.eigOrder   'algebraic' (default with 'eig' since review round 2: the k largest
@@ -45,6 +48,7 @@ for t = 1:V
     X(j, :) = (fea{t}(j, :) - mean(fea{t}(j, :))) / std(fea{t}(j, :));
   end
   A0 = constructgraph(X', opts.knnGraph);
+  if ~legacy, A0(A0 < 1e-10) = 0; end           % a neighbour tied with the (K+1)-th has weight zero, not rounding error
   A0 = A0 - diag(diag(A0));
   A10 = (A0 + A0') / 2;
   D10 = diag(1 ./ sqrt(sum(A10, 2)));

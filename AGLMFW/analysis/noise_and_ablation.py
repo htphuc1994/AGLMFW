@@ -19,15 +19,18 @@ Outputs: results_rev1/analysis/robustness_<prefix>/, ablation_<prefix>/ and
 """
 import argparse
 import glob
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from paired_test import paired_p  # noqa: E402
 
 # No creation date in the saved PDFs: it would carry the local time zone into the anonymised
 # copy of this repository, and the files stay byte-identical when their data do not change.
@@ -54,14 +57,6 @@ def with_noise_weight(d: pd.DataFrame) -> pd.DataFrame:
     a = d["alpha"].astype(str).str.split(";")
     d = d.assign(n_views=a.str.len(), w_noise=a.str[-1].astype(float))
     return d.assign(w_rel=d["w_noise"] * d["n_views"])       # weight / uniform share 1/(V+1)
-
-
-def paired_p(x, y) -> float:
-    """Two-sided Wilcoxon signed-rank p over seeds; seed s gives both runs the same warm start."""
-    d = np.asarray(x, float) - np.asarray(y, float)
-    if len(d) < 5 or np.allclose(d, 0):
-        return np.nan
-    return float(stats.wilcoxon(d).pvalue)
 
 
 def by_rule(t: pd.DataFrame) -> pd.DataFrame:
@@ -204,7 +199,7 @@ def ablation(prefix: str, report: list) -> None:
         t_on = m.pivot_table(index="rule", columns="dataset", values="ACC_on", aggfunc="mean")
         summary[f"on, lambda={lam:g}"] = by_rule(t_on)["mean"]
         diff = (t_on - m.pivot_table(index="rule", columns="dataset", values="ACC_off", aggfunc="mean"))
-        p = m.groupby(["rule", "dataset"]).apply(lambda g: paired_p(g["ACC_on"], g["ACC_off"]),
+        p = m.groupby(["rule", "dataset"]).apply(lambda g: paired_p(g["ACC_on"], g["ACC_off"], g.name[1]),
                                                  include_groups=False).unstack()
         w = ((diff > 0) & (p < 0.05)).sum().sum()
         l_ = ((diff < 0) & (p < 0.05)).sum().sum()

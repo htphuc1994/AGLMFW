@@ -43,6 +43,7 @@ for t = 1:V
       id = idx(a, 2:K + 2);
       di = D(a, id);
       w = (di(K + 1) - di) / (K * di(K + 1) - sum(di(1:K)) + eps);
+      w(w < 1e-10) = 0;                          % as in prepare_views.m
       I(pos + (1:K + 1)) = r(a); J(pos + (1:K + 1)) = id; W(pos + (1:K + 1)) = w;
       pos = pos + K + 1;
     end
