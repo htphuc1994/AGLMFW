@@ -14,6 +14,7 @@ outputs of the other analysis scripts (results_rev1/analysis/*), which must be r
     python3 analysis/observations_figure.py                   # the three observations (Fig. 1); no data
     python3 analysis/spectral_figure.py                       # spectral clustering (Fig. 2); no data
     python3 analysis/overview_figure.py                       # AGLMF and the overview figure (Figs. 3, 4); no data
+    python3 analysis/comparison_figure.py                     # AGLMFW against AGLMF (Fig. 5)
     python3 analysis/make_tables.py --out <manuscript>/tables --figures <manuscript>/figures/rev1
     python3 analysis/supplementary_numbers.py                 # numbers quoted in the text
 
@@ -494,10 +495,11 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
 
 def copy_figures(A: Path, figs: Path) -> None:
     figs.mkdir(parents=True, exist_ok=True)
-    # only the files the manuscript includes (Figs. 1-7; Figs. 1 to 4 are drawn by
-    # observations_figure.py, spectral_figure.py and overview_figure.py). Figs. 1, 5, 6 and 7 come as
-    # one file per panel, set side by side in the manuscript with LaTeX sub-captions.
+    # only the files the manuscript includes (Figs. 1-8; Figs. 1 to 5 are drawn by observations_figure.py,
+    # spectral_figure.py, overview_figure.py and comparison_figure.py). Figs. 1 and 5 to 8 come as one
+    # file per panel, set side by side in the manuscript with LaTeX sub-captions.
     panels = ([(f"observations/observations_{c}.pdf", f"observations_{c}.pdf") for c in "abc"]
+              + [(f"comparison/accuracy_difference_{c}.pdf", f"accuracy_difference_{c}.pdf") for c in "ab"]
               + [(f"temperature_v3/accuracy_vs_sharpness_{c}.pdf", f"accuracy_vs_sharpness_{c}.pdf") for c in "ab"]
               + [(f"convergence_v3/objective_traces_{c}.pdf", f"objective_traces_{c}.pdf") for c in "abcd"]
               + [(f"convergence_v3/weight_trajectories_noise_{c}.pdf", f"weight_trajectories_noise_{c}.pdf")

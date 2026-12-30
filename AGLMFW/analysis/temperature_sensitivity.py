@@ -20,7 +20,7 @@ value in hindsight.
 
 Usage (from the AGLMFW folder):  python3 analysis/temperature_sensitivity.py
 Outputs: results_rev1/analysis/temperature_v3/ (CSV tables, report.txt, temperature_sensitivity.pdf,
-accuracy_vs_sharpness_a.pdf and _b.pdf, the two panels of Fig. 5)
+accuracy_vs_sharpness_a.pdf and _b.pdf, the two panels of Fig. 6)
 """
 import sys
 from pathlib import Path
