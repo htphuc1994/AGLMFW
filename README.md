@@ -171,7 +171,8 @@ so on a fresh clone it runs only after the experiments have been repeated; the N
 choices it wrote are in `results_rev1/analysis/`), and reports paired Wilcoxon tests against the
 original AGLMF over seeds and Friedman tests with Nemenyi and Holm post-hoc procedures.
 `temperature_sensitivity.py` reports accuracy, weight entropy and the noise view's weight against
-each rule's temperature, and the accuracy when the temperature is also chosen by the normalised cut.
+each rule's temperature, and the accuracy when the temperature is also chosen by the normalised cut;
+it plots the accuracy against the temperature (Fig. 6) and against the sharpness of the weights (Fig. 7).
 `convergence.py` checks from the saved traces that the objective never rises for the variational
 rules, reports iteration counts, and plots objective decreases and weight trajectories.
 `stability.py` measures how much the partitions change between seeds and when the noise view is
@@ -181,7 +182,7 @@ not in the repository; its output is). `noise_influence.py` rebuilds each view's
 and not in the repository; its output is) and reports the noise view's weight in the update of H,
 `w_v ~ alpha_v / c_v`, which can differ from its weight `alpha_v`. `make_tables.py` writes every
 results table of the manuscript as a LaTeX fragment from the per-run CSVs and the outputs above,
-and copies the eight figures; Figs. 1 and 5 to 8 come as one file per panel, which the
+and copies the nine figures; Figs. 1 and 5 to 9 come as one file per panel, which the
 manuscript sets side by side with LaTeX sub-captions. `observations_figure.py` draws the first, a
 sketch of how related methods weight their views, `spectral_figure.py` the second, a sketch of
 spectral clustering, and `overview_figure.py` the third and fourth: AGLMF, and a diagram of the

@@ -299,24 +299,30 @@ def table_noise(R: Path, out: Path) -> None:
 
 
 def table_temperature(A: Path, out: Path) -> None:
-    """Mean ACC over the nine datasets by temperature, lambda = 1, clean and with the noise view."""
+    """The values of the temperature figure: mean ACC over the nine datasets, lambda = 1, clean and with the noise view."""
     temps = [0.01, 0.03, 0.1, 0.3, 1.0, 3.0]
     fam = [("Entropy", "Entropy ($\\tau$)"), ("Quadratic", "Squared $\\ell_2$ ($\\gamma$)"),
            ("Entmax15", "Tsallis-1.5 ($\\tau$)"), ("Hedge", "Hedge ($\\eta$)")]
-    rows = ["Rule (parameter) & " + " & ".join(f"{t:g}" for t in temps) + " \\\\", "\\midrule"]
-    uni = {}
-    for part, f in [("Clean data", "acc_clean.csv"), ("With the noise view", "acc_noise.csv")]:
-        d = pd.read_csv(A / "temperature_v3" / f)
-        uni[part] = d[d.rule == "Uniform"]["mean"].iloc[0]
-        rows.append(f"\\multicolumn{{{len(temps) + 1}}}{{l}}{{\\emph{{{part}}}}} \\\\")
-        for r, label in fam:
-            g = d[d.rule == r].set_index("temp")["mean"]
-            rows.append(f"{label} & " + " & ".join(f3(g.get(t, np.nan)) for t in temps) + " \\\\")
-    caption = ("Temperature sensitivity of the three rule families and Hedge ($\\lambda=1$): mean ACC over the nine datasets "
-               "and ten seeds, on clean data and with the noise view. For Hedge the parameter is a learning "
-               f"rate, so larger values give sharper weights. Uniform weights: {f3(uni['Clean data'])} (clean) "
-               f"and {f3(uni['With the noise view'])} (noise view).")
-    write(out, "tab_temperature.tex", tbl(caption, "tab:temperature", tabular("l" + "r" * len(temps), rows, "3.5pt")))
+    parts = [pd.read_csv(A / "temperature_v3" / f) for f in ("acc_clean.csv", "acc_noise.csv")]
+    n = len(temps)
+    rows = [f" & \\multicolumn{{{n}}}{{c}}{{Clean data}} & \\multicolumn{{{n}}}{{c}}{{With the noise view}} \\\\",
+            f"\\cmidrule(lr){{2-{n + 1}}}\\cmidrule(lr){{{n + 2}-{2 * n + 1}}}",
+            "Rule (parameter)" + 2 * "".join(f" & {t:g}" for t in temps) + " \\\\", "\\midrule"]
+    for r, label in fam:
+        g = [d[d.rule == r].set_index("temp")["mean"] for d in parts]
+        rows.append(label + "".join(f" & {f3(x.get(t, np.nan))}" for x in g for t in temps) + " \\\\")
+    uni = [f3(d[d.rule == "Uniform"]["mean"].iloc[0]) for d in parts]
+    # the two defaults that are not on the grid (temperature_sensitivity.py adds them from the main runs)
+    off = [[f3(d[(d.rule == r) & np.isclose(d["temp"], t)]["mean"].iloc[0]) for r, t in (("Quadratic", 0.05), ("Hedge", 0.5))]
+           for d in parts]
+    caption = ("The values of Figure~\\ref{fig:temperature}: mean ACC over the nine datasets and ten seeds, by rule family and "
+               "temperature ($\\lambda=1$). For Hedge the parameter is a learning rate, so larger values give sharper "
+               f"weights. Uniform weights: {uni[0]} on clean data and {uni[1]} with the noise view. The defaults $\\gamma=0.05$ and "
+               f"$\\eta=0.5$ lie between the columns: {off[0][0]} and {off[0][1]} on clean data, {off[1][0]} and {off[1][1]} "
+               "with the noise view.")
+    half = n * "r"
+    write(out, "tab_temperature.tex",
+          tbl(caption, "tab:temperature", tabular("l" + half + "@{\\hspace{12pt}\\extracolsep{\\fill}}" + half, rows, "1.5pt")))
 
 
 def table_aloi(R: Path, A: Path, out: Path) -> None:
@@ -495,12 +501,13 @@ def table_baselines(R: Path, A: Path, out: Path) -> None:
 
 def copy_figures(A: Path, figs: Path) -> None:
     figs.mkdir(parents=True, exist_ok=True)
-    # only the files the manuscript includes (Figs. 1-8; Figs. 1 to 5 are drawn by observations_figure.py,
-    # spectral_figure.py, overview_figure.py and comparison_figure.py). Figs. 1 and 5 to 8 come as one
+    # only the files the manuscript includes (Figs. 1-9; Figs. 1 to 5 are drawn by observations_figure.py,
+    # spectral_figure.py, overview_figure.py and comparison_figure.py). Figs. 1 and 5 to 9 come as one
     # file per panel, set side by side in the manuscript with LaTeX sub-captions.
     panels = ([(f"observations/observations_{c}.pdf", f"observations_{c}.pdf") for c in "abc"]
               + [(f"comparison/accuracy_difference_{c}.pdf", f"accuracy_difference_{c}.pdf") for c in "ab"]
-              + [(f"temperature_v3/accuracy_vs_sharpness_{c}.pdf", f"accuracy_vs_sharpness_{c}.pdf") for c in "ab"]
+              + [(f"temperature_v3/accuracy_vs_{x}_{c}.pdf", f"accuracy_vs_{x}_{c}.pdf")
+                 for x in ("temperature", "sharpness") for c in "ab"]
               + [(f"convergence_v3/objective_traces_{c}.pdf", f"objective_traces_{c}.pdf") for c in "abcd"]
               + [(f"convergence_v3/weight_trajectories_noise_{c}.pdf", f"weight_trajectories_noise_{c}.pdf")
                  for c in ("a", "b", "c", "legend")])

@@ -20,7 +20,8 @@ value in hindsight.
 
 Usage (from the AGLMFW folder):  python3 analysis/temperature_sensitivity.py
 Outputs: results_rev1/analysis/temperature_v3/ (CSV tables, report.txt, temperature_sensitivity.pdf,
-accuracy_vs_sharpness_a.pdf and _b.pdf, the two panels of Fig. 6)
+accuracy_vs_temperature_a.pdf and _b.pdf, the two panels of Fig. 6, and accuracy_vs_sharpness_a.pdf
+and _b.pdf, those of Fig. 7)
 """
 import sys
 from pathlib import Path
@@ -213,6 +214,77 @@ def plot(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, path: Path) -
     plt.close(fig)
 
 
+def spread(y: np.ndarray, gap: float) -> np.ndarray:
+    """The positions moved apart, as little as possible, until neighbours are at least a gap apart."""
+    order, z = np.argsort(y), np.array(y, float)
+    for _ in range(200):
+        for i, j in zip(order[:-1], order[1:]):
+            short = gap - (z[j] - z[i])
+            if short > 1e-6:
+                z[i], z[j] = z[i] - short / 2, z[j] + short / 2
+    return z
+
+
+def plot_temperature(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, out: Path) -> None:
+    """Accuracy against the temperature itself (the learning rate for Hedge): one line per rule family.
+
+    (a) Clean data, (b) with the noise view; mean ACC over the datasets at the six values of the sweep
+    and at each default, which a ring marks. The dashed line is uniform weights. The lines are named at
+    their left ends, where they are furthest apart, so the accuracy axis is on the right. Files, size
+    and axes box as in plot_sharpness."""
+    ticks = [0.01, 0.03, 0.1, 0.3, 1, 3]
+    for name, d, dsets in (("accuracy_vs_temperature_a.pdf", clean, datasets["clean"]),
+                           ("accuracy_vs_temperature_b.pdf", noisy, datasets["noise"])):
+        if d.empty or not dsets:
+            continue
+        acc = by_temp(d, "ACC", dsets)["mean"]
+        fig = plt.figure(figsize=(2.45, 2.35))
+        ax = fig.add_axes((0.255, 0.17, 0.605, 0.765))
+        ax.set_xscale("log")
+        ax.set_xlim(0.0088, 3.6)
+        ax.set_ylim(0.614, 0.7245)
+        uniform = float(acc.loc["Uniform"].iloc[0])
+        ax.axhline(uniform, color=UNIFORM_COLOUR, lw=1.0, ls=(0, (4, 2)), zorder=1)
+        names, starts = ["Uniform"], [uniform]
+        for rule in FAMILIES:
+            s = acc.loc[rule]
+            s = s[[t in ticks or t == DEFAULTS[rule] for t in s.index]].sort_index()
+            ax.plot(s.index, s, marker=MARKERS[rule], markevery=[t in ticks for t in s.index], color=SHADES[rule],
+                    lw=1.3, ms=3.5, zorder=3)
+            ax.plot([DEFAULTS[rule]], [s[DEFAULTS[rule]]], marker="o", ms=7.5, mfc="none", mec=SHADES[rule],
+                    mew=0.9, ls="none", zorder=4)
+            names.append(LABELS[rule].split(" (")[0])
+            starts.append(s.iloc[0])
+        points = ax.get_window_extent().height * 72 / fig.dpi / np.diff(ax.get_ylim())[0]   # points per unit of ACC
+        for label, y, z in zip(names, starts, spread(np.array(starts) * points, 7.6) / points):
+            ax.annotate(label, (0, z), xycoords=("axes fraction", "data"), xytext=(-3, 0), textcoords="offset points",
+                        ha="right", va="center", fontsize=7, color="0.35" if label == "Uniform" else "black")
+        ax.set_xticks(ticks, [f"{t:g}" for t in ticks])
+        ax.minorticks_off()
+        ax.yaxis.tick_right()
+        ax.yaxis.set_label_position("right")
+        ax.set_yticks(np.arange(0.62, 0.725, 0.02))
+        ax.grid(axis="y", color="0.9", lw=0.6)
+        ax.set_axisbelow(True)
+        for side in ("top", "left", "right"):
+            ax.spines[side].set_visible(False)
+        ax.spines["bottom"].set_color("0.6")
+        ax.tick_params(labelsize=7, color="0.6", length=2.5)
+        ax.tick_params(axis="y", length=0)
+        ax.set_xlabel(r"temperature $\tau$ or $\gamma$, learning rate $\eta$", fontsize=8)
+        ax.annotate("ACC", (1, ax.get_yticks()[-1]), xycoords=("axes fraction", "data"), xytext=(3.5, 8),
+                    textcoords="offset points", va="center", fontsize=7)
+        # the key, in the empty lower middle of the panel: the ring, and the direction of sharper weights
+        ax.plot([0.055], [0.67], marker="o", ms=6, mfc="none", mec="0.35", mew=0.9, ls="none")
+        ax.text(0.078, 0.67, "default value", fontsize=6.5, color="0.35", va="center")
+        arrow = dict(arrowstyle="-|>,head_width=0.16,head_length=0.32", color="0.35", lw=0.9, shrinkA=1, shrinkB=0)
+        for text, y, tail, head in (("sharper", 0.63, 0.031, 0.0165), ("Hedge: sharper", 0.6475, 1.75, 3.3)):
+            ax.annotate(text, (head, y), (tail, y), arrowprops=arrow, fontsize=6.5, color="0.35", va="center",
+                        ha="left" if head < tail else "right")
+        fig.savefig(out / name, metadata=PDF_META)
+        plt.close(fig)
+
+
 def plot_sharpness(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, out: Path) -> None:
     """Accuracy against how sharp the weights are: the rule families on one axis.
 
@@ -302,6 +374,7 @@ def main() -> None:
 
     dsets = {"clean": used.get("clean", []), "noise": used.get("noise", [])}
     plot(clean, noisy, dsets, OUT / "temperature_sensitivity.pdf")
+    plot_temperature(clean, noisy, dsets, OUT)
     plot_sharpness(clean, noisy, dsets, OUT)
     text = "\n".join(report) + "\n"
     (OUT / "report.txt").write_text(text)

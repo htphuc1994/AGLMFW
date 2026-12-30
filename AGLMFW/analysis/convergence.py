@@ -95,7 +95,7 @@ def iteration_stats(prefix: str) -> pd.DataFrame:
 
 
 def plot_objective(tr: pd.DataFrame, out: Path) -> None:
-    """Fig. 7: the relative decrease of J per iteration, one file per dataset (objective_traces_a.pdf to
+    """Fig. 8: the relative decrease of J per iteration, one file per dataset (objective_traces_a.pdf to
     _d.pdf), set two by two in the manuscript with LaTeX sub-captions that name the datasets. Each panel
     is drawn at its printed size (0.49 of the 5-inch text width) with the same axes box and the same
     axis limits (the union of the four, as shared axes gave in one figure); the y label is on the left
@@ -144,7 +144,7 @@ def plot_objective(tr: pd.DataFrame, out: Path) -> None:
 
 
 def plot_weights(tr: pd.DataFrame, out: Path, ds: str = "3sources") -> None:
-    """Fig. 8: the weights over the iterations with the noise view, one file per rule
+    """Fig. 9: the weights over the iterations with the noise view, one file per rule
     (weight_trajectories_noise_a.pdf to _c.pdf), set side by side in the manuscript with LaTeX
     sub-captions that name the rules, under a strip with the legend (weight_trajectories_noise_legend.pdf).
     Each panel is drawn at its printed size (0.32 of the 5-inch text width) with the same axes box and

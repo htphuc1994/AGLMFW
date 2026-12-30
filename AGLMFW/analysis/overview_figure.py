@@ -47,7 +47,7 @@ from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangl
 OUT = Path(__file__).resolve().parents[1] / "results_rev1" / "analysis" / "overview"
 HOT = matplotlib.colormaps["hot"]
 ACCENT = HOT(0.18)                              # the dark red of the entropy rule in the other figures
-# the three informative views (and the three groups of Fig. 2) in the shades that Figs. 6 to 8 give the
+# the three informative views (and the three groups of Fig. 2) in the shades that Figs. 6 to 9 give the
 # entropy, quadratic and Tsallis-1.5 rules; dark red to orange also stays apart in black and white
 VIEW = (HOT(0.18), HOT(0.34), HOT(0.60))
 
