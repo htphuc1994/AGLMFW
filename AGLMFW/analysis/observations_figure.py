@@ -36,7 +36,8 @@ OUT = Path(__file__).resolve().parents[1] / "results_rev1" / "analysis" / "obser
 CW, H = 320, 338                                # one panel, in drawing units (1 unit = 0.005 inch): 1.6 in
 PW, X0 = 304, 4                                 # panel width and its left edge on the canvas
 COL = (60, 124, 188, 252)                       # centres of the four view columns within a panel
-CHIP_Y, LOSS_Y, RULE_Y, WEIGHT_Y, NOTE_Y = 300, 248, 196, 88, 5
+CHIP_Y, LOSS_Y, RULE_Y, WEIGHT_Y, NOTE_Y = 300, 262, 196, 88, 5
+LOSS_AXIS, WEIGHT_AXIS = 34, 84                 # height of the vertical axes of the losses and the weights
 UNIT = 160                                      # bar height of a weight of 1 (a weight of 1/4 is 40)
 NET = "#c4b3a9"                                 # the network's connections, light warm grey
 
@@ -70,15 +71,18 @@ class Panel(Sketch):
             if not noise:
                 self.ax.text(x0 + dx, CHIP_Y + 16, str(i + 1), ha="center", va="center", fontsize=TEXT, color=INK)
 
-    def bars(self, x0, base, heights, noise_edge):
-        """One bar per view on a common baseline, in the view's colour; the noise view's is hatched in
-        noise_edge."""
+    def bars(self, x0, base, heights, noise_edge, axis, name):
+        """One bar per view, in the view's colour, on a horizontal axis named "view" and a vertical one, axis
+        units high, called name; the noise view's bar is hatched in noise_edge."""
         for i, (dx, h) in enumerate(zip(COL, heights)):
             noise = i == 3
             self.ax.add_patch(Rectangle((x0 + dx - 17, base), 34, h, fc="white" if noise else VIEW[i],
                                         ec=noise_edge if noise else "none", lw=0.9 if noise else 0,
                                         hatch="//////" if noise else None))
-        self.ax.plot([x0 + 30, x0 + 284], [base, base], color=EDGE, lw=0.6, solid_capstyle="butt")
+        self.ax.plot([x0 + 30, x0 + 30, x0 + 284], [base + axis, base, base], color=EDGE, lw=0.6,
+                     solid_capstyle="butt")
+        self.row_label(x0, base + axis / 2, name)
+        self.axis_label(x0, base - 14, "view")
 
     def row_label(self, x0, y, s):
         self.ax.text(x0 + 12, y, s, ha="center", va="center", rotation=90, fontsize=TEXT, color=SUB)
@@ -116,9 +120,7 @@ def equal_weights(k, x0) -> None:
     quarter = UNIT / 4
     for dx in COL:
         k.arrow([(x0 + dx, RULE_Y - 2), (x0 + dx, WEIGHT_Y + quarter + 6)])
-    k.bars(x0, WEIGHT_Y, [quarter] * 4, ACCENT)
-    k.row_label(x0, WEIGHT_Y + 32, "weight")
-    k.axis_label(x0, WEIGHT_Y - 15, "view")
+    k.bars(x0, WEIGHT_Y, [quarter] * 4, ACCENT, WEIGHT_AXIS, "weight")
     k.note(x0, ["protection elsewhere:", "error terms, low rank"])
     k.fits(r"weight $1/n_v$ each", TITLE, 254 - 26, bold=True)
     for s in ["protection elsewhere:", "error terms, low rank"]:
@@ -128,17 +130,14 @@ def equal_weights(k, x0) -> None:
 def self_weighted(k, x0) -> None:
     """(b) a smaller loss gives a larger weight (for the sketch, the weight is inversely proportional to
     the loss), so a noise view with a small loss gets the largest weight (the bars are not data)."""
-    losses = [34, 30, 38, 13]
+    losses = [27, 24, 30, 10.4]
     inv = [1 / v for v in losses]
     weights = [UNIT * v / sum(inv) for v in inv]
-    k.bars(x0, LOSS_Y, losses, NOISE_EDGE)
-    k.row_label(x0, LOSS_Y + 21, "loss")
+    k.bars(x0, LOSS_Y, losses, NOISE_EDGE, LOSS_AXIS, "loss")
     k.rule(x0, r"loss $\downarrow$, weight $\uparrow$")
     for dx, wv in zip(COL, weights):
         k.arrow([(x0 + dx, RULE_Y - 2), (x0 + dx, WEIGHT_Y + wv + 6)])
-    k.bars(x0, WEIGHT_Y, weights, ACCENT)
-    k.row_label(x0, WEIGHT_Y + 32, "weight")
-    k.axis_label(x0, WEIGHT_Y - 15, "view")
+    k.bars(x0, WEIGHT_Y, weights, ACCENT, WEIGHT_AXIS, "weight")
     k.note(x0, ["not tested against", "an added noise view"])
     k.fits(r"loss $\downarrow$, weight $\uparrow$", TITLE, 254 - 26, bold=True)
     for s in ["not tested against", "an added noise view"]:
