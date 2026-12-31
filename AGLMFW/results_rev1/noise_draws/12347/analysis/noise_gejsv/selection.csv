@@ -1,0 +1,3 @@
+dataset,AGLMF,AGLMF_SD,Uniform_lam1,stability_ACC,stability_choice,ncut_ACC,ncut_choice,ncut_alpha_ACC,ncut_alpha_choice,vs_AGLMF_diff,vs_AGLMF_p,vs_AGLMF_pairs,oracle_ACC,oracle_choice
+3sources,0.7230772,0.01036219772699466,0.7171597000000001,0.7272185999999999,Power lam=1,0.7260354,EntropyAdaptive lam=1,0.7260354,EntropyAdaptive lam=1,0.002958200000000033,0.7578125,10,0.7715976,EntropyAdam lam=10
+CESC,0.6596775000000001,0.03521397765802667,0.6822582,0.662903,Quadratic lam=3,0.7620968,UCB lam=30,0.662903,Quadratic lam=3,0.10241929999999999,0.001953125,10,0.7766132,Sparsemax lam=100

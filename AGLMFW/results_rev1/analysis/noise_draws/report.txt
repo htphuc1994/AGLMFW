@@ -1,0 +1,195 @@
+The noise experiment with 5 more draws of the noise view (draw 12345: the manuscript)
+
+Label-free AGLMFW against the original AGLMF, nine datasets, 15 entries in the tests
+draw                                  12345                   12346                   12347                   12348                   12349                   12350
+ACC_AGLMFW                           0.7149                  0.7115                  0.7148                  0.7109                  0.7068                  0.7055
+ACC_AGLMF                            0.6897                  0.6959                  0.6879                  0.6931                  0.6925                  0.6896
+points                                2.515                   1.561                   2.687                   1.783                   1.422                   1.588
+rank_AGLMFW                           3.833                   4.389                   3.778                   4.556                   5.056                   4.333
+rank_AGLMF                            10.78                   10.67                   11.89                   10.06                   10.22                   11.11
+best_rank            AGLMFW (ncut-selected)  AGLMFW (ncut-selected)  AGLMFW (ncut-selected)  AGLMFW (ncut-selected)  AGLMFW (ncut-selected)  AGLMFW (ncut-selected)
+friedman_p                         0.007913               0.0002044               0.0002043               9.518e-05                 0.04375               7.399e-06
+friedman_F_p                       0.004149               3.007e-05               3.005e-05               9.916e-06                  0.0337               1.961e-07
+p_AGLMF                           0.0009876                0.002903               0.0001194                0.009084                 0.01426                0.001305
+holm_AGLMF                             True                    True                    True                   False                   False                    True
+holm_rejected                             2                       3                       5                       1                       1                       3
+wilcoxon_p                          0.07422                  0.2031                 0.05469                  0.1484                  0.1641                  0.1289
+significant_wins                          7                       6                       6                       6                       6                       6
+significant_losses                        2                       1                       1                       1                       1                       1
+lost_AGLMFW                         0.05489                  0.3913                 0.06825                  0.4555                  0.8666                  0.9939
+lost_AGLMF                            1.591                  0.9736                   1.777                   1.259                    1.31                   1.602
+loses_less                                7                       5                       6                       5                       5                       7
+lost_wilcoxon_p                     0.07422                  0.4961                  0.3594                  0.5703                  0.4258                  0.2031
+choices_changed                           0                       5                       7                       7                       7                       5
+choices_uncovered                         4                       7                       4                       5                       5                       6
+covered_only_points                  -0.137                 0.01132                 -0.1349                 -0.2288                -0.02378                  0.2546
+
+Tests on the accuracies averaged over the 5 further draws
+  ACC_AGLMFW     0.7099
+  ACC_AGLMF      0.6918
+  points         1.808
+  rank_AGLMFW    3.833
+  rank_AGLMF     12.11
+  best_rank      AGLMFW (ncut-selected)
+  friedman_p     9.838e-07
+  friedman_F_p   6.852e-09
+  p_AGLMF        8.619e-05
+  holm_AGLMF     True
+  holm_rejected  6
+  wilcoxon_p     0.1289
+
+Tests on the accuracies averaged over all 6 draws
+  ACC_AGLMFW     0.7107
+  ACC_AGLMF      0.6915
+  points         1.926
+  rank_AGLMFW    3.667
+  rank_AGLMF     12.22
+  best_rank      AGLMFW (ncut-selected)
+  friedman_p     9.105e-06
+  friedman_F_p   2.732e-07
+  p_AGLMF        4.944e-05
+  holm_AGLMF     True
+  holm_rejected  5
+  wilcoxon_p     0.09766
+
+With the SVD driver gejsv in place of gesvd, where an empty cluster leaves the F-update without a unique solution
+draw                            12345                   12346                   12347                   12348                 12349                   12350
+datasets                         CESC                    CESC           3sources CESC                    CESC                  CESC                    CESC
+CESC_choice             Uniform lam=3   InverseResidual lam=3              UCB lam=30           Uniform lam=3         Uniform lam=1          Entmax15 lam=3
+CESC_AGLMFW                    0.7145                  0.7298                  0.7621                  0.6935                0.7048                  0.7024
+CESC_AGLMF                     0.6798                  0.7387                  0.6597                  0.7048                0.7129                  0.6823
+CESC_p                         0.1289                  0.6016                0.001953                  0.6426                0.8223                 0.01562
+ACC_AGLMFW                     0.7121                  0.7081                  0.7144                   0.702                 0.703                  0.7053
+ACC_AGLMF                      0.6897                  0.6959                  0.6879                  0.6931                0.6925                  0.6896
+points                          2.238                   1.221                   2.656                  0.8955                 1.046                    1.57
+rank_AGLMFW                     3.944                   4.611                   3.611                   5.778                 5.611                   3.667
+rank_AGLMF                      10.78                   9.889                   12.11                   9.667                 9.333                   11.11
+best_rank      AGLMFW (ncut-selected)  AGLMFW (ncut-selected)  AGLMFW (ncut-selected)  EntropyAdam (lambda=1)  Dirichlet (lambda=1)  AGLMFW (ncut-selected)
+friedman_p                   0.008126               0.0001978               0.0001729               0.0003945               0.01467               1.901e-06
+friedman_F_p                 0.004291               2.869e-05               2.365e-05               7.634e-05              0.008978               2.102e-08
+p_AGLMF                       0.00119                  0.0123               5.533e-05                 0.06509               0.07746               0.0004137
+holm_AGLMF                       True                   False                    True                   False                 False                    True
+holm_rejected                       2                       2                       5                       1                     1                       5
+wilcoxon_p                    0.09766                  0.3594                 0.05469                  0.3125                  0.25                  0.1289
+
+The same, tests on the accuracies averaged over the 5 further draws
+  ACC_AGLMFW     0.7066
+  ACC_AGLMF      0.6918
+  points         1.477
+  rank_AGLMFW    4
+  rank_AGLMF     11.78
+  best_rank      AGLMFW (ncut-selected)
+  friedman_p     2.522e-06
+  friedman_F_p   3.375e-08
+  p_AGLMF        0.0002249
+  holm_AGLMF     True
+  holm_rejected  5
+  wilcoxon_p     0.1289
+
+The same, tests on the accuracies averaged over all 6 draws
+  ACC_AGLMFW     0.7075
+  ACC_AGLMF      0.6915
+  points         1.604
+  rank_AGLMFW    3.778
+  rank_AGLMF     12.22
+  best_rank      AGLMFW (ncut-selected)
+  friedman_p     5.014e-06
+  friedman_F_p   1.046e-07
+  p_AGLMF        6.187e-05
+  holm_AGLMF     True
+  holm_rejected  5
+  wilcoxon_p     0.1289
+
+Difference between AGLMFW and AGLMF in points (* p < 0.05, paired over the seeds)
+draw       12345   12346    12347   12348   12349   12350
+dataset                                                  
+3sources  +5.15*   -0.71    +0.18   -0.30   -0.24  +3.25*
+BRCA      +3.14*  +2.29*   +5.03*  +1.41*  +1.38*  +1.96*
+CESC      +5.97*   +2.18  +10.65*  +6.85*   +2.58   +2.18
+COIL20    +5.42*  +4.33*    +3.17  +5.82*  +4.58*  +3.62*
+NGs       +0.52*  +3.74*   +0.80*   +0.00  +1.08*  +1.22*
+NUS       -4.00*  -4.89*   -4.80*  -4.23*  -4.68*  -6.82*
+ORL       +4.95*  +2.60*   +3.12*  +2.23*  +2.72*  +3.25*
+Scene     +3.18*  +3.98*   +5.57*  +3.11*  +3.85*  +5.39*
+Yale      -1.70*  +0.55*   +0.48*  +1.15*  +1.52*   +0.24
+
+Configuration chosen without labels
+draw                12345                  12346                  12347              12348              12349                  12350
+dataset                                                                                                                             
+3sources      Hedge lam=1        Dirichlet lam=1  EntropyAdaptive lam=1    Sparsemax lam=1    Sparsemax lam=1        Sparsemax lam=1
+BRCA          Power lam=3     EntropyAdam lam=10         Entropy lam=10        Power lam=3   Dirichlet lam=10            Power lam=3
+CESC        Uniform lam=3  InverseResidual lam=3         Uniform lam=30        UCB lam=100      Uniform lam=1          Uniform lam=3
+COIL20        Power lam=3            Power lam=3            Hedge lam=3        Hedge lam=3        Power lam=1            Hedge lam=3
+NGs           Power lam=3            Power lam=3            Power lam=3    Sparsemax lam=3        Power lam=3            Power lam=3
+NUS       Quadratic lam=1        Quadratic lam=1        Quadratic lam=1    Quadratic lam=1    Quadratic lam=1            Power lam=1
+ORL       Quadratic lam=1      EntropyAdam lam=1          Entropy lam=1  EntropyAdam lam=1  EntropyAdam lam=1  EntropyAdaptive lam=1
+Scene     Quadratic lam=1        Quadratic lam=1            Hedge lam=1        Hedge lam=1        Hedge lam=1            Hedge lam=1
+Yale        Entropy lam=1      EntropyAdam lam=1         Entmax15 lam=1     Entmax15 lam=1      Uniform lam=1          Entropy lam=1
+
+Weight of the noise view / uniform share, mean over the datasets, lambda = 1
+draw             12345  12346  12347  12348  12349  12350
+rule                                                     
+Uniform          1.000  1.000  1.000  1.000  1.000  1.000
+InverseResidual  0.949  0.949  0.949  0.949  0.949  0.949
+Entropy          0.530  0.527  0.526  0.525  0.525  0.527
+Quadratic        0.100  0.107  0.104  0.107  0.103  0.107
+Sparsemax        0.647  0.644  0.643  0.642  0.642  0.644
+Entmax15         0.805  0.806  0.804  0.804  0.803  0.803
+Hedge            0.203  0.205  0.204  0.206  0.204  0.205
+Dirichlet        0.548  0.545  0.543  0.543  0.542  0.544
+EntropyAdam      0.531  0.527  0.526  0.525  0.525  0.527
+EntropyAdaptive  0.119  0.158  0.192  0.196  0.121  0.154
+Power            0.000  0.000  0.000  0.000  0.000  0.000
+Tempered         0.949  0.949  0.949  0.949  0.949  0.949
+UCB              0.927  0.927  0.926  0.926  0.925  0.926
+
+The same, largest over the datasets
+draw             12345  12346  12347  12348  12349  12350
+rule                                                     
+Uniform          1.000  1.000  1.000  1.000  1.000  1.000
+InverseResidual  0.996  0.996  0.996  0.996  0.996  0.996
+Entropy          0.913  0.912  0.912  0.913  0.913  0.913
+Quadratic        0.518  0.515  0.519  0.519  0.521  0.515
+Sparsemax        0.955  0.955  0.955  0.955  0.955  0.955
+Entmax15         0.980  0.980  0.980  0.980  0.980  0.980
+Hedge            0.623  0.622  0.623  0.625  0.624  0.623
+Dirichlet        0.914  0.914  0.914  0.915  0.915  0.914
+EntropyAdam      0.913  0.913  0.913  0.914  0.914  0.914
+EntropyAdaptive  0.736  1.081  1.395  1.433  0.757  1.050
+Power            0.000  0.000  0.000  0.000  0.000  0.000
+Tempered         0.996  0.996  0.996  0.996  0.996  0.996
+UCB              0.993  0.993  0.993  0.993  0.993  0.993
+
+Influence w of the noise view minus that under uniform weights, largest over the datasets
+draw             12345  12346  12347  12348  12349  12350
+rule                                                     
+Uniform          0.000  0.000  0.000  0.000  0.000  0.000
+InverseResidual -0.004 -0.004 -0.004 -0.004 -0.004 -0.004
+Entropy         -0.077 -0.078 -0.078 -0.078 -0.078 -0.078
+Quadratic       -0.420 -0.427 -0.420 -0.423 -0.422 -0.428
+Sparsemax       -0.040 -0.040 -0.040 -0.040 -0.040 -0.040
+Entmax15        -0.018 -0.018 -0.018 -0.018 -0.018 -0.018
+Hedge           -0.330 -0.334 -0.331 -0.331 -0.332 -0.334
+Dirichlet       -0.076 -0.077 -0.076 -0.076 -0.076 -0.077
+EntropyAdam     -0.077 -0.077 -0.077 -0.077 -0.077 -0.077
+EntropyAdaptive -0.429 -0.090  0.233  0.273 -0.411 -0.106
+Power           -0.828 -0.825 -0.827 -0.830 -0.832 -0.830
+Tempered        -0.004 -0.004 -0.004 -0.004 -0.004 -0.004
+UCB             -0.006 -0.006 -0.006 -0.006 -0.006 -0.006
+
+Accuracy lost to the noise view in points, lambda = 1
+draw             12345  12346  12347  12348  12349  12350
+rule                                                     
+Uniform          1.169  1.286  1.576  1.654  1.228  1.324
+InverseResidual  1.166  1.276  1.607  1.657  1.279  1.326
+Entropy          0.826  0.921  0.301  1.044  1.012  0.691
+Quadratic        0.027  0.634  0.455  0.888  0.870  0.704
+Sparsemax        0.939  0.801  1.028  1.237  1.330  0.717
+Entmax15         1.056  0.820  1.289  1.332  1.406  1.013
+Hedge            0.046  0.421 -0.147  0.356  0.748 -0.038
+Dirichlet        0.773  1.023  0.406  0.980  0.943  0.597
+EntropyAdam      0.759  0.976  0.361  0.735  1.151  0.540
+EntropyAdaptive  1.011  2.001  1.810  2.644  1.981  1.879
+Power           -2.015 -1.696 -1.628 -2.142 -1.533 -1.589
+Tempered         1.166  1.276  1.607  1.657  1.279  1.326
+UCB              1.146  1.151  1.542  1.645  1.456  1.284

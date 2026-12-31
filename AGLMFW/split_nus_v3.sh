@@ -8,6 +8,7 @@
 # Usage: ./split_nus_v3.sh <pid of the v3_NUS process> <pid of the noise_v3_NUS process>
 set -u
 cd "$(dirname "$0")"
+mkdir -p results_rev1/logs
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 H="struct('target', 'rownorm', 'smoothing', 'shifted', 'viewScale', 'energy')"
 HA="struct('target', 'rownorm', 'smoothing', 'shifted', 'viewScale', 'energy', 'updateGraph', false)"

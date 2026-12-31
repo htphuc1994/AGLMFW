@@ -98,8 +98,10 @@ run_experiments(struct('hyper', sym, 'lambdas', [0.01 0.1 1 10 100], 'tag', 'gri
 run_experiments(struct('hyper', struct('target', 'rownorm', 'smoothing', 'standard', ...
                                        'viewScale', 'none'), 'tag', 'rn_demo'))
 
-% the code as submitted (regression checks; see tests/test_pipeline.m)
-run_experiments(struct('hyper', struct('legacy', true), 'tag', 'legacy_demo'))
+% the code as submitted (regression checks; see tests/test_pipeline.m); name the rules: this mode has no
+% Uniform or InverseResidual, and calls Entropy and Quadratic Entropy_soft_min and Lcurve
+run_experiments(struct('datasets', {{'CESC'}}, 'rules', {{'Dirichlet'}}, 'lambdas', 1e-4, ...
+                       'hyper', struct('legacy', true), 'tag', 'legacy_demo'))
 ```
 
 The `hyper` column of every results CSV records the model used (`target`, `smoothing`,
@@ -129,14 +131,19 @@ wall-clock times.
 | `run_temperature_sweep.sh` | revised model at lambda = 1, temperature of Entropy, Quadratic, Entmax15 and Hedge over {0.01, ..., 3}, clean and with the noise view (`tsens_v3_`, `tsens_noise_v3_`) |
 | `run_baselines_all.sh` | the compared methods that run in Octave: AMGL, AWP, co-regularised and co-training spectral clustering and AASC with seeds 1-10; GMC and MVGL once, as they are deterministic, and LMVSC once, as its code fixes its random seed (`base_<method>`) |
 | `run_mflvc_all.sh`, `run_mflvc_large.sh` | MFLVC in Python on the CPU, then scored by `baselines/score_labels.m` with the same metrics code (`base_MFLVC_<part>`) |
+| `run_noise_draws.sh` | the noise-view experiment with five more draws of the noise view, `rng(12346)` to `rng(12350)`: revised model (13 rules, five lambdas) and original AGLMF, in `results_rev1/noise_draws/<draw>/`, logs included (`noise_v3_`, `aglmfnoise_`); move the stored folder of a draw out of `results_rev1/` before repeating it |
 | `rerun_round2.sh` | after the switch of the warm start to the k largest eigenvalues: every experiment of the affected settings again (clean NGs and ORL; 3sources, COIL20, NGs, NUS, ORL and Yale with the noise view), AWP on NGs and ORL, the cap-300 check (`cap300_<ds>`), and AGLMF-eq on all nine datasets (`aglmfeq_<ds>`, `aglmfeqnoise_<ds>`) |
 
 The dense original AGLMF needs about 1 GB per process on NUS and Scene and 30 to 55 minutes per
-run, so `run_aglmf_noise_large.sh` runs at most four such processes at a time.
+run, so `run_aglmf_noise_large.sh` runs at most four such processes at a time. `run_noise_draws.sh`
+uses `AGLMF_vec.m` instead, the same code with its loop over the rows of each graph vectorised. It gave the
+partitions and iteration counts of `AGLMF.m` on all 90 stored runs with the noise view, about 4 to 8 times
+faster and on NUS and Scene more than 10 times.
 
-Three sets of stored runs that the manuscript uses have no script: the main-text rules at
-lambda = 0.01 and 0.1, LMVSC on ALOI-100, and the four runs of AGLMFW on ALOI-100 that give its run
-time when run alone:
+Four sets of stored runs that the manuscript uses have no script: the main-text rules at
+lambda = 0.01 and 0.1, LMVSC on ALOI-100, the four runs of AGLMFW on ALOI-100 that give its run
+time when run alone, and AGLMFW with another SVD driver, on CESC and on 3sources in one draw of the
+noise view (see Determinism and seeds):
 
 ```matlab
 % once per dataset
@@ -148,6 +155,22 @@ run_baselines(struct('datasets', {{'ALOI100'}}, 'methods', {{'LMVSC'}}, 'seeds',
 
 run_experiments(struct('datasets', {{'ALOI100'}}, 'rules', {{'Uniform', 'Entropy'}}, ...
                        'lambdas', [1 10], 'seeds', 1, 'prep', 'sparse', 'tag', 'aloi100_timing'))
+
+svd_driver('gejsv')
+run_experiments(struct('datasets', {{'CESC'}}, 'lambdas', [1 3 10 30 100], 'tag', 'gejsv_CESC'))
+run_experiments(struct('datasets', {{'CESC'}}, 'lambdas', [1 3 10 30 100], 'noiseView', true, ...
+                       'tag', 'noise_gejsv_CESC'))
+for draw = 12346:12350   % the further draws of the noise view
+  out = sprintf('results_rev1/noise_draws/%d', draw);
+  noise_draw_cache('CESC', draw, out)
+  run_experiments(struct('datasets', {{'CESC'}}, 'lambdas', [1 3 10 30 100], 'noiseView', true, ...
+                         'tag', 'noise_gejsv_CESC', 'outDir', out))
+end
+out = 'results_rev1/noise_draws/12347';
+noise_draw_cache('3sources', 12347, out)
+run_experiments(struct('datasets', {{'3sources'}}, 'lambdas', [1 3 10 30 100], 'noiseView', true, ...
+                       'tag', 'noise_gejsv_3sources', 'outDir', out))
+svd_driver('gesvd')   % back to the default
 ```
 
 **Before rerunning an experiment,** move its stored files (for example `runs_v3_*.csv` and
@@ -186,12 +209,13 @@ python3 analysis/select_and_test.py --prefix rn                 # clean and with
 python3 analysis/select_and_test.py --prefix noise_sym --baseline aglmfnoise    # for the next line
 python3 analysis/select_and_test.py --prefix noise_rn --baseline aglmfnoise
 python3 analysis/compare_versions.py                            # model versions side by side
-python3 analysis/noise_and_ablation.py --prefix rn              # row-normalised version (not in the manuscript)
+python3 analysis/noise_and_ablation.py --prefix rn              # row-normalised target only: noise view, ablation
 python3 analysis/temperature_sensitivity.py                     # temperature sweep
 python3 analysis/convergence.py --prefix v3                     # monotone descent, iterations
 python3 analysis/stability.py                                   # stability of the partitions
 python3 analysis/select_and_test.py --prefix aloi100            # ALOI-100
 python3 analysis/noise_influence.py                             # noise view's weight in the update of H
+python3 analysis/noise_draws.py                                 # five more draws of the noise view, SVD driver gejsv
 python3 analysis/observations_figure.py                         # the three observations (Fig. 1)
 python3 analysis/spectral_figure.py                             # spectral clustering (Fig. 2)
 python3 analysis/overview_figure.py                             # AGLMF and the overview figure (Figs. 3 and 4)
@@ -205,7 +229,9 @@ The partitions (`labels_*.csv`) and the seed-1 traces (`trace/`) that `run_exper
 not in the repository, because of their size. On a fresh clone, `select_and_test.py`,
 `stability.py`, `convergence.py` and `supplementary_numbers.py` therefore need the experiments to be
 repeated first, and `temperature_sensitivity.py` keeps its stored report. What all of them wrote for
-the manuscript is in `results_rev1/analysis/`, and `make_tables.py` needs no more than that.
+the manuscript is in `results_rev1/analysis/`, and `make_tables.py` needs no more than that. For the
+further draws of the noise view, the outputs of `select_and_test.py` and the energies of the graphs
+(`energy.csv`) are in `results_rev1/noise_draws/<draw>/analysis/`, so `noise_draws.py` runs on a fresh clone.
 
 `select_and_test.py` chooses each dataset's configuration without labels, by the normalised cut
 of its partitions on the average input graph, and reports paired Wilcoxon tests against the
@@ -319,14 +345,35 @@ scaling used.
   ranks by magnitude, so asking it for `eigOrder = 'algebraic'` is an error
   (`tests/test_warm_start.m`).
 - SVD routine: on CESC, the first H-update leaves a column of H at zero for seeds 2 and 3 of AGLMF
-  and AGLMF-eq, and for seeds 2, 3, 8 and 10 of AGLMFW (2, 3 and 10 with the noise view), whatever
-  the rule and lambda. The F-update then has no unique solution, and the result depends on the SVD
-  routine: `svds` (AGLMF, AGLMF-eq) keeps that cluster empty, while `svd` (AGLMFW) fills the column of
-  F with a unit vector orthogonal to the others. The stored results use Octave's default driver,
-  `gesvd`; `gesdd` gives the same partitions for the chosen configuration, whereas
-  `svd_driver('gejsv')` lowers the mean ACC of AGLMFW from 0.768 to 0.737 on clean data and from 0.740
-  to 0.715 with the noise view. The chosen configuration and the outcome of every test across datasets
-  stay the same. Repeated runs with the versions listed above are identical.
+  and AGLMF-eq (AGLMF in draw 12347 of the noise view: also 10), and for seeds 2, 3, 8 and 10 of AGLMFW
+  (with the noise view 2, 3 and 10, but only 2 and 3 in draws 12346 and 12348), whatever the rule and
+  lambda. In draw 12347 this also happens on 3sources, for seed 3 of AGLMFW. The F-update then has no
+  unique solution, and the result depends on the SVD routine: `svds` (AGLMF, AGLMF-eq) keeps that
+  cluster empty, while `svd` (AGLMFW) fills the column of F with a unit vector orthogonal to the others.
+  The stored results use Octave's default driver, `gesvd`. `gesdd` gives the same partitions on CESC in
+  all configurations and draws, whereas `svd_driver('gejsv')` lowers the mean ACC of AGLMFW there from
+  0.768 to 0.737 on clean data and from 0.740 to 0.715 with the noise view of the manuscript's tables.
+  AGLMFW is then significantly less accurate there than AGLMF on clean data (p = 0.049), and no longer
+  significantly more accurate than AWP and co-regularised spectral clustering (p = 0.14 and 0.34) or,
+  with the noise view, than AGLMF (p = 0.13); the configuration chosen on CESC and the outcome of every
+  test across datasets stay the same for clean data and for that draw. In the further draws of the noise
+  view, AGLMFW then has the best average rank in three instead of five and ranks significantly above
+  AGLMF in two instead of three (12347 and 12350); on the accuracies averaged over the draws, both still
+  hold (`results_rev1/analysis/noise_draws/gejsv.csv` and `report.txt` there). The runs of all 65
+  configurations with that driver are in `runs_gejsv_CESC.csv` and `runs_noise_gejsv_CESC.csv`, and for
+  the further draws under the latter name, and as `runs_noise_gejsv_3sources.csv` for draw 12347, in the
+  folder of each draw. On the other datasets, every run that enters the tests of the further draws gives
+  the same partition with `gejsv` as with `gesvd`; these runs are not stored. Repeated runs on the same
+  computer with the versions listed above are identical. On another computer, rounding can change
+  partitions where a step has no unique solution, because of an empty cluster or, for AWP on COIL20 and
+  NGs, a repeated eigenvalue: seed 2 of AGLMFW on CESC (for the chosen configuration, mean ACC 0.769
+  instead of 0.768 on clean data, and 0.727 instead of 0.740 with the noise view), and up to about 40% of
+  the runs of AWP (on 3sources, CESC, COIL20, NGs, ORL and Yale, where its mean ACC can move by up to
+  about three points; its place in the tests does not change).
+- Noise view: drawn once per dataset after `rng(12345)`. For the further draws, `noise_draw_cache.m`
+  replaces its graph and warm start in a copy of the stored cache, in the folder of the draw, and keeps
+  those of the informative views, so that the draws differ only in the noise. The copies are not in the
+  repository; without them `run_experiments` draws `rng(12345)` again.
 - Seeds: `rotate_warm_start.m` applies a seeded random orthogonal rotation to each view's warm
   start. The same seed gives the same rotation for every rule, so comparisons are paired.
 
@@ -387,6 +434,7 @@ AGLMFW/            code (entry points: run_experiments.m, AGLMFW.m, AGLMF_main.m
   *.sh             experiment batches (see Quick start)
   results_rev1/    revision results (CSV per experiment, cached graphs and warm starts, analysis outputs;
                    the scripts also write partitions, traces and logs here, which are not in the repository)
+    noise_draws/   the noise-view experiment with five more draws of the noise view, one folder per draw
     superseded_magnitude_warmstart/  earlier results of the settings rerun after the warm-start change
     superseded_ngs_ties/  earlier NGs results, from graphs with edges of weight about 1e-15
   Res/, maxRes/    results of the submitted version

@@ -1,0 +1,2 @@
+dataset,AGLMF,AGLMF_SD,Uniform_lam1,stability_ACC,stability_choice,ncut_ACC,ncut_choice,ncut_alpha_ACC,ncut_alpha_choice,vs_AGLMF_diff,vs_AGLMF_p,vs_AGLMF_pairs,oracle_ACC,oracle_choice
+CESC,0.6822579,0.0376724973170083,0.6870965,0.6645158,Hedge lam=1,0.7024193000000001,Entmax15 lam=3,0.6427417,Quadratic lam=3,0.02016140000000003,0.015625,10,0.7483873,Power lam=10

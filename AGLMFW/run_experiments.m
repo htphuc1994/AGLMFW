@@ -2,9 +2,10 @@ function run_experiments(cfg)
 %RUN_EXPERIMENTS Revision experiments: datasets x rules x lambda x seeds, one CSV row per run.
 %   run_experiments(cfg) with any of these fields (defaults in brackets):
 %     datasets   cell of dataset names [all nine]
-%     rules      cell of weighting rules [all 13], or {'AGLMF'} for the original AGLMF code, or
-%                {'AGLMFeq'} for AGLMF_eq.m, AGLMF with its released code brought into line with
-%                the equations of its paper (method 'AGLMF-eq' in the CSV)
+%     rules      cell of weighting rules [all 13], or {'AGLMF'} for the original AGLMF code (or
+%                {'AGLMFvec'}, the same code with its row loop vectorised, for the same results in
+%                less time), or {'AGLMFeq'} for AGLMF_eq.m, AGLMF with its released code brought into
+%                line with the equations of its paper (method 'AGLMF-eq' in the CSV)
 %     lambdas    lambda values [1]
 %     seeds      seeds of the warm-start rotation [1:10]
 %     hyper      struct of AGLMFW option overrides, e.g. struct('tau', 0.05, 'updateGraph', false);
@@ -62,9 +63,11 @@ for di = 1:numel(cfg.datasets)
       for seed = cfg.seeds
         Fs = rotate_warm_start(F0, seed);
         t0 = tic;
-        if strcmpi(rule, 'AGLMF')
+        if any(strcmpi(rule, {'AGLMF', 'AGLMFvec'}))
           method = 'AGLMF';
-          [lab, Tobj] = AGLMF(Ss, Fs, struct('k', k), lam);
+          solver = @AGLMF;
+          if strcmpi(rule, 'AGLMFvec'), solver = @AGLMF_vec; end    % same results, vectorised
+          [lab, Tobj] = solver(Ss, Fs, struct('k', k), lam);
           info = struct('iters', numel(Tobj), 'alpha', NaN(1, numel(Ss)), 'obj', Tobj(:));
         elseif strcmpi(rule, 'AGLMFeq')               % AGLMF as its equations state it
           method = 'AGLMF-eq';

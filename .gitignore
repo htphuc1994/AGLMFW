@@ -10,6 +10,11 @@ AGLMFW/results_rev1/cache/magnitude/
 AGLMFW/results_rev1/logs/
 AGLMFW/results_rev1/log_*.txt
 AGLMFW/results_rev1/labels_*.csv
+AGLMFW/results_rev1/noise_draws/*/cache/
+AGLMFW/results_rev1/noise_draws/*/logs/
+AGLMFW/results_rev1/noise_draws/*/trace/
+AGLMFW/results_rev1/noise_draws/*/labels_*.csv
+AGLMFW/results_rev1/noise_draws/*/analysis/noise_v3/*.pdf
 AGLMFW/results_rev1/superseded_magnitude_warmstart/labels/
 AGLMFW/results_rev1/superseded_magnitude_warmstart/trace/
 AGLMFW/results_rev1/superseded_ngs_ties/labels/

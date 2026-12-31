@@ -1,0 +1,30 @@
+runs: 1300 AGLMFW + 90 AGLMF; datasets: 2
+AGLMFW runs per dataset: 3sources 650, CESC 650
+AGLMF runs per dataset:  3sources 10, BRCA 10, CESC 10, COIL20 10, NGs 10, NUS 10, ORL 10, Scene 10, Yale 10
+primary criterion: ncut
+
+Mean ACC: original AGLMF, uniform weights at lambda=1, each criterion's choice, oracle
+ dataset  AGLMF  AGLMF_SD  Uniform_lam1  stability_ACC  ncut_ACC  ncut_alpha_ACC  oracle_ACC
+3sources 0.7231    0.0104        0.7172         0.7272    0.7260          0.7260      0.7716
+    CESC 0.6597    0.0352        0.6823         0.6629    0.7621          0.6629      0.7766
+
+Configurations chosen
+ dataset stability_choice           ncut_choice     ncut_alpha_choice      oracle_choice
+3sources      Power lam=1 EntropyAdaptive lam=1 EntropyAdaptive lam=1 EntropyAdam lam=10
+    CESC  Quadratic lam=3            UCB lam=30       Quadratic lam=3  Sparsemax lam=100
+
+Spearman correlation between each criterion and mean ACC across configurations (positive = the criterion prefers more accurate configurations)
+ dataset  stability   ncut  ncut_alpha
+3sources     0.6131 0.6954      0.3356
+    CESC     0.3812 0.4387     -0.4795
+mean over datasets: stability 0.497, ncut 0.567, ncut_alpha -0.072
+
+AGLMFW (ncut-selected) minus the original AGLMF, paired over seeds (two-sided Wilcoxon signed-rank)
+ dataset  vs_AGLMF_diff  vs_AGLMF_p  vs_AGLMF_pairs
+3sources       0.002958      0.7578              10
+    CESC         0.1024    0.001953              10
+significant at 0.05: 1 wins, 0 losses, 1 no difference
+
+A. Rules at lambda = 1: not enough complete columns
+
+B. Rules with lambda chosen by ncut: not enough complete columns

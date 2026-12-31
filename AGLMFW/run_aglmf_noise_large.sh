@@ -5,6 +5,7 @@
 # Tags aglmfnoise_<ds>_<part> (seeds a 1-3, b 4-6, c 7-8, d 9-10); rows append to existing files.
 set -u
 cd "$(dirname "$0")"
+mkdir -p results_rev1/logs
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 
 part() {  # part <dataset> <seeds> <part letter>

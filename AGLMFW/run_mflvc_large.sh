@@ -3,6 +3,7 @@
 # two largest data sets run in parallel; then score both parts.
 set -u
 cd "$(dirname "$0")"
+mkdir -p results_rev1/logs
 PY=../.venv-mflvc/bin/python
 $PY -I baselines/run_mflvc.py --datasets NUS --seeds 2 3 4 5 6 7 8 9 10 --tag base_MFLVC_c2 > results_rev1/logs/base_MFLVC_c2.log 2>&1 &
 $PY -I baselines/run_mflvc.py --datasets Scene --tag base_MFLVC_d > results_rev1/logs/base_MFLVC_d.log 2>&1 &
