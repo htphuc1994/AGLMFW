@@ -6,14 +6,16 @@ weight zero and is not an edge. The views of NGs are word counts, so exact ties 
 its three views rounding error left such pairs weights of about 1e-15 instead of zero: 12 entries of
 view 2 and 276 of view 3, of about 20,500 in all. No other dataset is affected.
 
-These weights are too small to matter by themselves. The graph update, however, may raise any entry
-of the input graph that is not zero, so the 288 pairs counted as edges as soon as the update was
-active: for lambda >= 3 in the revised model, and for every lambda in the two earlier model versions.
+These weights are too small to matter by themselves, except for AWP (see below). The graph update,
+however, may raise any entry of the input graph that is not zero, so the 288 pairs counted as edges as
+soon as the update was active: for lambda >= 3 in the revised model, for lambda >= 10 in the version
+with the row-normalised target only (its grid has no value between 1 and 10), and for every lambda in
+the first corrected model (symmetric target).
 
 `prepare_views.m` and `prepare_views_large.m` now set weights below 1e-10 to zero (the submitted
 version, `opts.legacy = true`, is unchanged; `tests/test_graph_ties.m` checks both). Every NGs
-experiment that the manuscript reports was run again on the corrected graphs, with the same seeds
-and warm starts.
+experiment of the manuscript that uses these graphs was run again on the corrected graphs, with the
+same seeds; the warm starts, computed again, agree with the earlier ones up to rounding.
 
 What changed:
 - Nothing at lambda <= 1 in the revised model, with the graph update switched off, in the
@@ -23,6 +25,9 @@ What changed:
   uniform weights.
 - The label-free configuration of NGs scores 0.974 on clean data (0.976 before) and 0.974 with the
   noise view (unchanged).
+- AWP: one of its ten partitions (seed 1); its mean accuracy stays at 0.619 and its mean NMI is 0.593
+  (0.591 before). AWP computes its own embeddings, and a change of less than 1e-13 in them is enough
+  to change this partition, so it was run with `OMP_NUM_THREADS=1`, as in `run_baselines_all.sh`.
 
 This folder keeps the earlier results:
 - the per-run CSVs (`runs_*.csv`), tracked;

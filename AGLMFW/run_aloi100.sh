@@ -8,7 +8,7 @@
 set -u
 cd "$(dirname "$0")"
 mkdir -p results_rev1/logs
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # asks for one BLAS thread; the Homebrew OpenBLAS used here ignores it (see README)
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1   # one BLAS thread per process (see README)
 
 # Build the graphs and warm starts once, so the parallel jobs share the cache
 octave-cli -q --eval "run_experiments(struct('datasets', {{'ALOI100'}}, 'rules', {{'Uniform'}}, 'lambdas', 1, 'seeds', 1, 'prep', 'sparse', 'tag', 'aloi100_cache', 'outDir', 'results_rev1'))" \

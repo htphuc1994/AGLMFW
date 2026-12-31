@@ -18,7 +18,7 @@ function [y_idx, Tobj, w] = AGLMF_eq(Ss, Fs, opts, lambda)
 %        Here the run stops at a relative change of opts.tol = 1e-8 (the tolerance of AGLMF.m)
 %        or after opts.maxIter = 100 iterations (the cap of AGLMFW). With lambda = 1e-4 the
 %        objective is dominated by the l1 term, which barely moves after the first graph update,
-%        so AGLMFW's tolerance (1e-6) would stop after three to five iterations, before the
+%        so AGLMFW's tolerance (1e-6) would stop after three to six iterations, before the
 %        embedding settles (mean ACC about 0.60 instead of 0.70 on CESC, 3sources and Yale).
 %   Everything else is as in AGLMF.m: dense n-by-n graphs, the l1 fidelity to the symmetrically
 %   normalised graphs Ss, one reweighting step per iteration with u = 1 / (2 sqrt((m - a)^2 + eps)),

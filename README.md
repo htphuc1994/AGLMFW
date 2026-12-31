@@ -110,11 +110,13 @@ and `viewScale=none`.
 
 From a shell: `octave-cli -q --eval "run_experiments(struct('tag','main'))"`.
 
-**Full experiment batches** (shell scripts in the code folder; each runs one Octave process per
-dataset, writes logs to `results_rev1/logs/`, and is best wrapped in `caffeinate -ims` on macOS
-so the machine does not sleep). The scripts set `OPENBLAS_NUM_THREADS=1`, but the Homebrew build
-of OpenBLAS used for the revision ignores it, so dense matrix products may use several cores;
-all reported times are wall-clock times.
+**Full experiment batches** (shell scripts in the code folder; each runs several processes in
+parallel, writes logs to `results_rev1/logs/`, and is best wrapped in `caffeinate -ims` on macOS
+so the machine does not sleep). The scripts for the methods in Octave set `OMP_NUM_THREADS=1`, which
+the Homebrew build of OpenBLAS used for the revision obeys (it ignores `OPENBLAS_NUM_THREADS`), so
+each process uses one BLAS thread. Set it for single calls too: AWP recomputes its embeddings, and
+with several threads its partitions can change on COIL20, NGs and ORL. All reported times are
+wall-clock times.
 
 | Script | Experiments (tags) |
 |--------|--------------------|
@@ -132,8 +134,9 @@ all reported times are wall-clock times.
 The dense original AGLMF needs about 1 GB per process on NUS and Scene and 30 to 55 minutes per
 run, so `run_aglmf_noise_large.sh` runs at most four such processes at a time.
 
-Two further experiments have no script: the main-text rules at lambda = 0.01 and 0.1, and LMVSC on
-ALOI-100:
+Three sets of stored runs that the manuscript uses have no script: the main-text rules at
+lambda = 0.01 and 0.1, LMVSC on ALOI-100, and the four runs of AGLMFW on ALOI-100 that give its run
+time when run alone:
 
 ```matlab
 % once per dataset
@@ -142,6 +145,9 @@ run_experiments(struct('datasets', {{'CESC'}}, 'lambdas', [0.01 0.1], 'tag', 'la
 
 run_baselines(struct('datasets', {{'ALOI100'}}, 'methods', {{'LMVSC'}}, 'seeds', 1, ...
                      'tag', 'base_aloi100_LMVSC'))
+
+run_experiments(struct('datasets', {{'ALOI100'}}, 'rules', {{'Uniform', 'Entropy'}}, ...
+                       'lambdas', [1 10], 'seeds', 1, 'prep', 'sparse', 'tag', 'aloi100_timing'))
 ```
 
 **Before rerunning an experiment,** move its stored files (for example `runs_v3_*.csv` and
@@ -180,6 +186,7 @@ python3 analysis/select_and_test.py --prefix rn                 # clean and with
 python3 analysis/select_and_test.py --prefix noise_sym --baseline aglmfnoise    # for the next line
 python3 analysis/select_and_test.py --prefix noise_rn --baseline aglmfnoise
 python3 analysis/compare_versions.py                            # model versions side by side
+python3 analysis/noise_and_ablation.py --prefix rn              # row-normalised version (not in the manuscript)
 python3 analysis/temperature_sensitivity.py                     # temperature sweep
 python3 analysis/convergence.py --prefix v3                     # monotone descent, iterations
 python3 analysis/stability.py                                   # stability of the partitions
@@ -293,8 +300,8 @@ scaling used.
   symmetric normalisation (`prepare_views.m`). A neighbour that ties with the eleventh has weight
   zero, so it is not an edge. Until 30 December 2026, rounding error left such pairs weights of about
   1e-15 (288 entries, in two views of NGs), which the graph update could then raise for lambda >= 3.
-  They are now set to zero, and every NGs experiment that the manuscript reports was run again;
-  the earlier results are in `results_rev1/superseded_ngs_ties/`.
+  They are now set to zero, and every NGs experiment of the manuscript that uses these graphs was run
+  again; the earlier results are in `results_rev1/superseded_ngs_ties/`.
 - Warm start: the eigenvectors of the k largest eigenvalues from a full eigendecomposition
   (`spectral_warm_start.m`), with the largest-magnitude entry of each eigenvector made positive.
   Eigenvectors are only defined up to sign, and the result depends on the sign. Where an eigenvalue
@@ -302,9 +309,7 @@ scaling used.
   COIL20 graphs, of view 3 of NGs and of view 2 of ALOI-100, which are disconnected. A new
   eigendecomposition can therefore give other partitions there, so `results_rev1/cache/` holds the
   graphs and warm starts that were used, and `run_experiments.m` reads them. (AWP computes its own
-  embeddings, on COIL20 in another basis.) On CESC, seeds 2 and 3 of AGLMF and seed 2 of AGLMFW pass
-  through a rank-deficient Procrustes step, whose result can depend on the linear-algebra library;
-  repeated runs with the versions listed above are identical. Until December 2026
+  embeddings, on COIL20 in another basis.) Until December 2026
   the warm start took the k largest **absolute** eigenvalues, as `svds` does in AGLMF's code. That
   differs for one view of NGs, two of ORL and the appended noise view of five datasets. Those
   settings were rerun (`rerun_round2.sh`); their earlier results are in
@@ -313,6 +318,15 @@ scaling used.
   Only the legacy call of `run.m` (`opts.legacy = true`) defaults to `svds`, as submitted; `svds`
   ranks by magnitude, so asking it for `eigOrder = 'algebraic'` is an error
   (`tests/test_warm_start.m`).
+- SVD routine: on CESC, the first H-update leaves a column of H at zero for seeds 2 and 3 of AGLMF
+  and AGLMF-eq, and for seeds 2, 3, 8 and 10 of AGLMFW (2, 3 and 10 with the noise view), whatever
+  the rule and lambda. The F-update then has no unique solution, and the result depends on the SVD
+  routine: `svds` (AGLMF, AGLMF-eq) keeps that cluster empty, while `svd` (AGLMFW) fills the column of
+  F with a unit vector orthogonal to the others. The stored results use Octave's default driver,
+  `gesvd`; `gesdd` gives the same partitions for the chosen configuration, whereas
+  `svd_driver('gejsv')` lowers the mean ACC of AGLMFW from 0.768 to 0.737 on clean data and from 0.740
+  to 0.715 with the noise view. The chosen configuration and the outcome of every test across datasets
+  stay the same. Repeated runs with the versions listed above are identical.
 - Seeds: `rotate_warm_start.m` applies a seeded random orthogonal rotation to each view's warm
   start. The same seed gives the same rotation for every rule, so comparisons are paired.
 
