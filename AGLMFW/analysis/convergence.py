@@ -50,6 +50,7 @@ MAX_ITER = 100
 SHOW = {"Uniform": "Uniform", "Entropy": "Entropy", "Quadratic": "Quadratic", "Entmax15": "Tsallis-1.5",
         "Hedge": "Hedge"}
 DS_SHOW = {"3sources": "3Sources", "COIL20": "COIL-20"}
+GRID = {"axis": "y", "color": "0.9", "lw": 0.6}     # light horizontal lines, as in temperature_sensitivity.py
 NAME = re.compile(r"^(?P<tag>.+?)_(?P<ds>" + "|".join(DATASETS) + r")_(?P<rule>[A-Za-z0-9]+)"
                   r"_lam(?P<lam>[0-9.eE+-]+)_noise(?P<nv>[01])\.mat$")
 
@@ -126,7 +127,7 @@ def plot_objective(tr: pd.DataFrame, out: Path) -> None:
                 va="bottom", fontsize=6.5)            # bottom left, where no curve reaches
         ax.tick_params(labelsize=7)
         ax.yaxis.set_major_locator(MultipleLocator(1))      # one tick per power of ten: -6, -5, ..., -1
-        ax.grid(axis="y", color="0.9", lw=0.5)
+        ax.grid(**GRID)
         ax.set_axisbelow(True)
         panels.append((fig, ax))
     ylo = min(ax.get_ylim()[0] for _, ax in panels); yhi = max(ax.get_ylim()[1] for _, ax in panels)
@@ -165,9 +166,12 @@ def plot_weights(tr: pd.DataFrame, out: Path, ds: str = "3sources") -> None:
         for v in range(V - 1):
             ax.plot(it, a[:, v], color=hot(0.18 + 0.42 * v / max(V - 2, 1)), lw=1.4, label=f"view {v + 1}")
         ax.plot(it, a[:, -1], color="black", ls="--", lw=1.6, label="noise view")
-        ax.axhline(1.0 / V, color="0.6", lw=0.6, ls=":")
+        ax.axhline(1.0 / V, color="0.3", lw=0.7, ls=":")       # as the stopping tolerance in Fig. 8
         ax.set_xlabel("iteration", fontsize=8)
         ax.tick_params(labelsize=7)
+        ax.yaxis.set_major_locator(MultipleLocator(0.1))
+        ax.grid(**GRID)
+        ax.set_axisbelow(True)
         if handles is None:
             handles, labels = ax.get_legend_handles_labels()
         panels.append((fig, ax))

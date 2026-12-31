@@ -214,6 +214,15 @@ def plot(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, path: Path) -
     plt.close(fig)
 
 
+def accuracy_axis(ax) -> None:
+    """The vertical axis of Figs. 6 and 7: the same range, ticks and light horizontal grid lines in all
+    four panels, so that the lines meet across the panels and heights can be compared."""
+    ax.set_ylim(0.614, 0.7245)
+    ax.set_yticks(np.arange(0.62, 0.725, 0.02))
+    ax.grid(axis="y", color="0.9", lw=0.6)
+    ax.set_axisbelow(True)
+
+
 def plot_temperature(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, out: Path) -> None:
     """Accuracy against the temperature itself (the learning rate for Hedge): one line per rule family.
 
@@ -231,7 +240,7 @@ def plot_temperature(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, o
         ax = fig.add_axes((0.21, 0.17, 0.76, 0.8))
         ax.set_xscale("log")
         ax.set_xlim(0.0078, 3.85)
-        ax.set_ylim(0.614, 0.7245)
+        accuracy_axis(ax)
         uniform = float(acc.loc["Uniform"].iloc[0])
         for rule in FAMILIES:
             s = acc.loc[rule]
@@ -244,9 +253,6 @@ def plot_temperature(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, o
         ax.plot([], [], marker="o", ms=6, mfc="none", mec="0.35", mew=0.9, ls="none", label="default value")
         ax.set_xticks(ticks, [f"{t:g}" for t in ticks])
         ax.minorticks_off()
-        ax.set_yticks(np.arange(0.62, 0.725, 0.02))
-        ax.grid(axis="y", color="0.9", lw=0.6)
-        ax.set_axisbelow(True)
         ax.tick_params(labelsize=7)
         ax.set_xlabel(r"temperature $\tau$ or $\gamma$, learning rate $\eta$", fontsize=8)
         ax.set_ylabel("mean ACC", fontsize=8)
@@ -289,6 +295,7 @@ def plot_sharpness(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, out
             else:
                 ax.plot(s[xval], s["ACC"], marker=MARKERS[rule], color=SHADES[rule], lw=1.3, ms=3.5,
                         label=LABELS[rule].split(" (")[0])
+        accuracy_axis(ax)
         ax.set_xlabel(xlab, fontsize=8)
         ax.set_ylabel(ylab, fontsize=8)
         ax.tick_params(labelsize=7)
