@@ -36,7 +36,7 @@ OUT = Path(__file__).resolve().parents[1] / "results_rev1" / "analysis" / "obser
 CW, H = 320, 338                                # one panel, in drawing units (1 unit = 0.005 inch): 1.6 in
 PW, X0 = 304, 4                                 # panel width and its left edge on the canvas
 COL = (60, 124, 188, 252)                       # centres of the four view columns within a panel
-CHIP_Y, LOSS_Y, RULE_Y, WEIGHT_Y, NOTE_Y = 300, 248, 196, 88, 8
+CHIP_Y, LOSS_Y, RULE_Y, WEIGHT_Y, NOTE_Y = 300, 248, 196, 88, 5
 UNIT = 160                                      # bar height of a weight of 1 (a weight of 1/4 is 40)
 NET = "#c4b3a9"                                 # the network's connections, light warm grey
 
@@ -83,6 +83,9 @@ class Panel(Sketch):
     def row_label(self, x0, y, s):
         self.ax.text(x0 + 12, y, s, ha="center", va="center", rotation=90, fontsize=TEXT, color=SUB)
 
+    def axis_label(self, x0, y, s):
+        self.ax.text(x0 + 156, y, s, ha="center", va="center", fontsize=TEXT, color=SUB)
+
     def rule(self, x0, s):
         self.ax.add_patch(FancyBboxPatch((x0 + 30, RULE_Y), 254, 38, boxstyle=ROUND, fc=FILL, ec=EDGE, lw=0.7))
         self.ax.text(x0 + 157, RULE_Y + 19, s, ha="center", va="center", fontsize=TITLE, fontweight="bold",
@@ -115,6 +118,7 @@ def equal_weights(k, x0) -> None:
         k.arrow([(x0 + dx, RULE_Y - 2), (x0 + dx, WEIGHT_Y + quarter + 6)])
     k.bars(x0, WEIGHT_Y, [quarter] * 4, ACCENT)
     k.row_label(x0, WEIGHT_Y + 32, "weight")
+    k.axis_label(x0, WEIGHT_Y - 15, "view")
     k.note(x0, ["protection elsewhere:", "error terms, low rank"])
     k.fits(r"weight $1/n_v$ each", TITLE, 254 - 26, bold=True)
     for s in ["protection elsewhere:", "error terms, low rank"]:
@@ -134,6 +138,7 @@ def self_weighted(k, x0) -> None:
         k.arrow([(x0 + dx, RULE_Y - 2), (x0 + dx, WEIGHT_Y + wv + 6)])
     k.bars(x0, WEIGHT_Y, weights, ACCENT)
     k.row_label(x0, WEIGHT_Y + 32, "weight")
+    k.axis_label(x0, WEIGHT_Y - 15, "view")
     k.note(x0, ["not tested against", "an added noise view"])
     k.fits(r"loss $\downarrow$, weight $\uparrow$", TITLE, 254 - 26, bold=True)
     for s in ["not tested against", "an added noise view"]:
@@ -159,15 +164,16 @@ def deep_models(k, x0) -> None:
             color=ACCENT)
     k.fits("trained by gradient descent", TEXT, PW - 20)
     ax.text(x0 + 157, 158, "trained by gradient descent", ha="center", va="center", fontsize=TEXT, color=SUB)
-    ax.plot([x0 + 30, x0 + 30, x0 + 284], [136, 12, 12], color=EDGE, lw=0.6, solid_capstyle="butt")
+    ax.plot([x0 + 30, x0 + 30, x0 + 284], [136, 28, 28], color=EDGE, lw=0.6, solid_capstyle="butt")
     xs, ys = [], []
     for i in range(121):
         t = i / 120
         xs.append(x0 + 36 + 244 * t)
-        ys.append(26 + 66 * math.exp(-2.6 * t) + 6 * math.sin(22 * t) * math.exp(-0.9 * t))
+        ys.append(36 + 56 * math.exp(-2.6 * t) + 5 * math.sin(22 * t) * math.exp(-0.9 * t))
     assert max(ys) < 98, "the curve must stay below the two lines of text above it"
     ax.plot(xs, ys, color=VIEW[1], lw=1.1)
-    ax.text(x0 + 40, 24, "training loss", ha="left", va="center", fontsize=TEXT, color=SUB)
+    k.row_label(x0, 82, "training loss")
+    k.axis_label(x0, 14, "epoch")
     ax.text(x0 + 280, 126, "curves reported,", ha="right", va="center", fontsize=TEXT, fontweight="bold",
             color=ACCENT)
     ax.text(x0 + 280, 106, "no convergence proof", ha="right", va="center", fontsize=TEXT, fontweight="bold",

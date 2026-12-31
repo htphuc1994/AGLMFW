@@ -239,7 +239,7 @@ def plot_temperature(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, o
             continue
         acc = by_temp(d, "ACC", dsets)["mean"]
         fig = plt.figure(figsize=(2.45, 2.35))
-        ax = fig.add_axes((0.255, 0.17, 0.605, 0.765))
+        ax = fig.add_axes((0.255, 0.17, 0.56, 0.80))
         ax.set_xscale("log")
         ax.set_xlim(0.0088, 3.6)
         ax.set_ylim(0.614, 0.7245)
@@ -272,8 +272,7 @@ def plot_temperature(clean: pd.DataFrame, noisy: pd.DataFrame, datasets: dict, o
         ax.tick_params(labelsize=7, color="0.6", length=2.5)
         ax.tick_params(axis="y", length=0)
         ax.set_xlabel(r"temperature $\tau$ or $\gamma$, learning rate $\eta$", fontsize=8)
-        ax.annotate("ACC", (1, ax.get_yticks()[-1]), xycoords=("axes fraction", "data"), xytext=(3.5, 8),
-                    textcoords="offset points", va="center", fontsize=7)
+        ax.set_ylabel("mean ACC", fontsize=8, labelpad=3)
         # the key, in the empty lower middle of the panel: the ring, and the direction of sharper weights
         ax.plot([0.055], [0.67], marker="o", ms=6, mfc="none", mec="0.35", mew=0.9, ls="none")
         ax.text(0.078, 0.67, "default value", fontsize=6.5, color="0.35", va="center")

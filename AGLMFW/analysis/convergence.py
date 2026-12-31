@@ -98,8 +98,8 @@ def plot_objective(tr: pd.DataFrame, out: Path) -> None:
     """Fig. 8: the relative decrease of J per iteration, one file per dataset (objective_traces_a.pdf to
     _d.pdf), set two by two in the manuscript with LaTeX sub-captions that name the datasets. Each panel
     is drawn at its printed size (0.49 of the 5-inch text width) with the same axes box and the same
-    axis limits (the union of the four, as shared axes gave in one figure); the y label is on the left
-    column, the x label on every panel and the legend in the first panel. The y axis shows log10 of the
+    axis limits (the union of the four, as shared axes gave in one figure); both axes are named on every
+    panel, and the legend is in the first. The y axis shows log10 of the
     relative decrease, for display only, so that its ticks are plain integers (-6 is the stopping
     tolerance of 1e-6); the plotted values are the same as on a log scale."""
     shown = ["3sources", "CESC", "COIL20", "Scene"]
@@ -134,8 +134,7 @@ def plot_objective(tr: pd.DataFrame, out: Path) -> None:
     for i, (fig, ax) in enumerate(panels):
         ax.set_ylim(ylo, yhi)
         ax.set_xlim(xlo, xhi)
-        if i % 2 == 0:
-            ax.set_ylabel(r"$\log_{10}$ relative decrease", fontsize=8)
+        ax.set_ylabel(r"$\log_{10}$ relative decrease", fontsize=8)
         ax.set_xlabel("iteration", fontsize=8)
         if i == 0:
             ax.legend(fontsize=7, frameon=False, loc="upper right")
@@ -148,7 +147,8 @@ def plot_weights(tr: pd.DataFrame, out: Path, ds: str = "3sources") -> None:
     (weight_trajectories_noise_a.pdf to _c.pdf), set side by side in the manuscript with LaTeX
     sub-captions that name the rules, under a strip with the legend (weight_trajectories_noise_legend.pdf).
     Each panel is drawn at its printed size (0.32 of the 5-inch text width) with the same axes box and
-    the same y range (the union of the three, as a shared y axis gave in one figure)."""
+    the same y range (the union of the three, as a shared y axis gave in one figure), and both axes are
+    named on every panel."""
     rules = ["Entropy", "Quadratic", "Hedge"]
     hot = matplotlib.colormaps["hot"]        # real views in hot shades, the noise view black and dashed
     panels, handles, labels = [], None, None
@@ -178,8 +178,7 @@ def plot_weights(tr: pd.DataFrame, out: Path, ds: str = "3sources") -> None:
             continue
         fig, ax = p
         ax.set_ylim(ylo, yhi)
-        if i == 0:
-            ax.set_ylabel("view weight", fontsize=8)          # the caption names the dataset
+        ax.set_ylabel("view weight", fontsize=8)              # the caption names the dataset
         fig.savefig(out / f"weight_trajectories_noise_{'abc'[i]}.pdf", metadata=PDF_META)
         plt.close(fig)
     lf = plt.figure(figsize=(5.0, 0.24))                     # the legend, one strip above the panels

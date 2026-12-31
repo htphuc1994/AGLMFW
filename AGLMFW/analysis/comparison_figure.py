@@ -63,7 +63,7 @@ def signed(x: float) -> str:
 
 def draw(t: pd.DataFrame, path: Path) -> None:
     fig = plt.figure(figsize=(2.45, 2.35))
-    ax = fig.add_axes((0.215, 0.15, 0.59, 0.83))
+    ax = fig.add_axes((0.268, 0.15, 0.55, 0.83))
     ax.set_xlim(*XLIM)
     bottom, top = MEAN_ROW + 0.6, -1.35         # the first dataset at the top, below the two directions
     ax.set_ylim(bottom, top)
@@ -82,7 +82,7 @@ def draw(t: pd.DataFrame, path: Path) -> None:
         ax.text(-0.03, y, r["dataset"], ha="right", fontsize=7, **text)
         ax.text(1.2, y, signed(x), ha="right", fontsize=7, **text)
         ax.text(1.21, y, r["marker"], ha="left", fontsize=5.5, **text)
-    ax.plot([-0.35, 1.31], [8.72, 8.72], color="0.6", lw=0.5, transform=ax.get_yaxis_transform(), clip_on=False)
+    ax.plot([-0.47, 1.31], [8.72, 8.72], color="0.6", lw=0.5, transform=ax.get_yaxis_transform(), clip_on=False)
     ax.text(-0.35, -0.95, "\u2190 favours AGLMF", ha="right", va="center", fontsize=6.5)
     ax.text(0.35, -0.95, "favours AGLMFW \u2192", ha="left", va="center", fontsize=6.5)
     ax.set_xticks([-5, 0, 5, 10], ["\u22125", "0", "+5", "+10"])
@@ -90,6 +90,8 @@ def draw(t: pd.DataFrame, path: Path) -> None:
     ax.tick_params(labelsize=7, length=2.5)
     ax.spines[["left", "right", "top"]].set_visible(False)
     ax.set_xlabel("accuracy difference (points)", fontsize=8)
+    ax.text(-0.435, (len(DATASETS) - 1) / 2, "dataset", rotation=90, ha="center", va="center", fontsize=8,
+            transform=ax.get_yaxis_transform(), clip_on=False)      # the vertical axis, centred on the datasets
     fig.savefig(path, metadata=PDF_META)
     plt.close(fig)
     print("wrote", path)
